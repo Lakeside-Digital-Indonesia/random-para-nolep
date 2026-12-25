@@ -40,6 +40,6 @@ Mau ikut mengubah kodenya? Mulai dari [peta kode](docs/frontend-architecture.md)
 
 Kode dan materinya memakai [lisensi MIT](LICENSE): boleh dipakai, diubah, dan dibagikan, asal pemberitahuan lisensinya ikut.
 
-Dua hal dikecualikan. Moci dan logo RPN [tetap milik Random Para Nolep](LICENSE-MOCI.md), dan font memakai [lisensinya sendiri](apps/landing/public/fonts).
+Moci dan logo RPN dikecualikan, dan [tetap milik Random Para Nolep](LICENSE-MOCI.md). [Font](apps/landing/public/fonts) dan [alat ukur dari Lighthouse](apps/learn/tests/performance/LICENSE-lighthouse.txt) memakai lisensinya masing-masing.
 
 Gambar, contoh soal, dan sebagian teks di sini dibuat dengan bantuan AI.

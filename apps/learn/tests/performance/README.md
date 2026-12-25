@@ -59,9 +59,17 @@ node apps/learn/tests/performance/compare.cjs baseline.json candidate.json --md 
 
 ## Zoom di HP
 
-`zoom-sweep` memakai roda mouse, yang melompat di antara beberapa ukuran saja. Orang mencubit di HP, dan cubitan melewati semua ukuran di antaranya. Pakai `pinch` dan `pinch-6x` untuk menilai HP. Keduanya selalu 360×740 pada DPR 2.
+`zoom-sweep` memakai roda mouse, yang melompat di antara beberapa ukuran saja. Orang mencubit di HP, dan cubitan melewati semua ukuran di antaranya. Pakai `pinch` dan `pinch-low` untuk menilai HP. Keduanya selalu 360×740 pada DPR 2.
 
-`--strict` keluar dengan kode 1 selama sasaran di `GOALS` belum tercapai. Sasaran itu milik P01 dan P03.
+`pinch-low` memperlambat CPU sampai laptop ini setara HP kelas bawah. Angkanya dicari [`calibrate.cjs`](./calibrate.cjs) tiap kali jalan, dengan cara kalibrasi DevTools Chrome, dan dicetak di awal. `pinch-6x` masih bisa dipanggil dengan `--scenario pinch-6x` untuk membaca laporan lama, tapi 6x artinya beda di tiap laptop dan tiap jam. Ukuran lengkap per kelas HP ada di [`mobile/ukur.cjs`](./mobile/ukur.cjs), hasilnya di [docs/design/mobile.md](../../../../docs/design/mobile.md).
+
+`--strict` keluar dengan kode 1 kalau sasaran di `GOALS` terlewat. Sasaran itu menjaga hasil P01, P03 dan P04.
+
+Sesudah mengubah cara peta mengikuti jari, bandingkan posisi akhirnya dengan build lama:
+
+```bash
+node apps/learn/tests/performance/camera.cjs --url http://127.0.0.1:<build baru> --against http://127.0.0.1:<build lama>
+```
 
 ## Arti Metrik Utama
 

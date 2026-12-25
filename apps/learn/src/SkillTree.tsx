@@ -95,13 +95,17 @@ function Tree({ onStale }: { onStale: () => void }) {
 
   const colours = usePalette();
   const paper = useRef<HTMLCanvasElement>(null), tears = useRef<ReturnType<typeof mountGlitch> | null>(null);
-  const show = useCallback((to: View) => {
-    const box = pane.current, sheet = world.current;
-    if (!box || !sheet) return;
+  /** Where the camera stands. Nothing on screen moves yet. */
+  const put = useCallback((to: View) => {
+    if (!pane.current || !world.current) return;
     const all = treeOf([]).flatMap((trunk) => [trunk, ...trunk.subs]);
     const hold = (n: number, of: number[]) => Math.max(Math.min(...of) - 200, Math.min(Math.max(...of) + 200, n));
-    const k = Math.max(FARTHEST, Math.min(CLOSEST, to.k));
-    view.current = { x: hold(to.x, all.map((one) => one.x)), y: hold(to.y, all.map((one) => one.y)), k };
+    view.current = { x: hold(to.x, all.map((one) => one.x)), y: hold(to.y, all.map((one) => one.y)), k: Math.max(FARTHEST, Math.min(CLOSEST, to.k)) };
+  }, []);
+  const draw = useCallback(() => {
+    const box = pane.current, sheet = world.current;
+    if (!box || !sheet) return;
+    const k = view.current.k;
     const w = box.clientWidth / 2, h = box.clientHeight / 2, { offsetLeft: toolsLeft, offsetTop: toolsTop } = box.querySelector<HTMLElement>(".tools")!;
     sheet.style.transform = `translate(${w - view.current.x * k}px,${h - view.current.y * k}px) scale(${k})`;
     tears.current?.look(view.current, 2 * w, 2 * h);
@@ -127,6 +131,9 @@ function Tree({ onStale }: { onStale: () => void }) {
       sign.style.setProperty("--way", `${Math.atan2(dy, dx)}rad`);
     }
   }, []);
+  const show = useCallback((to: View) => { put(to); draw(); }, [put, draw]);
+  /** For fingers and the wheel, which report several times within one frame: the screen follows once, in the frame the glitch is drawn. */
+  const follow = useCallback((to: View) => { put(to); if (tears.current) tears.current.first(draw); else draw(); }, [put, draw]);
   /** When the panel comes or goes, what is on screen stays where it is. */
   const size = useRef({ w: 0, h: 0 });
   const settle = useCallback(() => {
@@ -150,10 +157,10 @@ function Tree({ onStale }: { onStale: () => void }) {
     flight.current = requestAnimationFrame(step);
   }, [show]);
   /** Zooms while whatever is under this point stays under it. */
-  const zoom = useCallback((by: number, clientX: number, clientY: number) => {
+  const zoom = useCallback((by: number, clientX: number, clientY: number, move = show) => {
     const box = pane.current!.getBoundingClientRect(), { x, y, k } = view.current;
     const to = Math.max(FARTHEST, Math.min(CLOSEST, k * by)), dx = clientX - box.left - box.width / 2, dy = clientY - box.top - box.height / 2;
-    show({ x: x + dx / k - dx / to, y: y + dy / k - dy / to, k: to });
+    move({ x: x + dx / k - dx / to, y: y + dy / k - dy / to, k: to });
   }, [show]);
   /** What the buttons take from the map: a column on the right on a phone, a row along the bottom elsewhere. */
   const taken = () => {
@@ -224,8 +231,8 @@ function Tree({ onStale }: { onStale: () => void }) {
       cancelAnimationFrame(flight.current);
       // A mouse wheel moves in big upright steps and zooms. Two fingers on a trackpad slide the tree.
       const mouse = event.deltaMode !== 0 || (event.deltaX === 0 && Math.abs(event.deltaY) >= 100);
-      if (event.ctrlKey || mouse) zoom(Math.exp(-event.deltaY * (mouse ? 0.0015 : 0.01)), event.clientX, event.clientY);
-      else show({ ...view.current, x: view.current.x + event.deltaX / view.current.k, y: view.current.y + event.deltaY / view.current.k });
+      if (event.ctrlKey || mouse) zoom(Math.exp(-event.deltaY * (mouse ? 0.0015 : 0.01)), event.clientX, event.clientY, follow);
+      else follow({ ...view.current, x: view.current.x + event.deltaX / view.current.k, y: view.current.y + event.deltaY / view.current.k });
     };
     box.addEventListener("wheel", wheel, { passive: false });
     return () => { tears.current?.stop(); tears.current = null; resize.disconnect(); box.removeEventListener("wheel", wheel); cancelAnimationFrame(flight.current); };
@@ -267,8 +274,8 @@ function Tree({ onStale }: { onStale: () => void }) {
     if (!moved.current) { moved.current = true; for (const id of fingers.current.keys()) pane.current!.setPointerCapture(id); }
     const other = [...fingers.current].find(([id]) => id !== event.pointerId)?.[1], now = { x: event.clientX, y: event.clientY };
     const share = other ? 2 : 1, { x, y, k } = view.current;
-    show({ x: x - (now.x - last.x) / k / share, y: y - (now.y - last.y) / k / share, k });
-    if (other) zoom(Math.hypot(now.x - other.x, now.y - other.y) / Math.max(1, Math.hypot(last.x - other.x, last.y - other.y)), (now.x + other.x) / 2, (now.y + other.y) / 2);
+    follow({ x: x - (now.x - last.x) / k / share, y: y - (now.y - last.y) / k / share, k });
+    if (other) zoom(Math.hypot(now.x - other.x, now.y - other.y) / Math.max(1, Math.hypot(last.x - other.x, last.y - other.y)), (now.x + other.x) / 2, (now.y + other.y) / 2, follow);
     fingers.current.set(event.pointerId, now);
   };
   const up = (event: PointerEvent) => { fingers.current.delete(event.pointerId); };

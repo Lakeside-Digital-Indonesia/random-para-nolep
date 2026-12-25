@@ -135,6 +135,7 @@ export function mountGlitch(canvas: HTMLCanvasElement, isCalm: () => boolean, co
       clock.refresh();
     },
     paint: clock.refresh,
+    first: clock.first,
     stop: clock.stop,
   };
 }

@@ -7,3 +7,6 @@ dist/
 target/
 
 /.worktrees/
+
+# The keys of the bucket, on the server and on a laptop.
+cadangan.env

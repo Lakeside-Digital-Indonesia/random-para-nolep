@@ -133,7 +133,8 @@ function initInstrumentation({ settings, enableCanvasProxy = true }) {
       state.pendingRafIds.delete(id);
       if (state.collecting) {
         state.rafCallbacks += 1;
-        state.rafTimestamps.push(now);
+        // Callbacks of one frame share its time. Counted once, or a second callback would look like a frame of 0 ms.
+        if (state.rafTimestamps[state.rafTimestamps.length - 1] !== now) state.rafTimestamps.push(now);
       }
       const t0 = performance.now();
       try {

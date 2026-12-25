@@ -57,3 +57,43 @@ test("one clock pauses, resumes without catch-up, and releases both listeners", 
     }
   }
 });
+
+test("what is asked first runs ahead of the drawing, in one frame, also while nothing animates", () => {
+  const document = Object.assign(new EventTarget(), { hidden: false });
+  const media = Object.assign(new EventTarget(), { matches: false });
+  const pending = new Map<number, FrameRequestCallback>();
+  let id = 0;
+  const mocks = {
+    document, matchMedia: () => media,
+    requestAnimationFrame(fn: FrameRequestCallback) { pending.set(id, fn); return id++; },
+    cancelAnimationFrame(key: number) { pending.delete(key); },
+  };
+  const originals = Object.getOwnPropertyDescriptors(globalThis);
+  Object.assign(globalThis, mocks);
+  try {
+    const order: string[] = [];
+    const loop = motionLoop(1000 / 12, () => false, () => order.push("draw"));
+    const frame = () => { const [key, fn] = [...pending][0]!; pending.delete(key); fn(performance.now()); };
+    loop.first(() => order.push("old"));
+    loop.first(() => { order.push("move"); loop.invalidate(); });
+    expect(pending.size).toBe(1);
+    frame();
+    expect(order).toEqual(["move", "draw"]);
+    expect(pending.size).toBe(0);
+    document.hidden = true;
+    document.dispatchEvent(new Event("visibilitychange"));
+    loop.first(() => order.push("late"));
+    expect(pending.size).toBe(0);
+    document.hidden = false;
+    document.dispatchEvent(new Event("visibilitychange"));
+    frame();
+    expect(order.at(-1)).toBe("late");
+    loop.stop();
+  } finally {
+    for (const key of Object.keys(mocks)) {
+      const original = originals[key];
+      if (original) Object.defineProperty(globalThis, key, original);
+      else Reflect.deleteProperty(globalThis, key);
+    }
+  }
+});

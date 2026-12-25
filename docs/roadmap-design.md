@@ -90,15 +90,15 @@ Efisiensi tes selesai 25 Desember 2026, atas permintaan Bryan. `cek --semua` dar
 
 Q01 dan Q02 sudah selesai. Yang tayang di learn.randomparanolep.org sekarang halaman dari `b524f86` dan API dari `3d9944b`, naik 25 Desember 2026 pukul 23.49 atas izin Bryan, bersama perbaikan lebar awal di "Muat di HP teman" dan warna link di halaman contoh. `cek --semua` lolos di SHA itu, dengan satu daftar beda gaya yang semuanya diniatkan: palang atas di layar sempit. Alur akun dengan API asli tidak diulang, karena kode akun, sync dan API tidak berubah. Untuk mengembalikan: `www/learn.lama-c45ee96`.
 
-Antrean tes per pemeriksaan (`desain/giliran`, `d1ba55c`) dibatalkan Bryan. Branch-nya arsip, jangan digabung. Perombakan desainnya ditutup dengan [laporan akhir](design/laporan-akhir.md). Sisa tiket cuma performa: P02, P04, P05, dan P06. Alat bantu koordinator ada di `~/.local/share/rpn-bukti/alat/koordinator`.
+Antrean tes per pemeriksaan (`desain/giliran`, `d1ba55c`) dibatalkan Bryan. Branch-nya arsip, jangan digabung. Perombakan desainnya ditutup dengan [laporan akhir](design/laporan-akhir.md). Sisa tiket cuma performa: P02, P05, dan pengukuran di HP asli dari P06. Alat bantu koordinator ada di `~/.local/share/rpn-bukti/alat/koordinator`.
 
 ### Sebelum link disebar ke banyak orang
 
-- **Email.** Jalan lewat Resend. Surat tes dari server masuk Inbox Gmail, 25 Desember 2026. “Lupa kata sandi” dengan akun sungguhan di situs yang tayang belum dicoba sampai ujung. DMARC belum dipasang waktu terakhir dicek.
-- **Pratinjau link app belajar.** Sudah tayang. Coba bagikan link-nya sekali di WhatsApp dan Discord.
-- **HP asli.** Sudah dicoba Bryan, 25 Desember 2026, dan aman. Model dan browsernya nggak dicatat. Safari dan Firefox belum.
+- **Email.** Jalan lewat Resend. Surat tes dari server masuk Inbox Gmail, 25 Desember 2026. “Lupa kata sandi” dicoba Bryan di situs yang tayang, 26 Desember 2026: emailnya sampai dan kata sandinya berganti. DMARC terpasang dan dicek lewat DNS: `p=reject` di domain utama, `p=quarantine` di subdomain surat.
+- **Pratinjau link app belajar.** Sudah tayang. Bryan melihatnya di WhatsApp dan Discord, 26 Desember 2026, dan aman.
+- **HP asli.** Sudah dicoba Bryan, 25 Desember 2026, dan aman. HP-nya Poco F6, dan zoom dua jari lancar di kode sebelum P04. Sesudah P04 tayang, lihat sekali lagi di sana: apakah glitch tetap menempel di node selagi jari bergerak. HP kelas bawah tidak ada. Safari dan Firefox belum dicoba, ditunda Bryan 26 Desember 2026.
 - **Materi baru** ditunda Bryan, 25 Desember 2026.
-- **Cadangan database** masih di VPS yang sama.
+- **Cadangan database** dikirim tiap malam ke R2 dalam keadaan terenkripsi, dan pemulihannya terbukti 26 Desember 2026. Belum ada yang memberi tahu kalau pengirimannya gagal.
 - **Masuk dengan Google** belum aktif di server. Tidak wajib.
 
 **Mengukur layar di tes** · Dengan Gerak Mati, `calm.css` memberi transisi .01ms ke semua elemen, jadi ukuran yang dibaca langsung bisa masih yang lama. Pakai `settle(page)` dari `tests/browser.cjs`, bukan jeda tetap.
@@ -206,14 +206,14 @@ Ada 40 tiket jalur utama dan 2 eksperimen opsional. Pembagian awal terdiri dari 
 | 9 | [D06 · Susun komponen visual khas RPN](tickets/design/D06-ornaments.md) | Flash | D03, D04, P01 | DONE | Flash 6c02e59, review Claude 690e712 |
 | 9 | [P03 · Optimalkan glitch dalam satu canvas](tickets/performance/P03-glitch.md) | Frontier | P01 | DONE | Codex 49e84ba |
 | 10 | [D07 · Satukan pola instruksi dan respons belajar](tickets/design/D07-learning-ui.md) | Frontier | D05, D06 | DONE | Claude d015d8b |
-| 10 | [P04 · Ringankan input dan kamera skill tree](tickets/performance/P04-camera.md) | Frontier | P03 | DITUNDA | — |
+| 10 | [P04 · Ringankan input dan kamera skill tree](tickets/performance/P04-camera.md) | Frontier | P03 | DONE | Claude df3c499 · cubit lebih ringan di HP murah, butir 1 dan 2 tidak dikerjakan |
 | 10 | [P05 · Batasi unduhan dan memori aset](tickets/performance/P05-assets.md) | Flash | D06, P03 | DITUNDA | — |
 | 11 | [P02 · Kurangi layout dan paint saat bergerak](tickets/performance/P02-compositing.md) | Frontier | D07 | DITUNDA | — |
 | 11 | [D09 · Otomatiskan aturan desain](tickets/design/D09-guardrails.md) | Flash | D07 | DONE | Flash, tahap akhir Claude 53912fa |
 | 12 | [V02 · Perjelas status dan navigasi skill tree](tickets/visual/V02-tree.md) | Frontier | D09, F01 | DONE | Claude 5e1e92e · disetujui Bryan |
 | 12 | [V03 · Uji desain pada dua materi pertama](tickets/visual/V03-lesson-pilot.md) | Frontier | D09, F01 | DONE | Claude 5c416f5 · disetujui Bryan |
 | 13 | [V04 · Satukan poster akun dan tamat](tickets/visual/V04-posters.md) | Frontier | V01, V02, V03 | DONE | Claude ef69b3f · disetujui Bryan |
-| 13 | [P06 · Uji beban dan respons di HP](tickets/performance/P06-mobile.md) | Flash | V01, V02, V03, P05 | IN_PROGRESS | Claude, sesi “Diskusi tiket performance”, `desain/P06` |
+| 13 | [P06 · Uji beban dan respons di HP](tickets/performance/P06-mobile.md) | Flash | V01, V02, V03, P05 | IN_PROGRESS | Claude fd5765d · tiruan HP sudah diukur, HP asli belum |
 | 14 | [V05 · Rapikan ujian dan pengiriman proyek](tickets/visual/V05-exam-project.md) | Flash | V04, V07 | DONE | Claude b87ba8a · tayang |
 | 14 | [V06 · Rapikan profil, admin, catatan dan pengaturan](tickets/visual/V06-account-admin.md) | Frontier | V04 | DONE | Claude e91fe4b · tayang |
 | 14 | [V07 · Migrasikan tujuh materi dan mainan tersisa](tickets/visual/V07-lessons.md) | Frontier | V04 | DONE | Claude bfd9e1c · tayang |

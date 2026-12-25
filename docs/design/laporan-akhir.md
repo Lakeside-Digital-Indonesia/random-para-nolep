@@ -25,7 +25,7 @@ Yang dihapus: dua berkas gaya lama yang saling menimpa, `style.css` dan `skin.cs
 
 Awalnya di [baseline](../../apps/learn/tests/performance/baseline.md), 24 Desember. Sesudahnya diukur di P03, bukan di rilis terakhir. Rilis terakhir cuma diperiksa dua skenario dengan batas lolos, dan keduanya lolos di `cek --semua`.
 
-Patokan 60 fps di CPU 6× **belum tercapai untuk cubit**. Geser dan diam tercapai. Pengukuran untuk HP murah, dan perbaikan cubitnya, dilanjutkan di P06 (`desain/P06`), belum digabung waktu laporan ini ditulis.
+Patokan 60 fps di CPU 6× **belum tercapai untuk cubit**. Geser dan diam tercapai. Sesudahnya P04 meringankan cubit lagi, dan [pengukuran untuk HP murah](mobile.md) masih mencatat sisanya.
 
 ## Yang belum terbukti
 
@@ -33,12 +33,11 @@ Patokan 60 fps di CPU 6× **belum tercapai untuk cubit**. Geser dan diam tercapa
 - **Safari, Firefox, Windows asli, dan pembaca layar sungguhan.** Semua tes memakai Chromium.
 - **Login Google.** Belum aktif di server.
 - **Satu akun dari tamu sampai proyek diterima.** Tesnya memakai dua akun ([alur akun](account-flow.md)).
-- **Cadangan database** masih di VPS yang sama.
 
 ## Yang diputuskan Bryan
 
 - Berhenti: tema terang dan mode baca ([R01](reader-experiment.md)), dan antrean tes per pemeriksaan.
-- Ditunda: materi baru. Tiket performa P02, P04, dan P05 dikerjakan sesudah yang lain selesai.
+- Ditunda: materi baru. Tiket performa P02 dan P05 dikerjakan kalau ada yang mengeluh.
 
 ## Pelajarannya
 

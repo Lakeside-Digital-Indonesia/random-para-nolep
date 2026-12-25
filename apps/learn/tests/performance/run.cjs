@@ -6,12 +6,16 @@ const { safeUrl } = require("../browser.cjs");
 const { launchBrowser } = require("./cdp.cjs");
 const { SCENARIO_ORDER, SCENARIO_RUNNERS } = require("./scenarios.cjs");
 const { compareReports, printComparisonConsole } = require("./compare.cjs");
+const { calibrate } = require("./calibrate.cjs");
 
-/** What P01 and P03 have to reach. --strict fails until they do. */
+/** What P01, P03 and P04 reached. --strict fails when one of them is lost. */
 const GOALS = [
   ["motion-off", "rafCallbacks", 5, "frames asked for while nothing moves"],
-  ["pinch-6x", "frameTimeP95Ms", 34, "ms between frames for 95% of a pinch on a slow phone"],
-  ["pinch-6x", "canvasCreated", 120, "canvases made during one pinch"],
+  // Six frames. The same build gave 33 to 67 ms from one hour to the next, so this only catches a big step back.
+  ["pinch-low", "frameTimeP95Ms", 100, "ms between frames for 95% of a pinch on a low-tier phone"],
+  ["pinch-low", "canvasCreated", 120, "canvases made during one pinch"],
+  // 78 when the camera is drawn once a frame, 153 when every finger draws it. Does not depend on the machine's speed.
+  ["pinch-low", "layoutCount", 100, "layouts during one pinch"],
 ];
 
 function parseArgs(argv) {
@@ -207,6 +211,13 @@ async function main() {
       `Running ${scenariosToRun.length} scenario(s) x ${opts.runs} run(s) on ${opts.url} (${opts.viewport.width}x${opts.viewport.height} @ DPR ${opts.deviceScaleFactor}, gpu=${opts.gpuMode})`
     );
 
+    let lowRate;
+    if (scenariosToRun.includes("pinch-low")) {
+      report.calibration = await calibrate(browser);
+      lowRate = report.calibration.low;
+      console.log(`  a low-tier phone is ${lowRate}x here (each search: ${report.calibration.tries.map((one) => `${one.low}x`).join(" ")})`);
+    }
+
     for (const name of scenariosToRun) {
       const runner = SCENARIO_RUNNERS[name];
       const runs = [];
@@ -218,6 +229,7 @@ async function main() {
           durationMs: opts.durationMs,
           cycles: opts.cycles,
           enableCanvasProxy: opts.enableCanvasProxy,
+          lowRate,
         });
         if (!report.renderer && result.renderer) {
           report.renderer = result.renderer;

@@ -10,7 +10,7 @@ const SCENARIO_ORDER = [
   "open-close",
   "cpu-throttle-6x",
   "pinch",
-  "pinch-6x",
+  "pinch-low",
 ];
 
 /**
@@ -400,15 +400,15 @@ async function pinch(session, box) {
   }
   await session.page.waitForTimeout(80);
 }
-const runPinch = (rate) => async (browser, { baseUrl, enableCanvasProxy = true }) => {
+const runPinch = (name, rateOf) => async (browser, { baseUrl, enableCanvasProxy = true, lowRate }) => {
   // Always the size of a phone, whatever the other scenarios use.
   const session = await createIsolatedSession(browser, { baseUrl, viewport: { width: 360, height: 740 }, deviceScaleFactor: 2, settings: { texture: "full", motion: "on", size: "normal" }, enableCanvasProxy });
   try {
     await openSkillTree(session.page, baseUrl);
     const box = await getPaneBox(session.page);
-    await session.setCpuThrottle(rate);
+    await session.setCpuThrottle(rateOf(lowRate));
     const metrics = await measureWindow(session, { trackInputLatency: true }, () => pinch(session, box));
-    return { scenario: rate === 1 ? "pinch" : `pinch-${rate}x`, metrics, pageErrors: session.pageErrors, failedRequests: session.failedRequests };
+    return { scenario: name, metrics, pageErrors: session.pageErrors, failedRequests: session.failedRequests };
   } finally {
     await session.close();
   }
@@ -421,11 +421,19 @@ const SCENARIO_RUNNERS = {
   "pan-fast": runPanFast,
   "open-close": runOpenClose,
   "cpu-throttle-6x": runCpuThrottle6x,
-  pinch: runPinch(1),
-  "pinch-6x": runPinch(6),
+  pinch: runPinch("pinch", () => 1),
+  // Kept for reading old reports. 6x is a different phone on every laptop, so the goal moved to pinch-low.
+  "pinch-6x": runPinch("pinch-6x", () => 6),
+  "pinch-low": runPinch("pinch-low", (low) => low),
 };
 
 module.exports = {
   SCENARIO_ORDER,
   SCENARIO_RUNNERS,
+  // The same moves at other speeds, for mobile/ukur.cjs.
+  openSkillTree,
+  getPaneBox,
+  measureWindow,
+  performFastPan,
+  pinch,
 };
