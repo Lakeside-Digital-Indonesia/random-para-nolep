@@ -29,3 +29,13 @@ Pelajar melihat bendanya dulu, lalu nama aslinya, dan sesudah itu hanya nama asl
 - Buat worktree baru hanya di `.worktrees/<ID-tiket>` dalam checkout utama `random-para-nolep`. Jalankan `git worktree list` untuk melihat checkout utama di baris pertama dan cek apakah tiket sudah punya worktree.
 - Jalankan perintah dari akar checkout utama. Contoh untuk tiket baru D08 di branch desain, gunakan `git worktree add -b desain/D08 .worktrees/D08 desain-codex`. Ganti ID dan revisi dasar sesuai penugasan.
 - Kerjakan perubahan di worktree tiket. Jangan buat folder saudara seperti `../rpn-D08`, menumpuk worktree di dalam worktree agen, atau memindahkan worktree aktif milik agen lain.
+
+## GitHub
+
+Ada dua repo, dan isinya sengaja berbeda.
+
+- `origin` adalah repo publik. Isinya potret bersih dari `desain-codex` di branch `main`, tanpa `deploy/` dan tanpa riwayat commit lokal, karena keduanya memuat keterangan server. Jangan push branch lokal apa pun ke `origin`.
+- `arsip` adalah repo privat untuk riwayat lengkap `desain-codex`.
+- Hanya koordinator yang mengirim ke keduanya, sesudah Bryan setuju untuk pengiriman itu.
+- Perubahan yang masuk lewat GitHub harus dibawa ke `desain-codex` dulu. Kalau tidak, potret berikutnya menimpanya.
+- Semua yang masuk `desain-codex` di luar `deploy/` akan terbaca umum. Jangan menulis alamat server, email pribadi, atau rahasia di kode, dokumen, maupun tiket.
