@@ -1,0 +1,29 @@
+/* What the browser did with an address, step by step. The arrow belongs to the step before it, so it never starts a line. */
+.walk { display:flex; flex-wrap:wrap; gap:4px 26px; font-size:1rem; }
+.walk li { position:relative; }
+.walk li:not(:last-child)::after { content:""; position:absolute; right:-15px; top:.55em; width:8px; height:8px; border:solid var(--signal); border-width:3px 3px 0 0; rotate:45deg; }
+
+/* What came back for a line that was fetched. */
+.stamp { display:inline-block; margin-left:10px; padding:0 8px; background:var(--signal); color:var(--on-accent); }
+.stamp[data-ok=true] { background:var(--accent); }
+
+/* The folder that is open. */
+.finder { background:var(--ink-strong); }
+.finder header { display:flex; align-items:center; min-height:44px; padding-left:14px; background:var(--line); color:var(--bright); }
+.finder header p { flex:1; }
+.finder header svg { fill:var(--bright); }
+.finder button { min-height:48px; padding:4px 14px; border:0; background:none; text-align:left; font-weight:600; }
+.finder header button { align-self:stretch; min-height:44px; background:var(--ink-strong); color:var(--bright); }
+.finder button:hover:not(:disabled) { background:var(--panel); color:var(--accent); }
+.finder button:disabled { opacity:.5; }
+.finder button:focus-visible { outline-offset:-4px; }
+.finder li button { display:flex; align-items:center; width:100%; border-bottom:var(--stroke-thin) solid var(--panel); }
+.finder li span { flex:1; font-family:var(--mono); overflow-wrap:anywhere; }
+.finder small { display:block; font:400 .9rem/1.2 var(--body); color:var(--muted); }
+.finder li em { padding:3px 12px; border:var(--border-thin); color:var(--text); font-size:.95rem; }
+.finder [data-kind=folder] em { border-color:var(--accent); background:var(--accent); color:var(--on-accent); }
+.finder .none { width:100%; }
+/* The files get more room than the code beside them, which scrolls to its line by itself. */
+@media (max-width:699px) { .finder.finder { min-height:116px; } }
+@media (min-width:700px) { .finder button { min-height:56px; padding-inline:20px; font-size:1.05rem; } .finder header { padding-left:20px; } }
+@media (min-width:700px) and (max-height:640px) { .finder button { min-height:44px; } }

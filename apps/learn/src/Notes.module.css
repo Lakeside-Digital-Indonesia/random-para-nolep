@@ -1,0 +1,23 @@
+.lead { max-width:64ch; color:var(--muted); }
+
+/* What was thought on the left, what is true on the right, so the two read as one step. */
+.guesses li { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+.guesses li + li { border-top:var(--border-thin); }
+.guesses p { padding:12px 18px 14px; line-height:1.4; overflow-wrap:anywhere; }
+.guesses p:first-child { color:var(--muted); }
+.guesses p:last-child { background:var(--panel); }
+.guesses b { display:block; font:italic 700 1rem/1.4 var(--display); color:var(--signal); }
+.guesses p:last-child b { color:var(--accent); }
+.guesses small { margin-left:10px; padding:1px 7px; background:var(--panel); color:var(--text); font:600 .875rem/1.4 var(--mono); white-space:nowrap; }
+
+.file { display:grid; gap:10px; margin-top:26px; }
+.file h2 { font:italic 700 1.4rem/1.15 var(--display); letter-spacing:-.03em; text-transform:uppercase; }
+.moves { display:flex; flex-wrap:wrap; gap:10px; }
+.file input { position:absolute; opacity:0; width:1px; height:1px; }
+.file label:has(:focus-visible) { outline:3px solid var(--accent); outline-offset:3px; }
+.file [role=status]:empty { position:absolute; }
+
+@media (max-width:699px) {
+  .guesses li { grid-template-columns:minmax(0,1fr); }
+  .guesses p { padding-inline:16px; } .guesses p:first-child { padding-bottom:10px; } .guesses p:last-child { padding-top:10px; }
+}

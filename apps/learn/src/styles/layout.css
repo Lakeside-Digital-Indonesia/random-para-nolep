@@ -1,0 +1,5 @@
+/* Reading widths and how a row of buttons folds. This is the only place that sets them. */
+.told p { max-width:44ch; }
+/* 66 Plex digits at .6em each, whatever font is showing while Plex loads. */
+.say { max-width:39.6em; }
+.moves { display:flex; flex-wrap:wrap; gap:10px; }

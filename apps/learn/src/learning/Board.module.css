@@ -1,0 +1,518 @@
+/*
+ * The exercise as one board: solid blocks against each other, split by one thick line.
+ * Left is what visitors see. Right reads down: the task, the code, what happened, what to press.
+ */
+.board {
+  --rule:4px;
+  /* A page that is measured keeps the letters it has everywhere else. */
+  --letter:1.0625rem;
+  display:grid;
+  gap:0;
+  width:100%;
+  max-width:76rem;
+  min-height:100%;
+  margin:0 auto;
+}
+.board :global(.ask) > h1 {
+  width:auto;
+  margin:0;
+  padding:9px 14px 10px;
+  background:var(--ink-strong);
+  color:var(--text);
+  font-size:1.45rem;
+  text-shadow:.046em .046em var(--ink-strong), .085em .085em var(--accent-deep);
+}
+
+/*
+ * What the pieces are made of. The rules further down give them their place.
+ * :where keeps these as weak as a plain class, so the module of a lesson can still say otherwise.
+ */
+/* The situation speaks softly, the task right after it does not. */
+:where(.board) :global(.task) { margin-bottom:2px; font-weight:400; font-size:1rem; }
+:where(.board) :global(.todo code) { color:inherit; }
+:where(.board) :global(.todo[data-done] :is(b,.path)) { color:inherit; }
+:where(.board) :global(.paper :is(h2,.big)) { width:100%; margin:0 0 6px; font:700 2rem/1.15 var(--body); letter-spacing:-.02em; overflow-wrap:anywhere; }
+:where(.board) :global(.paper p) { margin:0 0 8px; }
+:where(.board) :global(.paper:focus-visible) { outline:4px solid var(--accent-deep); outline-offset:-4px; }
+:where(.board) :global(.paper :is(input,textarea):focus-visible) { outline:3px solid var(--accent-deep); outline-offset:0; }
+.board :global(.line.hot) { background:var(--panel); }
+:where(.board) :global(.dim) { color:var(--dim); }
+:where(.board) :global(.code :is(input,select,textarea)) { min-width:0; min-height:44px; padding:6px 8px; border:var(--border-thin); border-radius:0; resize:vertical; }
+:where(.board) :global(.slot) { min-height:44px; padding:4px 12px; border:var(--stroke-thin) dashed var(--line); background:none; color:var(--muted); font:600 .95rem var(--mono); }
+:where(.board) :global(.slot:hover) { border-color:var(--accent); color:var(--accent); }
+:where(.board) :global(.slot.here) { border-style:solid; border-color:var(--accent); background:var(--accent); color:var(--on-accent); }
+:where(.board) :global(.choice) { display:inline-flex; }
+:where(.board) :global(.choice button) { min-width:52px; min-height:44px; border:var(--border-thin); background:none; }
+:where(.board) :global(.choice button:hover) { border-color:var(--accent); }
+:where(.board) :global(.choice [aria-pressed=true]) { background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
+:where(.board) :global(.amount) { display:inline-flex; align-items:center; }
+:where(.board) :global(.amount button) { width:44px; height:44px; font-size:1.3rem; line-height:1; }
+:where(.board) :global(.amount button:disabled) { opacity:.45; }
+:where(.board) :global(.code .amount input) { text-align:center; appearance:textfield; -moz-appearance:textfield; }
+:where(.board) :global(.amount input::-webkit-inner-spin-button) { appearance:none; }
+:where(.board) :global([data-healed] .cells i) { opacity:0; transform:scaleX(0); transition:transform .3s steps(4) var(--wait),opacity .1s calc(var(--wait) + .3s); }
+:where(.board) :global(.stack) { align-content:start; min-width:0; }
+:where(.board) :global(.paper .mid) { margin:12px 0 2px; font:700 1.3rem/1.2 var(--body); }
+:where(.board) :global(.dot) { position:relative; padding-left:20px; }
+:where(.board) :global(.dot::before) { content:""; position:absolute; left:4px; top:.6em; width:7px; height:7px; background:var(--page-ink); border-radius:50%; }
+:where(.board) :global(.lost.words) { width:220px; height:110px; color:var(--page-ink); }
+:where(.board) :global(.options.paths code) { color:inherit; }
+:where(.board) :global(.options.three) { grid-template-columns:repeat(3,minmax(0,1fr)); }
+:where(.board) :global(.options b) { font:italic 700 2rem/1 var(--display); color:var(--accent-deep); }
+:where(.board) :global(.options small) { display:block; font-size:.94rem; font-weight:400; }
+.board :global(.options button:hover) { background:var(--bright); }
+.board :global(.options [aria-pressed=true]) { background:var(--accent); }
+/* An answer is replied to in colour, so it is not mistaken for the text around it. */
+:where(.board) :global(.say[data-tone]) { font-weight:600; }
+:where(.board) :global(.goals li) { display:flex; gap:10px; }
+:where(.board) :global(.goals li::before) { content:""; flex:none; width:18px; height:18px; margin-top:4px; border:var(--border-thin); }
+:where(.board) :global(.goals [data-done=true]::before) { background:var(--accent); border-color:var(--accent); clip-path:polygon(14% 44%,0 62%,42% 100%,100% 20%,84% 6%,40% 68%); }
+:where(.board) :global(.desk:focus-visible) { outline-offset:-3px; }
+:where(.board) :global(.case:focus-visible) { outline-offset:-3px; }
+:where(.board) :global(.case .screen-page) { padding:10px 14px; overflow:visible; }
+:where(.board) :global(.ask-me input:focus-visible) { outline-offset:0; }
+:where(.board) :global(.ask-me ul) { display:grid; gap:6px; }
+:where(.board) :global(.fit) { height:100%; overflow:hidden; }
+:where(.board) :global(.fit>div) { transform-origin:0 0; }
+:where(.board) :global(.fit iframe) { display:block; width:100%; height:100%; border:0; background:var(--page); }
+:where(.board) :global(.files) { display:flex; flex-direction:column; min-width:0; background:var(--ink-strong); }
+:where(.board) :global(.sheet) { flex:1; min-height:0; overflow:auto; scrollbar-width:thin; }
+:where(.board) :global(.sheet .code) { border:0; }
+:where(.board) :global(.sheet .code>header) { display:none; }
+:where(.board) :global(:is(.page,.code,.files)) { border-width:4px; }
+@media (max-width:699px) and (min-height:680px) {
+  /* On a phone the page stays in view while the code under it is changed. */
+  :where(.board) :global(.toy>.page) { top:62px; z-index:3; }
+}
+@media (min-width:700px) {
+  :where(.board) :global(.dock) { grid-template-columns:1fr auto; align-items:center; }
+  :where(.board) :global(.toy) { grid-template-rows:minmax(0,1fr); }
+  :where(.board) :global(.toy>*) { min-height:0; max-height:100%; overflow:auto; }
+  :where(.board) :global(.goals.two) { grid-template-columns:auto auto; justify-content:start; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .board :global(.todo .instruction) { animation:none; }
+  :where(.board) :global([data-healed] .cells i) { transition:none; }
+}
+@media (min-width:700px) and (max-height:640px) {
+  :where(.board) :global(.ask) { flex-wrap:wrap; align-items:baseline; gap:4px 18px; }
+  :where(.board) :global(.todo) { flex-basis:100%; }
+  :where(.board) :global(.stack .options b) { font-size:1.5rem; }
+  :where(.board) :global(.stack .options.paths button) { min-height:44px; }
+}
+@media (max-width:699px) {
+  :where(.board) :global(.instruction) { font-size:1.05rem; }
+  :where(.board) :global(.case .disk) { line-height:1.25; padding-block:6px; }
+  :where(.board) :global(.case .disk li) { padding:0; }
+}
+@keyframes call { from { clip-path:inset(0 100% 0 0); } to { clip-path:inset(0); } }
+
+/* The task, with a box to tick. The box is there from the start, so the words stay put when it is done. */
+/* Over the lost pixels around a page that is broken. */
+.board :global(.todo) { position:relative; z-index:2; margin:0; background:var(--accent-deep); }
+.board :global(.todo[data-done]) { background:var(--panel); }
+/* The one thing to do now. Loud until it is done, then a shade quieter for the result. */
+.board :global(.instruction) { max-width:100%; background:var(--accent-deep); color:var(--bright); font-weight:600; line-height:1.35; animation:call .36s steps(7); --at:14px; position:relative; width:100%; padding:10px var(--at) 12px calc(var(--at) + 28px); clip-path:none; }
+/* Done keeps its box, darker and ticked, so an instruction never looks like loose text. */
+.board :global(.todo[data-done] .instruction) { position:relative; background:var(--panel); color:var(--text); animation:none; padding-left:calc(var(--at) + 28px); }
+.board :global(.instruction)::before { content:""; position:absolute; left:var(--at); top:.95rem; width:17px; height:17px; border:3px solid var(--bright); }
+.board :global(.todo[data-done] .instruction)::before { content:""; position:absolute; width:17px; height:17px; background:var(--accent); clip-path:polygon(14% 44%,0 62%,42% 100%,100% 20%,84% 6%,40% 68%); left:var(--at); top:.95rem; border:0; }
+
+.board :global(.toy) { display:grid; min-width:0; grid-template-columns:minmax(0,1fr); gap:var(--rule); align-content:start; background:var(--line); border-top:var(--rule) solid var(--line); }
+.board :global(.toy > *) { border:0; box-shadow:none; }
+
+/* The page, as large as the pane allows: it is what the code is for. */
+.board :global(.page) { min-width:0; background:var(--page); color:var(--page-ink); container-type:inline-size; display:flex; flex-direction:column; }
+.board :global(.page > header) { display:flex; align-items:center; gap:6px; font:600 .85rem var(--mono); padding:5px 14px; background:var(--muted); color:var(--ink-strong); }
+.board :global(.page > header i) { display:none; }
+.board :global(.page > header span) { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin:0; }
+.board[data-solved] :global(.page > header) { background:var(--accent); }
+.board :global(.paper) { flex:1 1 auto; min-height:0; max-height:none; padding:12px 14px; overflow:auto; }
+.board :global(.paper .lit) { background:var(--made); box-shadow:none; outline:3px dashed var(--accent-deep); outline-offset:2px; }
+.board :global(.paper :is(input,textarea)) { display:block; padding:4px 6px; border:var(--stroke-thin) dashed var(--page-line); border-radius:0; background:none; resize:none; width:100%; min-height:44px; margin:0; field-sizing:content; }
+
+/* Code as it is written: no space that is not in the file, and a wrapped line stays under its number. */
+.board :global(.code) {
+  min-width:0;
+  --gutter:2.2rem;
+  counter-reset:row;
+  background:linear-gradient(90deg, transparent calc(var(--gutter) - 2px), var(--panel) 0 var(--gutter), transparent 0) var(--ink-strong);
+}
+.board :global(.code > header) { background:var(--line); color:var(--bright); font:600 .85rem var(--mono); padding:5px 14px; }
+.board :global(.lines) { font:600 1rem/1.5 var(--mono); padding:0; }
+.board :global(.line) {
+  flex-wrap:wrap;
+  align-items:center;
+  gap:2px 6px;
+  width:100%;
+  background:none;
+  text-align:left;
+  overflow-wrap:anywhere;
+  --pad:.36rem;
+  position:relative;
+  counter-increment:row;
+  display:block;
+  min-height:34px;
+  padding:var(--pad) .5rem var(--pad) .75rem;
+  /* The number stands in the border, so an indent of the line itself stays free. */
+  border:0 solid transparent;
+  border-left-width:var(--gutter);
+}
+.board :global(.line)::before {
+  content:counter(row);
+  content:counter(row) / "";
+  position:absolute;
+  inset:0 auto 0 calc(-1*var(--gutter));
+  width:var(--gutter);
+  padding:var(--pad) .6rem 0 0;
+  color:var(--code-number);
+  text-align:right;
+}
+/* Nothing lies over the code here, so moving through it by keyboard needs no wide berth. */
+.board :global(.toy .code :is(.line, button, input, select, textarea)) { scroll-margin:8px 0; }
+.board :global(button.line) { --pad:.72rem; min-height:48px; cursor:pointer; }
+.board :global(button.line:focus-visible) { outline-offset:-4px; }
+.board :global(button.line:hover) { background:var(--panel); }
+.board :global(button.line:hover:not(.hot))::before { color:var(--text); }
+.board :global(.line.hot)::before { background:var(--accent); color:var(--on-accent); }
+.board :global(.line:has(input, select, textarea, .choice, .slot)) { --pad:.72rem; min-height:48px; }
+.board :global(.line:has(input, select, textarea)) { display:flex; flex-wrap:nowrap; gap:0; padding-block:2px; }
+.board :global(.line :is(input, select, textarea)) { flex:1 1 0; background:var(--panel); border-color:transparent transparent var(--line); }
+.board :global(.line textarea) { display:block; resize:none; field-sizing:content; }
+.board :global(.line:has(textarea) .tag) { align-self:flex-start; padding-top:.6rem; }
+
+/* A number between its two buttons keeps its own size, and the line may fold around it. */
+.board :global(.line:has(.amount)) { display:block; }
+.board :global(.line .amount) { gap:0; border:var(--border-thin); }
+.board :global(.line .amount button) { border:0; background:var(--panel); }
+/* Words and ground change together. A finger leaves its hover behind, so only for a pointer that can rest. */
+@media (hover:hover) { .board :global(.line .amount button:hover:not(:disabled)) { background:var(--accent); color:var(--on-accent); } }
+.board :global(.line .amount input) { flex:none; width:2.8rem; padding-inline:0; border:0; background:none; }
+.board :global(.line .amount input:focus-visible) { outline-offset:-3px; }
+.board :global(.line .amount span) { padding-right:.6rem; color:var(--muted); }
+
+/* What can be pressed inside a line stands where its tag will be. */
+.board :global(.line:has(.choice, .slot)) { padding-block:2px; }
+.board :global(.line .choice) { gap:0; margin-right:.6rem; vertical-align:middle; }
+.board :global(.line .choice button + button) { margin-left:calc(-1*var(--stroke-thin)); }
+.board :global(.line .slot) { margin:0 0 0 .4rem; padding-inline:9px; font-size:.9rem; line-height:1.2; vertical-align:middle; }
+.board :global(.line .slot.here) { margin-left:0; padding-inline:4px; font-size:1em; }
+
+/* What stands on the left when it is not a page: a drawing of the case, a screen to pull, the shop. */
+.board :global(.toy > :is(.case, .stretch, .shop)) { background:var(--ink-strong); }
+.board :global(.case) { display:grid; gap:10px; overflow:auto; align-content:safe center; padding:14px; }
+/* Unless what is drawn there fills the whole pane. */
+.board :global(.case:has(> [data-fills])) { padding:0; align-content:stretch; }
+.board :global(.case .screen-page) { align-content:start; }
+/* Its size decides the scale of the page in it, so that page may never push it wider. */
+.board :global(.stretch) { min-width:0; padding:12px 14px 16px; }
+/* A case that is solved leaves no choices behind. */
+.board :global(.toy > .desk:has(> .options:only-child:empty)) { display:none; }
+.board :global(.shop) { position:relative; display:flex; flex-direction:column; min-width:0; }
+.board :global(.shop > .page) { flex:1 1 auto; min-height:0; border:0; }
+/* The board has no lines of its own around its panes, so the pane where someone types shows it inside. */
+.board :global(.files:has(textarea:focus-visible)) { border-color:var(--accent); outline:3px solid var(--accent); outline-offset:-3px; }
+.board :global(.paper:has(> .phone)) { display:grid; padding:0; background:var(--ink-strong); overflow:hidden; }
+/* A page drawn to scale fills its pane by itself. */
+.board :global(.paper:has(> :is(.fit, [data-fills]))) { padding:0; font-size:var(--letter); overflow:hidden; }
+
+/* What stands under the task when it is not code: slabs to press, split by the same line. */
+.board :global(:is(.stack, .desk)) { display:flex; flex-direction:column; gap:var(--rule); background:var(--line); }
+.board :global(:is(.stack, .desk) > *) { flex:none; border:0; }
+.board :global(.stack .lines) { padding-bottom:0; }
+.board :global(.options) { display:grid; gap:var(--rule); background:var(--line); }
+.board :global(.options button) { display:flex; align-items:center; gap:var(--space-16); border:0; background:var(--text); color:var(--on-accent); text-align:left; font-weight:600; box-shadow:none; min-height:48px; padding:5px 14px; clip-path:none; }
+.board :global(.options button:focus-visible) { outline-offset:-5px; outline-color:var(--accent-deep); }
+.board :global(.desk > :is(p, ul, label)) { padding:12px 14px; background:var(--ink-strong); }
+.board :global(.desk > .quiet) { min-height:50px; border:0; background:var(--ink-strong); }
+
+/* What is left under the last slab is dark, not the colour of the line. */
+.board :global(.toy > :is(.stack, .desk, .options))::after { content:""; flex:1; margin-top:calc(-1*var(--rule)); background:var(--ink-strong); }
+.board :global(.toy > .options) { display:flex; flex-direction:column; }
+
+/* A switch beside the title: which screen, which level. */
+.board :global(.levels) { display:flex; gap:0; margin:0; background:var(--ink-strong); }
+.board :global(.levels button) { min-height:44px; background:none; color:var(--text); font-weight:600; padding:4px 14px; border:0; border-left:var(--rule) solid var(--line); }
+.board :global(.levels button:hover) { color:var(--accent); }
+.board :global(.levels [aria-pressed=true]), .board :global(.levels [aria-pressed=true]:hover) { background:var(--text); color:var(--ink-strong); }
+.board :global(.levels button:focus-visible) { outline-offset:-5px; }
+
+/* What happened. On a wide screen its place stays dark until there is something to say, so nothing moves when it comes. */
+/* What happened, and one way forward. Stays in reach of a thumb. */
+.board :global(.dock) { position:sticky; bottom:0; z-index:4; display:grid; margin:0; padding:0; gap:0; background:var(--line); border:0; border-top:var(--rule) solid var(--line); }
+/* Too short to hold page, code and dock at once, so everything simply scrolls. */
+@media (max-width:699px) and (max-height:679px) { .board :global(.dock) { position:static; } }
+.board :global(.dock:has(.say[data-tone]:not(:empty)))::before { content:none; }
+.board :global(.say) { display:grid; gap:6px; position:relative; max-width:none; padding:12px 14px; border:0; background:var(--ink-strong); }
+/* Kept while it is empty: a status that appears together with its words is often not read out. */
+.board :global(.say:empty) { min-height:0; padding:0; }
+.board :global(.say[data-tone=wrong]) { background:var(--reply-wrong); }
+.board :global(.say[data-tone=right]) { background:var(--reply-right); }
+.board :global(.say[data-tone]:not(:empty))::before {
+  justify-self:start;
+  margin:-19px 0 2px -4px;
+  padding:2px 12px 3px;
+  border:3px solid var(--ink-strong);
+  font:italic 700 1.3rem/1.15 var(--display);
+  rotate:-4deg;
+  pointer-events:none;
+  animation:land .22s steps(3);
+}
+@keyframes land { from { scale:1.8; opacity:0; } }
+@media (prefers-reduced-motion:reduce) { .board :global(.say[data-tone]:not(:empty))::before { animation:none; } }
+.board :global(.say[data-tone=wrong]:not(:empty))::before { content:"BELUM"; background:var(--signal); color:var(--on-accent); }
+.board :global(.say[data-tone=right]:not(:empty))::before { content:"MANTAP"; background:var(--accent); color:var(--on-accent); }
+.board :global(.hint) { position:relative; padding:8px 10px 8px 32px; border:0; background:var(--panel); font-weight:400; }
+.board :global(.hint)::before { content:""; position:absolute; left:12px; top:1rem; width:10px; height:10px; background:var(--signal); }
+.board :global(.goals) { display:flex; flex-wrap:wrap; gap:4px 16px; }
+
+/* The way on is a slab at the end of the board. It fills with colour once it is open. */
+.board :global(.moves) { display:flex; flex-wrap:nowrap; gap:var(--rule); padding-bottom:env(safe-area-inset-bottom); background:var(--line); }
+.board :global(.say:not(:empty) + .moves:not(:empty)) { border-top:var(--rule) solid var(--line); }
+.board :global(.moves > *) { flex:1 1 0; min-width:min-content; min-height:56px; padding:8px 12px; border:0; clip-path:none; font-size:1.15rem; white-space:normal; overflow-wrap:normal; }
+.board :global(.moves .quiet) { background:var(--ink-strong); }
+.board :global(.moves .quiet:hover) { background:var(--panel); }
+.board :global(.moves .go) { flex-grow:1.5; }
+.board :global(.moves .go:disabled) { background:var(--panel); color:var(--muted); }
+/* A finger leaves its hover behind, and the next question would start with a white button. */
+@media (hover:none) { .board :global(.moves .go:hover:not(:disabled)) { background:var(--accent); } }
+.board :global(.moves > :focus-visible) { outline-offset:-6px; }
+
+/* Theory: what to read beside what to try. The choices lead, right under the task that asks for them. */
+.board :global(.lesson-text) { grid-template-rows:auto 1fr auto; align-content:stretch; gap:0; background:var(--surface); }
+.board :global(.lesson-text > p) { padding:14px; }
+.board :global(.lesson-text > .sample) { padding:12px 14px; border:solid var(--line); border-width:var(--rule) 0; }
+.board :global(.lesson-text > .rule) { padding:12px 14px 14px; background:var(--panel); clip-path:none; }
+.board :global(.try) { grid-template-rows:auto minmax(150px,1fr); background:var(--bright); }
+.board :global(.try .choices) { order:-1; gap:var(--rule); border-bottom:var(--rule) solid var(--line); background:var(--line); }
+.board :global(.try .choices button) { border:0; background:var(--panel); color:var(--text); }
+.board :global(.try .choices [aria-pressed=true]) { background:var(--text); color:var(--ink-strong); }
+
+/* Recall: one question, one column, nothing beside it. */
+.board :global(.ask-me) { display:grid; justify-items:center; grid-column:1/-1; align-content:safe center; gap:18px; padding:20px 14px; background:var(--ink-strong); }
+.board :global(.ask-me label) { font:italic 700 1.5rem/1.2 var(--display); text-align:center; text-wrap:balance; font-size:clamp(1.6rem,7vw,2.6rem); line-height:1.08; }
+.board :global(.ask-me div) { display:flex; width:min(100%,21rem); gap:0; border:var(--rule) solid var(--line); }
+/* Wide enough for the longest answer, ten letters. */
+.board :global(.ask-me input) { text-align:center; font:600 1.5rem var(--mono); flex:1; width:0; min-height:60px; padding-inline:6px; border:0; background:var(--panel); font-size:1.3rem; }
+.board :global(.ask-me div .go) { min-height:60px; padding-inline:14px; clip-path:none; font-size:1.15rem; }
+.board :global(.ask-me li) { display:flex; gap:14px; align-items:baseline; }
+.board :global(.ask-me code) { min-width:7.5rem; font-size:1.25rem; text-align:right; }
+
+@media (max-width:699px) {
+  .board { grid-template-rows:auto minmax(0,1fr) auto; }
+  .board :global(.toy) { grid-template-rows:auto 1fr; }
+  .board :global(.toy:has(> .ask-me)) { grid-template-rows:1fr; }
+  .board :global(.code > header) { display:none; }
+  .board :global(.lines) { font-size:.92rem; }
+  .board :global(.line .slot:not(.here)) { margin-left:.25rem; padding-inline:6px; font-size:.82rem; }
+  .board :global(.ask:has(> .levels)) { display:grid; grid-template-columns:minmax(0,1fr) auto; background:var(--ink-strong); }
+  .board :global(.ask:has(> .levels) > .todo) { grid-column:1/-1; }
+  .board :global(:is(.page:has(.fit, [data-fills]):not([data-named]), .page:has(.phone)) > header) { display:none; }
+  /* Drawn to scale, so it has no height of its own. */
+  .board :global(.page:has(.fit, [data-fills])) { height:200px; }
+  .board :global(.shop > .cells) { position:absolute; inset:0; overflow:clip visible; pointer-events:none; }
+  .board :global(.paper :is(.lost, .real)) { width:84px; height:84px; }
+  .board :global(.paper .lost.words) { width:100%; height:64px; }
+}
+/*
+ * A phone held upright: the task, the reply and the buttons stay where they are. The page and the code share what is
+ * left, and each scrolls by itself to the piece that was chosen. Lower than this everything simply scrolls.
+ */
+@media (max-width:699px) and (min-height:480px) {
+  :global(.play):has(.board) { height:100dvh; min-height:0; grid-template-rows:auto minmax(0,1fr); }
+  :global(.play):has(.board) > main { min-height:0; }
+  .board { height:100%; min-height:0; grid-template-rows:auto minmax(164px,1fr) auto; }
+  .board :global(.dock) { position:sticky; }
+  /* Hints pile up. They scroll in what the page and the code leave, and the stamp moves inside with them. */
+  .board:has(:global(.say > .hint)) { grid-template-rows:auto minmax(max(164px,36dvh),1fr) minmax(0,auto); }
+  .board:has(:global(.stretch)):has(:global(.say > .hint)) { grid-template-rows:auto minmax(296px,1fr) minmax(0,auto); }
+  .board :global(.dock:has(> .say > .hint)) { min-height:0; grid-template-rows:minmax(0,1fr) auto; }
+  .board :global(.say:has(> .hint)) { overflow:auto; }
+  .board :global(.say:has(> .hint)[data-tone]:not(:empty))::before { margin-top:0; }
+  .board :global(.toy) { display:flex; flex-direction:column; min-height:0; }
+  .board :global(.toy > *) { position:static; flex:0 1 auto; min-height:78px; }
+  .board :global(.toy > :last-child) { flex-grow:1; overflow:auto; }
+  .board :global(.toy > .code) { overflow:auto; }
+  .board :global(.toy > .code:first-child) { min-height:44px; }
+  /* The room that is left goes to the case, and the choices stay near the thumb. */
+  .board :global(.toy > .case) { flex:1 4 auto; min-height:108px; }
+  .board :global(.toy > .case + .desk) { flex-grow:0; }
+  /* Something to pull or to watch keeps its size, the code beside it scrolls. */
+  .board :global(.toy > :is(.stretch, .shop)) { position:relative; top:auto; flex-shrink:0; }
+  /* A page that is typed, next to its code. */
+  .board :global(.toy > .page:has(.fit, [data-fills])) { flex:9 1 0; }
+  .board :global(.toy > .page:has(.fit, [data-fills]) + .desk) { flex-grow:0; }
+  .board :global(.toy > .files) { flex:11 1 0; overflow:hidden; }
+  .board :global(.toy > .shop:has(.fit)) { flex:9 1 0; }
+  .board :global(.toy:has(> .lesson-text)) { overflow:auto; }
+  .board :global(.toy > :is(.lesson-text, .try)) { flex-shrink:0; }
+  /* The last line can be scrolled clear of the stamp. */
+  .board :global(.lines) { padding-bottom:10px; }
+}
+/*
+ * Typing with the keyboard on the screen: what is left goes to the page and the code. The goals can wait until it closes,
+ * but a reply never does. They stay in the document, so a screen reader still hears them.
+ * Not where the whole screen scrolls, because there is nothing to share there.
+ */
+@media (max-width:699px) and (min-height:480px) and (max-height:599px) {
+  .board :global(.page:not([data-named]) > header) { display:none; }
+  /* Everything a little tighter, so a long reply still leaves the title and the task where they are. */
+  .board :global(.ask) > h1 { padding-block:5px 6px; }
+  .board :global(.instruction) { padding-block:6px 8px; }
+  .board :global(.page > header) { padding-block:1px; }
+  .board :global(.instruction)::before, .board :global(.todo[data-done] .instruction)::before { top:.7rem; }
+  .board { grid-template-rows:auto minmax(146px,1fr) auto; }
+  .board :global(.toy > :is(.page, .shop:has(.fit))) { min-height:60px; }
+  .board :global(.say) { gap:4px; line-height:1.32; }
+  /* Every goal is ticked by then, and the stamp says so too. */
+  .board[data-solved] :global(.say .goals) { display:none; }
+  .board :global(.desk > :is(p, ul, label)) { padding-block:8px; }
+  .board :global(.desk > .quiet) { min-height:44px; padding-block:4px; }
+  .board :global(.moves > *) { min-height:48px; }
+  :global(:root:not([data-size=big])) .board[data-typing]:not(:has(:global(:is(.phone, .stretch)))) :global(.say:not([data-tone])) { position:absolute; height:1px; padding:0; overflow:hidden; clip-path:inset(50%); }
+  :global(:root:not([data-size=big])) .board[data-typing]:not(:has(:global(:is(.phone, .stretch)))) :global(.say:not([data-tone]) + .moves) { border-top:0; }
+}
+/* Large words on a small phone leave nothing to share, so that one scrolls as a whole too. */
+@media (max-width:699px) and (max-height:679px) {
+  :global([data-size=big]) :global(.play):has(.board) { height:auto; min-height:100svh; grid-template-rows:auto 1fr; }
+  :global([data-size=big]) .board { height:auto; min-height:100%; }
+  :global([data-size=big]) .board :global(.dock) { position:static; }
+  :global([data-size=big]) .board :global(.toy > .page:has(.fit, [data-fills])) { flex:none; }
+  :global([data-size=big]) .board :global(.toy > .files) { flex:none; }
+  /* A screen to pull and a phone to serve cannot shrink. They stay in view, and the code scrolls past under them. */
+  :global(.play):has(.board :global(:is(.phone, .stretch))) { height:auto; min-height:100svh; grid-template-rows:auto 1fr; }
+  .board:has(:global(:is(.phone, .stretch))) { height:auto; min-height:100%; }
+  .board:has(:global(.phone)):not([data-solved]) :global(.dock) { position:static; }
+}
+/* With large words that takes a taller phone. */
+@media (max-width:699px) and (max-height:799px) {
+  :global([data-size=big]) :global(.play):has(.board :global(:is(.phone, .stretch))) { height:auto; min-height:100svh; grid-template-rows:auto 1fr; }
+  :global([data-size=big]) .board:has(:global(:is(.phone, .stretch))) { height:auto; min-height:100%; }
+  :global([data-size=big]) .board:has(:global(:is(.phone, .stretch))) :global(.dock) { position:static; }
+}
+/* On a phone on its side they would cover everything else. */
+@media (max-width:699px) and (min-height:480px) and (max-height:679px) {
+  .board :global(.toy > :is(.stretch, .shop:has(.phone))) { position:sticky; top:56px; z-index:3; }
+  .board:has(:global(.stretch)) :global(.say:has(> .hint)) { max-height:28dvh; }
+}
+@media (min-width:700px) {
+  .board :global(.code) { --gutter:3rem; }
+  .board {
+    height:auto;
+    min-height:min(100% - 48px, 37rem);
+    max-height:calc(100% - 48px);
+    width:calc(100% - clamp(28px, 6vw, 96px));
+    max-width:76rem;
+    margin:24px auto;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    grid-template-rows:auto minmax(0,max-content) 1fr auto;
+    gap:var(--rule);
+    padding:var(--rule);
+    background:var(--line);
+    box-shadow:var(--shadow-hard-xl) var(--panel);
+  }
+  .board > :is(:global(.ask), :global(.toy), :global(.dock)) { display:contents; }
+  .board :global(.ask) > h1 { grid-area:1/1; display:grid; align-content:center; padding:14px 22px; font-size:clamp(1.7rem, 3.1vw, 2.9rem); }
+  .board :global(.todo) { grid-area:1/2; display:grid; align-content:center; }
+  .board :global(.instruction) { --at:20px; padding-block:14px 16px; font-size:1.25rem; }
+  .board :global(.instruction)::before, .board :global(.todo[data-done] .instruction)::before { top:1.2rem; }
+  .board :global(.task) { font-size:1.05rem; }
+  .board :global(.toy > :first-child) { grid-area:2/1/-1/2; align-self:stretch; max-height:none; }
+  .board :global(.toy > :last-child) { grid-area:2/2; align-self:stretch; }
+  .board :global(.say), .board :global(.say:empty) { grid-area:3/2; display:grid; align-content:start; gap:10px; padding:18px 20px; }
+  /* A screen that is off: only the lines of the tube. */
+  .board :global(.say:empty) { background:repeating-linear-gradient(var(--ink-strong) 0 3px, var(--surface) 3px 6px); }
+  .board :global(.say[data-tone]:not(:empty)) { font-size:1.15rem; }
+  .board :global(.say[data-tone]:not(:empty))::before { margin:-27px 0 4px -6px; padding:2px 18px 5px; border-width:4px; font-size:2.7rem; line-height:1.05; }
+  .board :global(.moves), .board :global(.say:not(:empty) + .moves:not(:empty)) { grid-area:4/2; margin:0; border:0; }
+  /* While the answer is on the board the row stays, so nothing jumps. */
+  .board :global(.moves:empty) { min-height:62px; background:var(--ink-strong); }
+  .board :global(.moves > *) { min-height:62px; font-size:1.3rem; }
+  .board :global(.page > header), .board :global(.code > header) { padding:7px 20px; font-size:.9rem; }
+  /* Set once on the page, so words inside a heading grow with the heading, as in a real browser. */
+  .board :global(.paper) { padding:clamp(16px,6cqi,38px); font-size:clamp(1rem,4.1cqi,1.45rem); }
+  .board :global(.paper:not(:has(.fit, [data-plain])) :is(h2,.big)) { font-size:clamp(2rem,11cqi,4.2rem); line-height:1.05; }
+  .board :global(.paper .mid) { font-size:clamp(1.3rem,6cqi,2.1rem); }
+  .board :global(.paper textarea) { font-size:inherit; }
+  .board :global(.line) { --pad:.45rem; min-height:40px; font-size:1.12rem; }
+  .board :global(:is(button.line, .line:has(.choice, .slot, input, select, textarea))) { --pad:.95rem; min-height:58px; }
+  .board :global(.line:has(.choice, .slot, input, select, textarea)) { padding-block:7px; }
+  /* With hints open the answer keeps some room, and the hints scroll. */
+  .board:has(:global(.say > .hint)) { grid-template-rows:auto minmax(min(9rem,28dvh),1fr) minmax(0,auto) auto; }
+  .board :global(.say:has(> .hint)) { overflow:auto; }
+  .board :global(.say:has(> .hint)[data-tone]:not(:empty))::before { margin-top:-4px; }
+  /* Code that is typed gets the room, and what happened only what it needs. */
+  .board:has(:global(.toy > .files)):not(:has(:global(.say > .hint))) { grid-template-rows:auto minmax(0,1fr) auto auto; }
+  .board :global(.toy > .files) { overflow:hidden; }
+  .board :global(.case) { padding:22px; font-size:1.15rem; }
+  .board :global(.case .disk) { font-size:1.12rem; }
+  .board :global(.stretch) { display:grid; align-content:center; padding:18px 22px 24px; }
+  .board :global(.options button) { min-height:58px; padding:7px 20px; font-size:1.1rem; }
+  .board :global(.stack .code > header) { display:none; }
+  .board :global(.options.three button) { padding-inline:14px 8px; }
+  .board :global(.desk > :is(p, ul, label)) { padding:16px 20px; }
+  .board :global(.levels) { grid-area:1/1; justify-self:end; align-self:stretch; }
+  .board :global(.levels button) { padding-inline:18px; font-size:1.05rem; }
+  .board :global(.ask:has(> .levels)) > h1 { padding-right:15rem; }
+}
+@media (min-width:700px) {
+  .board:has(:global(.lesson-text)) { min-height:min(100% - 48px, 32rem); grid-template-rows:auto minmax(0,1fr) auto; }
+  .board:has(:global(.lesson-text)) :global(.say:empty) { display:none; }
+  .board:has(:global(.lesson-text)) :global(.say + .moves) { grid-area:3/2; }
+  .board :global(.toy > .lesson-text) { overflow:auto; }
+  .board :global(.lesson-text > p) { padding:22px; font-size:1.2rem; line-height:1.5; }
+  .board :global(.lesson-text > .sample) { align-content:center; padding:18px 22px; font-size:1.45rem; }
+  .board :global(.lesson-text > .rule) { padding:16px 22px 20px; }
+  .board :global(.screen-page) { align-content:center; padding:22px 28px; font-size:1.45rem; }
+  .board :global(.screen-page .big) { font-size:3.2rem; }
+  .board :global(.screen-page .mini-code) { font-size:1.1rem; }
+  .board :global(.try .choices button) { min-height:58px; font-size:1.05rem; }
+
+  .board:has(:global(.ask-me)) { max-width:46rem; grid-template-columns:minmax(0,1fr); grid-template-rows:auto auto minmax(0,1fr) auto auto; }
+  .board:has(:global(.ask-me)) :global(.ask) > h1 { grid-area:1/1; }
+  .board:has(:global(.ask-me)) :global(.todo) { grid-area:2/1; }
+  .board :global(.toy > .ask-me) { grid-area:3/1; overflow:auto; }
+  .board :global(.ask-me input) { font-size:1.7rem; }
+  .board :global(.ask-me div .go) { padding-inline:24px; font-size:1.3rem; }
+  .board:has(:global(.ask-me)) :global(.say) { grid-area:4/1; }
+  .board:has(:global(.ask-me)) :global(.say + .moves) { grid-area:5/1; }
+}
+/* A narrow board has no room beside the title, but the task next to it is tall, so the switch goes under the title. */
+@media (min-width:700px) and (max-width:1099px) and (min-height:641px) {
+  .board :global(.levels) { align-self:end; justify-self:stretch; border-top:var(--rule) solid var(--line); }
+  .board :global(.levels button) { flex:1; }
+  .board :global(.levels button:first-child) { border-left:0; }
+  .board :global(.ask:has(> .levels)) > h1 { padding:14px 22px calc(58px + var(--rule)); }
+}
+@media (min-width:700px) and (max-height:640px) {
+  .board :global(.levels button) { padding-inline:12px; font-size:1rem; }
+  .board :global(.ask:has(> .levels)) > h1 { padding-right:12.5rem; }
+  .board:has(:global(.lesson-text)) { min-height:0; }
+  .board :global(.lesson-text > p) { padding:12px 16px; font-size:1.05rem; }
+  .board :global(.lesson-text > .sample) { padding:10px 16px; font-size:1rem; }
+  .board :global(.lesson-text > .rule) { padding:10px 16px 12px; }
+  .board :global(.screen-page) { padding:16px 18px; font-size:1.05rem; }
+  .board :global(.screen-page .big) { font-size:2rem; }
+  .board :global(.try .choices button) { min-height:48px; font-size:1rem; }
+  .board :global(.ask-me) { gap:10px; padding:10px 16px; }
+  .board :global(.ask-me label) { font-size:1.6rem; }
+  .board { min-height:0; height:calc(100% - 20px); max-height:none; margin:10px auto; box-shadow:none; }
+  .board :global(.ask) > h1 { padding:8px 16px; font-size:clamp(1.4rem,2.8vw,2.2rem); }
+  .board :global(.instruction) { flex-wrap:wrap; align-items:baseline; gap:0 12px; --at:16px; display:block; padding-block:8px 10px; font-size:1.1rem; }
+  .board :global(.instruction)::before, .board :global(.todo[data-done] .instruction)::before { top:.8rem; }
+  .board :global(:is(.page, .code) > header) { display:none; }
+  .board :global(.task) { margin:0; font-size:1rem; }
+  .board :global(.say), .board :global(.say:empty) { gap:5px; padding:7px 16px; line-height:1.4; }
+  .board :global(.say[data-tone]:not(:empty)) { font-size:1rem; }
+  .board :global(.moves > *) { min-height:50px; font-size:1.15rem; }
+  .board :global(.paper:not(:has(.fit, [data-plain])) :is(h2,.big)) { font-size:clamp(1.8rem,9cqi,3rem); }
+  .board :global(.line) { --pad:.25rem; min-height:32px; font-size:1rem; }
+  .board :global(:is(button.line, .line:has(.choice, .slot, input, select, textarea))) { --pad:.6rem; min-height:46px; }
+  .board :global(.line:has(.choice, .slot, input, select, textarea)) { padding-block:1px; }
+  .board :global(.case) { padding:12px 16px; }
+  .board :global(.stretch) { padding:8px 16px 14px; }
+  .board :global(.options button) { min-height:48px; padding:4px 16px; font-size:1rem; }
+  .board :global(.desk > :is(p, ul, label)) { padding:8px 16px; }
+  .board :global(.say[data-tone]:not(:empty))::before { margin:-18px 0 0 -4px; padding:1px 12px 3px; font-size:1.5rem; }
+}
+:global([data-texture=off]) .board :global(.say:empty) { background:var(--ink-strong); }

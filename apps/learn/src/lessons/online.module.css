@@ -1,0 +1,44 @@
+/*
+ * The road a request takes, one block per stop, from the phone down to the files.
+ * The square shows how far it came: cyan went through, white is where it is now, pink is where it stopped.
+ */
+.route { display:grid; grid-auto-rows:minmax(min-content,1fr); gap:var(--rule); min-height:100%; background:var(--line); }
+.route li { position:relative; display:grid; align-content:center; padding:7px 14px 8px 48px; background:var(--ink-strong); line-height:1.35; }
+.route li > b { font-size:.94rem; font-weight:400; color:var(--muted); }
+.route li > i { position:absolute; left:15px; top:50%; width:18px; height:18px; margin-top:-9px; background:var(--line); }
+.route [data-state=ok] > i { background:var(--accent); }
+.route [data-state=here] { background:var(--panel); }
+.route [data-state=here] > i { background:var(--text); }
+.route [data-state=stop] { background:var(--reply-wrong); }
+.route [data-state=stop] > i { background:var(--signal); clip-path:polygon(20% 0,50% 30%,80% 0,100% 20%,70% 50%,100% 80%,80% 100%,50% 70%,20% 100%,0 80%,30% 50%,0 20%); }
+.address { font:600 .95rem/1.4 var(--mono); overflow-wrap:anywhere; }
+.address b { margin-left:10px; color:var(--accent); }
+.files { display:flex; flex-wrap:wrap; gap:2px 14px; font:600 .95rem/1.5 var(--mono); }
+.files svg { width:18px; height:18px; margin-right:5px; vertical-align:-3px; }
+.files [data-asked] { color:var(--accent); }
+.halt { width:fit-content; margin:4px 0 2px; padding:2px 10px; background:var(--signal); color:var(--on-accent); font-weight:700; animation:open .32s steps(7); }
+@keyframes open { from { clip-path:inset(0 100% 0 0); } to { clip-path:inset(0); } }
+@media (prefers-reduced-motion:reduce) { .halt { animation:none; } }
+.note { color:var(--muted); font-size:.94rem; }
+
+/* The phone of a friend, with what the link you sent does there. */
+.friend { justify-self:center; width:min(100%,15rem); min-height:9.5rem; padding:12px 16px; border:var(--rule) solid var(--line-quiet); background:var(--bright); color:var(--ink-strong); }
+.friend[data-ok] { border-color:var(--accent); }
+.friend small { display:block; margin-bottom:10px; font:600 .9rem var(--mono); }
+.friend .big { font:700 1.7rem/1.2 var(--body); }
+
+@media (min-width:700px) {
+  .route li { gap:4px; padding:12px 22px 14px 64px; font-size:1.2rem; }
+  .route li > b { font-size:1rem; }
+  .route li > i { left:22px; width:22px; height:22px; margin-top:-11px; }
+  .address, .files { font-size:1.2rem; }
+  .files svg { width:22px; height:22px; vertical-align:-4px; }
+  .friend { width:min(100%,24rem); min-height:15rem; padding:20px 24px; font-size:1.3rem; }
+  .friend .big { font-size:2.6rem; }
+}
+@media (min-width:700px) and (max-height:640px) {
+  .route li { padding-block:6px; font-size:1rem; }
+  .address, .files { font-size:1rem; }
+  .friend { min-height:0; padding:12px 16px; font-size:1.05rem; }
+  .friend .big { font-size:1.8rem; }
+}

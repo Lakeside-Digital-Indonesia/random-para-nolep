@@ -1,0 +1,90 @@
+/* The picture beside a screen: the lit side with the cat, the dark side, and the machine print over both. Drawn by ui/art. */
+.side { position:relative; min-width:0; display:grid; grid-template-rows:minmax(0,1fr) auto; }
+.art { position:absolute; inset:0; }
+.torn,.plane { position:absolute; inset:0; background:var(--rip); clip-path:var(--tear-under); }
+.torn.far { background:var(--third); clip-path:var(--tear); }
+.plane { background:var(--hue); clip-path:var(--tear); color:var(--ink-strong); }
+.plane svg { position:absolute; inset:0; width:100%; height:100%; fill:currentColor; }
+.plane b { position:absolute; left:8px; top:-.08em; font:italic 700 clamp(9rem,54vw,19rem)/1 var(--display); letter-spacing:-.08em; }
+/* The cat stands on the box below it and grows with the room above. */
+.stand { position:relative; min-width:0; }
+.stand img { position:absolute; right:-10px; width:auto; rotate:-5deg; }
+.detail { position:relative; margin:0 16px 44px; padding:12px 16px 14px; background:var(--ink-strong); box-shadow:var(--shadow-hard-lg) var(--rip); display:grid; gap:4px; }
+.detail>.serial { justify-self:start; padding:1px 8px; background:var(--hue); color:var(--on-hue); }
+.detail h2 { font:italic 700 1.5rem/1.1 var(--display); letter-spacing:-.03em; text-transform:uppercase; }
+.detail p { line-height:1.4; }
+.steps { display:flex; gap:5px; margin-top:6px; }
+.steps i { flex:0 1 34px; height:12px; background:var(--step-rest); transform:skewX(-16deg); }
+.steps i[data-on] { background:var(--accent); }
+.backdrop { position:absolute; inset:0; z-index:-1; overflow:hidden; pointer-events:none; }
+.backdrop svg { position:absolute; inset:0; width:100%; height:100%; fill:var(--dots); transform:scaleX(-1); }
+.backdrop .cells { position:absolute; inset:0 44% 0 24%; }
+.backdrop .cells i { width:20px; height:20px; }
+.backdrop::before { content:""; position:absolute; inset:0; background:var(--grain); }
+.plane::after { content:""; position:absolute; inset:0; background:repeating-linear-gradient(var(--ink-17) 0 1px,transparent 1px 4px); }
+/* Grain stays on the dark side. On a lit field it only turns the colour to mud. */
+[data-texture=full] .plane::after { background:repeating-linear-gradient(90deg,var(--ink-8) 0 1px,transparent 1px 4px),repeating-linear-gradient(var(--ink-22) 0 1px,transparent 1px 4px); }
+[data-texture=full] .plane b { text-shadow:7px 0 color-mix(in srgb,var(--third) 85%,transparent); }
+[data-texture=light] :is(.backdrop .cells,.torn.far,.ink,.print,.sight,.ghost,.marks) { display:none; }
+[data-texture=off] :is(.backdrop,.plane svg,.torn.far,.ink,.print,.strip,.barcode) { display:none; }
+[data-texture=off] .plane::after { display:none; }
+.ink { position:absolute; inset:0; background:var(--ink-strong); -webkit-mask:url(../../assets/tinta.webp) 0 0/520px; mask:url(../../assets/tinta.webp) 0 0/520px; }
+.plane .ink { opacity:.88; -webkit-mask-image:url(../../assets/tinta.webp),linear-gradient(105deg,transparent 34%,var(--mask) 88%); mask-image:url(../../assets/tinta.webp),linear-gradient(105deg,transparent 34%,var(--mask) 88%); -webkit-mask-size:460px,100% 100%; mask-size:460px,100% 100%; -webkit-mask-composite:source-in; mask-composite:intersect; }
+.backdrop .ink { background:var(--ink-print); -webkit-mask-size:640px; mask-size:640px; }
+/* The cat's own shadow, printed in dots and pushed aside. */
+.print { position:absolute; right:-10px; aspect-ratio:1; translate:-15% -3%; rotate:-9deg; background:var(--ink-strong); -webkit-mask:var(--cat) center/100% 100%,radial-gradient(circle,var(--mask) 47%,transparent 52%) 0 0/9px 9px; mask:var(--cat) center/100% 100%,radial-gradient(circle,var(--mask) 47%,transparent 52%) 0 0/9px 9px; -webkit-mask-composite:source-in; mask-composite:intersect; }
+.plane .sight { inset:auto; left:36%; top:-24%; width:auto; height:112%; fill:currentColor; opacity:.9; }
+.gear-of { animation:turn 60s linear infinite; will-change:transform; }
+.plane .marks { inset:auto; right:12px; top:12px; width:58px; height:58px; }
+.barcode { display:flex; align-items:center; gap:8px; height:32px; padding:3px 8px; background:var(--bright); color:var(--ink-strong); }
+.barcode svg { width:84px; height:24px; fill:currentColor; }
+.barcode span { font:600 .75rem/1.5 var(--mono); white-space:nowrap; }
+.plane .arrows { inset:auto; right:16px; bottom:4%; width:30px; height:auto; }
+.strip { position:absolute; left:-36%; overflow:hidden; width:max-content; transform-origin:0 100%; font:700 var(--type,1.35rem)/1 var(--display); text-transform:uppercase; white-space:nowrap; pointer-events:none; }
+.strip p { display:flex; padding:.34em 0; animation:run-by var(--time,30s) linear infinite; will-change:transform; }
+.strip span { padding-right:.3em; white-space:pre; }
+.strip.front { background:var(--ink-strong); color:var(--hue); rotate:-4deg; border-block:4px solid var(--hue); outline:3px solid var(--ink-strong); }
+.strip.back { bottom:38%; background:var(--bright); color:var(--ink-strong); rotate:6deg; }
+.strip.back p { animation-direction:reverse; }
+.strip.ghost { left:0; overflow:visible; bottom:-.2em; color:transparent; font-size:clamp(8rem,24vw,24rem); font-style:italic; letter-spacing:-.06em; -webkit-text-stroke:2px var(--ghost); }
+.strip.ghost p { padding:0; animation-duration:calc(var(--time)*3); }
+.wall { position:absolute; inset:0; width:100%; height:100%; }
+.shade-0 { fill:var(--wall-0); }
+.shade-1 { fill:var(--wall-1); }
+.shade-2 { fill:var(--wall-2); }
+.shade-3 { fill:var(--wall-3); }
+.shade-4 { fill:var(--wall-4); }
+.lit-0 { fill:var(--accent); }
+.lit-1 { fill:var(--signal); }
+.lit-2 { fill:var(--text); }
+@media (min-width:700px) {
+  .side { grid-area:1/2; }
+  .plane b { left:clamp(88px,19%,170px); top:-.1em; }
+  .stand img { right:-3%; }
+  .detail { justify-self:end; width:min(82%,33rem); margin:0 clamp(18px,2.4vw,44px) clamp(18px,3.4vh,44px) 0; padding:14px 20px 16px; }
+  .print { right:-3%; bottom:-34px; height:min(100% + 6px,46vw,620px); }
+  .strip { --type:clamp(1.35rem,2vw,2.3rem); }
+  .strip.front { bottom:-14px; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .plane,.torn { animation:rip .3s steps(6); }
+  .stand img { animation:pop .3s cubic-bezier(.2,1.6,.4,1); }
+}
+@media (max-width:699px) {
+  .backdrop .cells { inset:42% 0 0; }
+  .plane .sight { left:30%; top:-10%; height:84%; }
+  .strip.ghost { bottom:auto; top:44%; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .strip p,.gear-of { animation:none; }
+}
+@media (max-width:479px) {
+  .barcode svg { width:52px; }
+}
+@media (max-width:359px) {
+  .barcode { display:none; }
+}
+@keyframes rip { from { transform:translateX(38%); } }
+@keyframes pop { from { transform:translateX(16%) scale(.86); } }
+@keyframes run-by { to { transform:translateX(-50%); } }
+@keyframes turn { to { transform:rotate(360deg); } }

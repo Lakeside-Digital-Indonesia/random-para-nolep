@@ -1,0 +1,34 @@
+.told { width:fit-content; padding:8px 14px; background:var(--accent); color:var(--on-accent); font-weight:600; }
+.told:empty { position:absolute; padding:0; }
+.lead { color:var(--muted); }
+.failed { display:grid; justify-items:start; gap:12px; margin-top:6px; }
+
+.queue { display:grid; gap:18px; }
+.since { color:var(--accent); font:600 .95rem var(--mono); }
+.halves { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); }
+.halves > * { display:grid; align-content:start; gap:8px; padding:14px 18px 18px; }
+.halves > * + * { border-left:var(--border-thin); }
+.halves :is(h3,summary) { margin:0; font:italic 700 1.1rem/1.3 var(--display); }
+.halves details { display:block; } .halves summary { min-height:44px; padding-block:10px; cursor:pointer; color:var(--accent); }
+.sent { color:var(--muted); font-size:.95rem; }
+.story { white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.45; }
+.remark { display:grid; gap:8px; padding:12px 18px 16px; border-top:var(--border-thin); }
+/* Both answers are as easy to reach. Only accepting is lit, because that is the one that finishes the project. */
+.verdict { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); border-top:4px solid var(--text); }
+.verdict > button { min-height:58px; padding:8px 18px; border:0; clip-path:none; font-size:1.25rem; line-height:1.1; white-space:normal; overflow-wrap:anywhere; }
+.verdict > p { grid-column:1 / -1; padding:14px 18px; border-bottom:4px solid var(--text); font-weight:600; overflow-wrap:anywhere; }
+.verdict > button:nth-last-child(2) { border-right:4px solid var(--text); }
+.verdict > button:focus-visible { outline-offset:-6px; }
+
+.decided { display:grid; gap:10px; margin-top:26px; }
+.decided h2 { font:italic 700 1.4rem/1.15 var(--display); letter-spacing:-.03em; text-transform:uppercase; }
+.decided li { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0 14px; min-height:46px; border-top:var(--border-thin); overflow-wrap:anywhere; }
+.decided small { color:var(--signal); font-size:.95rem; } .decided [data-ok=true] small { color:var(--accent); }
+
+@media (max-width:699px) {
+  .halves { grid-template-columns:minmax(0,1fr); }
+  .halves > *,.remark { padding-inline:16px; }
+  .halves > * + * { border-left:0; border-top:var(--border-thin); }
+  .verdict > button { padding-inline:10px; font-size:1.1rem; }
+  .verdict > p { padding-inline:16px; }
+}

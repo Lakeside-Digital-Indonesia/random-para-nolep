@@ -1,0 +1,49 @@
+---
+import { Image } from "astro:assets";
+import rooms from "../../assets/plates/rooms-together.avif";
+import Page from "../../layouts/Page.astro";
+import TopBar from "../../components/TopBar.astro";
+import Footer from "../../components/Footer.astro";
+---
+<Page title="Tentang Random Para Nolep" description="Random Para Nolep adalah tempat belajar IT gratis dan non-profit buat orang yang lebih nyaman di kamar, tapi nggak mau belajar sendirian.">
+  <TopBar />
+  <main id="isi" tabindex="-1">
+    <header>
+      <h1>Tentang <em>Random Para Nolep</em></h1>
+      <p class="lead">Random Para Nolep adalah tempat belajar IT gratis dan non-profit buat orang yang lebih nyaman di kamar, tapi nggak mau belajar sendirian.</p>
+    </header>
+    <Image src={rooms} alt="Enam anak muda belajar di enam kamar yang berbeda, semua komputernya menyala." loading="eager" />
+    <article>
+      <section>
+        <h2>Kenapa ini dibuat</h2>
+        <p>Banyak yang jarang keluar rumah, nggak belajar juga, lalu merasa cuma dia yang begitu. Padahal di kamar lain ada orang yang sama.</p>
+        <p>Kami nggak menyuruh kamu berubah jadi anak gaul. Kamu tetap di kamar dan belajar pelan-pelan, tapi terhubung dengan orang yang lagi belajar juga.</p>
+      </section>
+      <section>
+        <h2>Belajar IT waktu AI bisa nulis kode</h2>
+        <p>AI bisa membuat kode dengan cepat, tapi kamu tetap harus tahu kalau hasilnya salah. Karena itu soal di sini melatih kamu menebak hasil, mencari yang keliru, dan membuktikan jawabannya.</p>
+      </section>
+      <section>
+        <h2>Cara situs ini dibuat</h2>
+        <p>Gambar, contoh soal, dan sebagian teks di situs ini dibuat dengan bantuan AI. Contoh obrolannya ditulis sebagai gambaran, bukan percakapan asli.</p>
+      </section>
+      <section>
+        <h2>Biaya dan datamu</h2>
+        <p>Belajar di sini gratis, dan kamu bisa mencoba tanpa akun. Tanpa akun, progresmu cuma ada di browser-mu.</p>
+        <p>Kalau bikin akun, email, progres, dan fotomu kami simpan di server supaya bisa dibuka di perangkat lain.</p>
+      </section>
+      <a class="primary" href="/#belajar">Pilih bidang yang mau dipelajari</a>
+    </article>
+  </main>
+  <Footer />
+</Page>
+<style>
+  main { padding:clamp(110px,12vw,170px) 7vw clamp(56px,7vw,100px); display:grid; gap:clamp(36px,5vw,72px); outline:none; }
+  h1 { max-width:16ch; font-size:clamp(2.3rem,6vw,5.6rem); line-height:1; letter-spacing:-.05em; text-transform:uppercase; text-shadow:var(--split); }
+  em { color:var(--accent); text-shadow:.035em .025em #ff38c8,.075em .07em #15033a; }
+  .lead { max-width:52ch; margin-top:24px; font-size:clamp(1.1rem,1.6vw,1.4rem); line-height:1.5; }
+  main > img { width:100%; max-width:62rem; height:auto; }
+  article { display:grid; gap:40px; max-width:44rem; }
+  h2 { font-size:clamp(1.5rem,2.6vw,2.2rem); line-height:1.1; letter-spacing:-.03em; text-transform:none; color:var(--accent); }
+  section p { margin-top:12px; font-size:1.125rem; line-height:1.7; }
+</style>

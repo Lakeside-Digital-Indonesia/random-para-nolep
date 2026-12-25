@@ -1,0 +1,196 @@
+.comic { width:min(96%,1130px); margin:auto; line-height:1.25; }
+.comic { height:min(78svh,650px); display:grid; grid-template-rows:minmax(0,1fr) auto; gap:16px; }
+.panels { display:grid; grid-template-columns:29fr 42fr 29fr; gap:6px; background:var(--ink-strong); padding:5px; outline:2px solid var(--text); }
+.panels[data-shot=phone] { grid-template-columns:58fr 42fr; }
+.panels[data-shot=laptop] { grid-template-columns:55fr 45fr; }
+.panels section { position:relative; overflow:hidden; isolation:isolate; color:var(--ink-strong); background:var(--text); min-width:0; }
+.panels .dini { background:var(--accent); }
+.panels .raka { background:var(--muted); }
+.panels section::before,.panels section::after { content:""; position:absolute; inset:0; z-index:-1; }
+.panels section::before { opacity:.2; background:radial-gradient(currentColor 1px,transparent 1.5px) 0 0/6px 6px; }
+.panels section::after { background:repeating-conic-gradient(from 4deg at 50% 58%,currentColor 0deg .55deg,transparent .7deg 10deg); mask-image:radial-gradient(ellipse at 50% 58%,transparent 48%,currentColor); }
+.panels[data-shot=wide] .devices::after,:global([data-texture=off]) .panels section::before,:global([data-texture=off]) .panels section::after { display:none; }
+:global([data-texture=light]) .panels section::before { opacity:.08; }
+.dini,.raka { display:flex; flex-direction:column; align-items:center; }
+.panels p { margin:12px auto 0; padding:.5em 1em; background:var(--text); border:3px solid; border-radius:45%; width:fit-content; max-width:95%; text-align:center; font-size:clamp(1rem,1.6vw,1.4rem); font-weight:600; position:relative; z-index:1; }
+.panels p::after { content:""; position:absolute; bottom:-9px; left:46%; border:solid; border-width:0 3px 3px 0; background:inherit; width:12px; height:12px; transform:skew(-15deg) rotate(45deg); }
+.panels b { display:block; font:600 .8rem var(--mono); text-transform:uppercase; }
+.actor { position:relative; width:100%; flex:1; }
+.actor canvas { position:absolute; width:100%; height:100%; object-fit:contain; object-position:bottom; }
+.panels[data-shot=phone] .actor { transform:scale(1.19); transform-origin:50% 25%; }
+.camera { position:absolute; inset:3% 4% 12%; }
+.camera svg { width:100%; height:100%; }
+.panels[data-shot=phone] .camera { transform:rotate(8deg) scale(1.05); }
+.panels[data-shot=laptop] .camera { transform:rotate(-5deg); }
+.camera [data-lid] { transform-origin:328px 137px; }
+.labels { position:absolute; inset:auto 0 0; display:flex; justify-content:space-between; background:var(--ink-strong); color:var(--text); font:600 clamp(.8rem,1.4vw,1rem) var(--mono); padding:7px; }
+.labels span:only-child { margin:auto; }
+.snap { position:absolute; top:16%; left:21%; transform:rotate(-12deg); color:var(--ink-strong); font:italic 700 clamp(2rem,6vw,5rem) var(--display); text-shadow:4px 4px var(--accent); }
+.dock { display:flex; align-items:center; gap:14px; }
+.dock [role=status] { flex:1; padding:14px; background:var(--panel); border:2px solid var(--line); font-size:1.12rem; font-weight:600; }
+.hint { margin-top:6px; font-size:1rem; }
+.actions { display:grid; gap:8px; }
+.actions button { min-height:46px; border:none; background:var(--accent); color:var(--ink-strong); font-weight:700; text-align:center; padding:8px 20px; }
+.actions button[aria-pressed] { display:flex; align-items:center; gap:10px; padding:5px 12px; background:var(--text); text-align:left; }
+.actions button span { font:600 1rem var(--mono); padding:3px 7px; color:var(--text); background:var(--ink-strong); }
+.actions button[aria-pressed=true] { background:var(--signal); }
+.actions button[aria-pressed=true]:focus-visible { outline-color:var(--signal); }
+.actions button:hover { box-shadow:inset 0 -4px var(--line); }
+@media(max-height:560px) {
+  .comic { height:calc(100svh - 60px); gap:10px; }
+  .panels p { margin-top:5px; padding:4px 12px; }
+  .actions { gap:5px; }
+}
+@media(max-width:700px) {
+  .comic { width:94%; }
+  .comic { height:calc(100svh - 76px); gap:10px; }
+  .panels { padding:3px; gap:4px; }
+  .panels[data-shot=wide] { grid-template-columns:1fr 1fr; grid-template-rows:56% 1fr; }
+  .panels[data-shot=wide] .devices { grid-area:2/1/3/3; }
+  .panels p { margin-top:6px; border-radius:20px; border-width:2px; font-size:.95rem; padding:5px 9px; }
+  .panels p::after { border-width:0 2px 2px 0; bottom:-6px; width:8px; height:8px; }
+  .labels { padding:4px; font-size:.77rem; }
+  .labels span:only-child { text-align:center; }
+  .camera { bottom:17%; }
+  .dock { display:grid; gap:8px; }
+  .dock [role=status] { font-size:1rem; padding:8px; }
+  .actions { gap:5px; }
+  .actions button { font-size:1rem; min-height:44px; }
+  .actions button[aria-pressed] { padding:4px 6px; gap:6px; }
+  .panels .dini,.panels .raka { container-type:inline-size; justify-content:flex-end; }
+  .actor { max-height:110cqw; }
+  .panels[data-shot=phone] .actor { transform:scale(1.09); }
+  .panels[data-shot=laptop] { grid-template-columns:1fr; grid-template-rows:57% 1fr; }
+  .panels[data-shot=laptop] .raka { flex-direction:row; padding-left:10%; }
+  .panels[data-shot=laptop] .actor { height:100%; max-height:none; }
+  .panels[data-shot=laptop] .raka p { margin:0; padding:8px 18px; }
+  .panels[data-shot=laptop] .raka p::after { bottom:40%; left:auto; right:-5px; transform:rotate(-45deg); }
+  .snap { left:24%; top:12%; }
+}
+/* Keep the question mark at the outer edge of Dini’s drawing inside the panel. */
+.panels[data-shot=phone] [data-mood=Bingung] .actor { transform:none; }
+
+:global(.play):has(.comic) { height:100dvh; min-height:0; grid-template-rows:auto minmax(0,1fr); }
+:global(.play) > main:has(.comic) { overflow:auto; padding:10px 0; }
+:global(.play) .comic { height:100%; max-height:680px; grid-template-rows:minmax(150px,1fr) auto; }
+
+/* On short landscape phones, leave room for the actors below their balloons. */
+@media(min-width:520px) and (max-width:700px) and (max-height:440px) {
+  :global(.play) .comic { grid-template-rows:minmax(108px,1fr) auto; }
+  .panels[data-shot=wide] { grid-template-columns:29fr 42fr 29fr; grid-template-rows:1fr; }
+  .panels[data-shot=wide] .devices { grid-area:auto; }
+  .panels p { padding:3px 6px; font-size:.85rem; }
+  .panels .dini,.panels .raka { justify-content:flex-start; }
+  .panels[data-shot=laptop] { grid-template-columns:55fr 45fr; grid-template-rows:1fr; }
+  .panels[data-shot=laptop] .raka { padding-left:3%; }
+  .panels[data-shot=laptop] .raka p { padding:6px; }
+  .dock { display:flex; }
+  .dock [role=status],.hint,.actions button { font-size:.9rem; }
+  .dock [role=status] { padding:6px; }
+  .actions button { padding:6px 10px; }
+  :global(.play) .comic:has([data-shot=phone]) { grid-template-columns:1fr 47%; }
+  .comic:has([data-shot=phone]) .dock { display:contents; }
+  .comic:has([data-shot=phone]) .actions { grid-area:1/2/3/3; align-self:center; }
+  .panels[data-shot=phone] .actor { transform:none; }
+}
+
+/* ---- the parts after the first */
+.panels[data-shot=duo] { grid-template-columns:58fr 42fr; }
+.panels .night { background:var(--accent-deep); color:var(--text); display:flex; flex-direction:column; align-items:center; }
+.panels .night p { color:var(--ink-strong); }
+.night .camera { inset:3% 4%; }
+.night:has(p) .camera { top:24%; }
+.night:has(.labels) .camera { bottom:14%; }
+.dock .task { font-weight:400; font-size:1rem; margin-bottom:2px; }
+.right { margin-top:6px; color:var(--accent); font-size:1rem; }
+.told { display:grid; gap:5px; font-weight:400; }
+.told small { color:var(--accent); font:600 .85rem var(--mono); }
+.told p { font-weight:600; }
+.told .more { font-weight:400; font-size:1rem; line-height:1.4; }
+.told em { font-weight:700; }
+.pair { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.pair[data-main]:has(button+button) { grid-template-columns:auto 1fr; }
+.pair[data-main]:not(:has(button+button)) { grid-template-columns:1fr; }
+.actions .tool { background:var(--ink-strong); color:var(--text); border:var(--border-thin); }
+.actions .tool:hover { background:var(--panel); }
+.actions button[aria-disabled=true] { opacity:.6; cursor:not-allowed; }
+.comic[data-tools] .actions { flex:0 1 auto; min-width:min(40%,380px); }
+@media(max-width:700px) {
+  .panels[data-shot=duo] { grid-template-columns:1fr; grid-template-rows:55% 1fr; }
+  .panels[data-shot=duo] :is(.dini,.raka) { flex-direction:row; justify-content:center; padding-left:5%; }
+  .panels[data-shot=duo] .actor { height:100%; max-height:none; }
+  .panels[data-shot=duo] :is(.dini,.raka) p { margin:0; padding:8px 12px; max-width:52%; }
+  .panels[data-shot=duo] :is(.dini,.raka) p::after { bottom:40%; left:auto; right:-5px; transform:rotate(-45deg); }
+  .comic[data-tools] .panels[data-shot=wide] { grid-template-rows:50% 1fr; }
+  .dock .task,.told .more,.right { font-size:.95rem; }
+  .pair { gap:5px; } .pair button { padding:6px 8px; }
+}
+/* Little height: once there is an answer, the story line above the task has done its work. */
+@media(max-height:440px),(max-width:700px) and (max-height:620px) {
+  .dock .task:has(~ :is(.hint,.right)) { display:none; }
+}
+/* A small upright phone keeps Dini beside the drawing. Raka is seen by his laptop. */
+@media(max-width:519px) and (max-height:620px) {
+  .comic[data-tools] .panels[data-shot=wide] { grid-template:1fr/40% 1fr; }
+  .comic[data-tools] .panels[data-shot=wide] .devices { grid-area:auto; }
+  .comic[data-tools] .panels[data-shot=wide] .raka { display:none; }
+  .comic[data-tools] .panels[data-shot=wide] .labels { font-size:.7rem; justify-content:space-around; }
+  .comic:is([data-tools],[data-reading]) .panels p { font-size:.85rem; padding:3px 7px; }
+  .comic[data-reading] .actions:has(button+button) { grid-template-columns:1fr auto; }
+  .comic[data-reading] .actions button { padding:6px 10px; }
+  .dock .told .more { line-height:1.3; }
+  .comic .pair button { font-size:.92rem; }
+}
+@media(min-width:520px) and (max-width:1000px) and (max-height:440px) {
+  :global(.play) .comic:is([data-tools],[data-reading]) { grid-template-columns:minmax(0,1fr) 47%; grid-template-rows:minmax(0,1fr); }
+  .comic:is([data-tools],[data-reading]) .dock { display:flex; flex-direction:column; align-items:stretch; justify-content:center; gap:6px; }
+  .comic:is([data-tools],[data-reading]) .dock [role=status] { flex:0 1 auto; font-size:.9rem; padding:5px 8px; }
+  .comic:is([data-tools],[data-reading]) :is(.task,.more,.right,.hint) { font-size:.85rem; line-height:1.25; margin-top:2px; }
+  .comic[data-tools] .actions { min-width:0; }
+  .comic[data-tools] .dock [role=status] { font-size:.82rem; line-height:1.2; }
+  .comic[data-tools] :is(.task,.right,.hint) { font-size:.8rem; line-height:1.2; }
+  .comic[data-tools] .actions button[aria-pressed] { font-size:.85rem; line-height:1.15; }
+  .comic[data-reading] .actions:has(button+button) { grid-template-columns:1fr auto; }
+  .comic[data-reading] .told small { font-size:.75rem; }
+  :global(.play) .comic[data-reading] { grid-template-columns:minmax(0,1fr) 54%; }
+  .comic[data-reading] .told { gap:3px; line-height:1.2; }
+  .comic[data-reading] .told .more { font-size:.82rem; line-height:1.2; }
+  .comic[data-reading] .actions button { padding:4px 10px; }
+  .comic[data-tools] .panels[data-shot=wide] { grid-template-columns:1fr 1fr; grid-template-rows:46% 1fr; }
+  .comic[data-tools] .panels[data-shot=wide] .devices { grid-area:2/1/3/3; }
+  .comic[data-tools] .labels { font-size:.66rem; padding:2px 6px; white-space:nowrap; }
+}
+
+/* ---- a thousand at once */
+.line { position:absolute; inset:0 0 30px; display:grid; grid-template-columns:minmax(0,1fr) 32%; }
+.line canvas { width:100%; height:100%; min-width:0; min-height:0; }
+.staff { display:grid; min-height:0; grid-auto-rows:minmax(0,1fr); gap:4px; padding:6px; border-left:3px solid var(--ink-strong); background:var(--accent-deep); grid-template-columns:repeat(var(--across),minmax(0,1fr)); }
+.staff svg { width:100%; height:100%; min-height:0; }
+.arrived { position:absolute; inset:18% 32% 8% 0; }
+.arrived svg { width:100%; height:100%; }
+.clock { position:absolute; left:10px; top:10px; padding:2px 12px 4px; transform:rotate(-3deg); background:var(--ink-strong); color:var(--accent); font:italic 700 clamp(1.1rem,3vw,2.4rem) var(--display); white-space:nowrap; }
+.clock[data-long] { color:var(--signal); }
+.cycle::after { content:""; display:inline-block; width:.62em; height:.62em; margin-left:.5em; border:solid var(--accent); border-width:0 3px 3px 0; transform:translateY(-.1em) rotate(-45deg); }
+@media(max-width:519px) and (max-height:620px) { .clock { left:4px; padding:1px 7px 2px; font-size:.95rem; } }
+@media(max-width:700px) { .line { bottom:24px; } .staff { padding:3px; gap:2px; } }
+
+/* ---- four panels that sum it up */
+.panels[data-shot=strip] { grid-template-columns:repeat(4,1fr); }
+.panels[data-shot=strip] section { display:grid; grid-template-rows:minmax(0,1fr) auto; }
+.panels[data-shot=strip] .camera { position:relative; inset:auto; padding:8% 6%; min-height:0; }
+.panels[data-shot=strip] h2 { min-height:3.9em; display:grid; align-content:center; padding:8px 10px; background:var(--ink-strong); color:var(--text); font:600 1rem/1.3 var(--body); letter-spacing:0; text-transform:none; text-align:center; text-wrap:balance; }
+.panels .dusk { background:var(--accent-deep); color:var(--text); }
+.panels .shut { background:var(--panel); color:var(--line); }
+.panels .shut b { place-self:center; grid-row:1/3; font:italic 700 clamp(3rem,9vw,8rem)/1 var(--display); }
+.panels[data-shot=strip] section[data-open] { animation:turn .28s steps(5); }
+@keyframes turn { from { clip-path:polygon(0 0,0 0,0 100%,0 100%); } to { clip-path:polygon(0 0,100% 0,100% 100%,0 100%); } }
+@media(prefers-reduced-motion:reduce) { .panels[data-shot=strip] section[data-open] { animation:none; } }
+@media(max-width:700px) {
+  .panels[data-shot=strip] { grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; }
+  .panels[data-shot=strip] h2 { min-height:0; padding:5px 6px; font-size:.85rem; }
+  .panels[data-shot=strip] .camera { padding:4%; }
+}
+@media(max-height:440px) {
+  .panels[data-shot=strip] { grid-template:1fr/repeat(4,1fr); }
+  .panels[data-shot=strip] h2 { font-size:.75rem; padding:3px 4px; }
+}

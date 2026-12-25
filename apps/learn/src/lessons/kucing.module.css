@@ -1,0 +1,31 @@
+/*
+ * A small phone: what does not fit is pushed out at the top, like on a real one. Its height and the size of its letters
+ * decide which numbers can work, so neither follows the board. jarak.cjs keeps count of the answers that always pass.
+ */
+.phone { position:relative; display:flex; flex-direction:column; justify-content:flex-end; width:100%; height:clamp(212px,34svh,300px); padding:12px 16px; background:var(--bright); font-size:var(--letter); overflow:hidden; }
+.phone ul { flex:none; margin-bottom:10px; }
+.phone li { display:flex; justify-content:space-between; line-height:1.5; }
+/* Where a thumb came down. */
+.mark { position:absolute; width:16px; height:16px; margin:-8px 0 0 -8px; border:var(--stroke-thin) solid var(--ink-strong); border-radius:50%; background:var(--accent); opacity:.8; pointer-events:none; }
+.mark:not([data-result=dapat]) { border-radius:0; background:var(--signal); opacity:1; rotate:45deg; }
+
+.lane { flex:none; position:relative; height:96px; border-top:var(--rule) solid var(--line); background:var(--panel); overflow:hidden; }
+.floor { position:absolute; inset:0 84px 0 0; }
+.pause { position:absolute; z-index:2; right:0; bottom:0; min-width:84px; min-height:44px; border:0; background:var(--bg); color:var(--text); font-weight:600; }
+.pause:hover { color:var(--accent); }
+.pause:focus-visible { outline-offset:-4px; }
+
+.score { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 18px; }
+/* The words change by themselves while the cats come. Room for the longest keeps the numbers and buttons where they are. */
+@media (max-width:699px) { .tell { min-height:2lh; } }
+.score > b { font:italic 700 1.5rem/1.1 var(--display); color:var(--accent); }
+
+/* Where the board is low the cats wait beside the buttons, so the phone and the code keep their room. */
+@media (max-width:699px), (max-height:640px) {
+  .lane { position:absolute; right:0; bottom:0; left:34%; height:70px; border-left:var(--rule) solid var(--line); }
+  .lane .floor span { bottom:46px; }
+}
+@media (max-width:699px) and (min-height:680px) { .phone { height:226px; padding-block:8px; } }
+@media (min-width:700px) and (max-height:640px) { .phone { align-self:end; height:clamp(212px,100dvh - 252px,300px); } }
+/* On a wide board it lies on the dark like a real phone. The frame stands around it and takes nothing from it. */
+@media (min-width:700px) and (min-height:641px) { .phone { width:min(100% - 44px,24rem); margin:auto; box-shadow:0 0 0 var(--rule) var(--line-quiet); } }

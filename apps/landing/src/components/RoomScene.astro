@@ -1,0 +1,249 @@
+---
+import { Image } from "astro:assets";
+import desk from "../assets/plates/desk.avif";
+import fridge from "../assets/plates/fridge.avif";
+import mattress from "../assets/plates/mattress.avif";
+import chair from "../assets/plates/chair.avif";
+import bottle from "../assets/plates/bottle.avif";
+import Discord from "./Discord.astro";
+import Emblem from "./Emblem.astro";
+interface Props { learn: string; community?: string }
+const { learn, community } = Astro.props;
+---
+<section class="scene" id="awal" aria-label="Kamar belajar">
+  <span id="belajar" class="arrival" tabindex="-1"></span>
+  <div class="stage">
+    <div class="room">
+      <div class="layer desk">
+        <Image src={desk} alt="Monitor menerangi meja belajar di kamar yang gelap." fetchpriority="high" loading="eager"/>
+        <div class="screen"><Emblem /></div>
+        <div class="light"></div>
+      </div>
+      <div class="wall" aria-hidden="true">
+        <div class="plaster"></div>
+      </div>
+      <div class="floor">
+        <svg viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M60 -1C64 11 26 7 35 17S61 20 49 32" stroke="#020314" stroke-width=".8"/>
+          <path d="M60 -1C64 11 26 7 35 17S61 20 49 32" stroke="#456ba9" stroke-width=".12" transform="translate(0 -.28)"/>
+        </svg>
+      </div>
+      <div class="layer fridge">
+        <Image src={fridge} alt="" loading="eager"/>
+        <svg class="fan" viewBox="0 0 100 100" aria-hidden="true">
+          <g class="blades">
+            {[0,120,240].map(angle=><path transform={`rotate(${angle} 50 50)`} d="M46 40Q10 14 42 5Q76 0 80 22L56 42Z" fill="#96c9ff"/>)}
+          </g>
+          <circle cx="50" cy="50" r="14" fill="#122337"/>
+        </svg>
+      </div>
+      <div class="layer mattress">
+        <Image src={mattress} alt="Kucing tidur di kasur dekat meja." loading="eager"/>
+        <svg class="sleep" viewBox="0 0 72 52" aria-hidden="true">
+          <path d="M6 37h11L6 48h11M21 21h15L21 36h15M44 4h20L44 24h20" stroke="currentColor" fill="none" stroke-width="3"/>
+        </svg>
+      </div>
+      <Image class="layer chair" src={chair} alt="" loading="eager"/>
+      <Image class="layer bottle" src={bottle} alt="" loading="eager"/>
+      <div class="pixels"></div>
+      <div class="hero">
+        <h1 id="judul">Belajar IT <br/><em>bareng</em></h1>
+        <p>Pilih topik, coba soalnya, lalu cek penjelasannya. Masih bingung? Bahas bareng teman.</p>
+        <div class="actions">
+          <a class="primary" href={learn}>Belajar gratis sekarang <svg width="26" height="18" viewBox="0 0 26 18" aria-hidden="true"><path d="M0 1h7l6 8-6 8H0l6-8zm12 0h7l6 8-6 8h-7l6-8z" fill="currentColor"/></svg></a>
+          {community && <Discord href={community}>Gabung Discord</Discord>}
+        </div>
+        <p class="hint">Klik layarnya, kamarnya nyala.</p>
+      </div>
+      <nav class="explore" aria-label="Pilih latihan dari kamar">
+        <p>Pilih benda di kamar untuk coba latihan.</p>
+        <a class="book" href="#latihan" data-topic="web">Desain web</a>
+        <a class="pc" href="#latihan" data-topic="code">Coding</a>
+        <a class="cat" href="#latihan" data-topic="ai">AI & foto kucing</a>
+      </nav>
+    </div>
+    <div class="screenworld"><slot /></div>
+  </div>
+</section>
+
+<script>
+  import { whenTextured } from "../lib/textured";
+  // The plain images paint first. The canvas is an upgrade, loaded once the page is idle.
+  const scene = document.querySelector<HTMLElement>("#awal")!;
+  const begin = () => whenTextured(() => import("../lib/room").then((module) => module.mountRoom(scene)));
+  const idle = () => "requestIdleCallback" in window ? requestIdleCallback(begin, { timeout: 1500 }) : setTimeout(begin, 200);
+  // Tabbing into the map from the hero jumps to where it is on screen.
+  const world = scene.querySelector<HTMLElement>(".screenworld")!;
+  world.addEventListener("focusin", () => {
+    if (Number(getComputedStyle(world).opacity) < 1) document.querySelector("#belajar")!.scrollIntoView({ behavior: "instant" });
+  });
+  if (document.readyState === "complete") idle();
+  else addEventListener("load", idle, { once: true });
+</script>
+
+<style>
+  .scene { position:relative; }
+  .stage { position:relative; isolation:isolate; }
+  .arrival { position:absolute; top:max(100svh,680px); scroll-margin-top:60px; outline:none; }
+  .room { position:relative; height:max(100svh,680px); overflow:hidden; container-type:size; }
+  .room { z-index:1; --source:63% 56%; }
+  .layer,.floor,.wall,.plaster,.pixels { position:absolute; inset:0; width:100%; height:100%; }
+  .layer { inset:auto; height:auto; aspect-ratio:1; }
+  .desk { width:min(65%,33cqh); left:37%; bottom:17%; z-index:3; --zoom:1.2; transform-origin:41% 20%; }
+  .layer img { width:100%; height:auto; }
+  .screen { position:absolute; left:33.4%; top:14%; width:16%; transform:rotate(-5deg) skewY(-4deg); --ink:#073d9f; --ear:#c21d96; }
+  .screen :global(svg) { width:100%; height:auto; }
+  .fan { position:absolute; width:32%; top:15.8%; left:61%; opacity:.25; transform:scaleY(1.05); mix-blend-mode:screen; }
+  .blades { transform-origin:50% 50%; }
+  .sleep { position:absolute; top:30%; left:44%; width:15%; color:#d8fdff; filter:drop-shadow(0 1px 2px #031037); }
+  .light { position:absolute; width:130%; aspect-ratio:1; left:-24%; top:-45%; background:radial-gradient(closest-side,#dcffff88,#66eaff44 22%,#366aff18 55%,transparent); mix-blend-mode:screen; }
+  .fridge { width:min(46%,23cqh); bottom:24%; left:-4%; --zoom:1.11; transform-origin:140% 0; filter:brightness(.75) drop-shadow(-16px 8px 6px #0009); }
+  .mattress { width:min(78%,40cqh); bottom:-5%; left:40%; z-index:4; --zoom:1.33; transform-origin:30% 0; filter:brightness(.81) drop-shadow(-8px 11px 8px #000b); }
+  .chair { width:62%; left:-32%; bottom:-11%; z-index:6; --zoom:1.75; transform-origin:100% 0; filter:brightness(.5); }
+  .wall { perspective:850px; }
+  .bottle { bottom:3%; left:14%; width:min(24%,13cqh); aspect-ratio:2/3; z-index:5; filter:brightness(.76) drop-shadow(-12px 6px 6px #010313); --zoom:1.45; transform-origin:130% -40%; }
+  .plaster {
+    background:linear-gradient(#040616 0%,#040616ef 24%,transparent 54%),radial-gradient(ellipse 48% 29% at var(--source),#2975fa66,transparent),url(../assets/plates/wall.avif) 75% 100% / auto 69% no-repeat,#050817;
+  }
+  .wall { bottom:28%; height:72%; }
+  .floor { top:71%; height:29%; border-top:6px solid #030615; overflow:hidden; background:radial-gradient(ellipse 46% 89% at 64% 8%,#477fc4,#152d61 45%,transparent),#04081b; }
+  .floor::before { content:""; position:absolute; inset:0 -60% -200%; transform-origin:50% 0; transform:perspective(40cqh) rotateX(64deg); background:linear-gradient(#05091d99 2px,transparent 2px),linear-gradient(90deg,#05091d99 1px,transparent 1px); background-size:9% 13%; }
+  .floor svg { position:absolute; width:100%; height:100%; fill:none; }
+  .pixels { z-index:6; pointer-events:none; }
+  .hero { position:absolute; left:6%; top:max(76px,11cqh); z-index:7; max-width:88%; }
+  h1 { font-size:min(15cqw,7.5cqh); line-height:.93; text-transform:uppercase; letter-spacing:-.055em; }
+  em { color:#93eeff; text-shadow:2px 2px #243cb7; }
+  em::after { content:""; display:inline-block; margin-left:.055em; width:.43em; height:.105em; background:var(--signal); transform:skewX(-16deg); box-shadow:2px 2px #243cb7; }
+  .hero p { font-size:clamp(1rem,2cqh,1.35rem); max-width:36ch; line-height:1.45; margin:1em 0; text-shadow:0 1px 4px #010313; }
+  .actions { display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px; }
+  a { display:inline-flex; align-items:center; min-height:44px; font-weight:600; text-underline-offset:5px; color:white; }
+  a:hover { color:var(--accent); }
+  @media (prefers-reduced-motion:no-preference) {
+    .primary svg { transition:translate .18s; }
+    .primary:is(:hover,:focus-visible) svg { translate:4px; }
+    .screen { animation-name:boot; animation-duration:.55s; animation-timing-function:steps(6); }
+    em::after { animation-name:cursor; animation-duration:1s; animation-iteration-count:3; animation-timing-function:steps(1); }
+  }
+  @keyframes boot { from { clip-path:inset(50% 0); } to { clip-path:inset(0); } }
+  @keyframes cursor { 50% { opacity:.2; } }
+  .explore a::before { content:""; width:14px; height:14px; border-radius:50%; background:white; box-shadow:0 0 0 5px #0e206c,0 0 0 7px var(--accent); }
+  .explore a:hover::before { background:var(--signal); }
+  .explore { display:none; position:absolute; inset:0; z-index:8; pointer-events:none; }
+  .explore p { position:absolute; top:16%; left:6%; max-width:min(36%,16ch); font:italic 700 clamp(1.8rem,3.5vw,4rem)/1.05 var(--display); }
+  .explore a { position:absolute; padding:8px 14px; gap:14px; background:#060c2bef; font-size:clamp(.92rem,1.4vw,1.22rem); color:var(--accent); pointer-events:auto; }
+  .book { left:47%; top:17%; }
+  .pc { left:68%; top:46%; }
+  .cat { right:7%; bottom:13%; }
+  @media(max-aspect-ratio:1/1) {
+    .explore p { max-width:85%; }
+    .book { left:12%; top:36%; }
+    .pc { left:50%; top:55%; }
+    .cat { bottom:9%; }
+  }
+  .room :global(.tube) { position:absolute; inset:0; z-index:6; width:100%; height:100%; pointer-events:none; }
+  .room :global(.ping) { position:absolute; left:0; top:0; z-index:7; padding:0; border:0; background:none; pointer-events:auto; }
+  /* Layers stay in layout because the canvas reads their position every frame. */
+  .room[data-live] :is(.layer,.wall,.floor,.pixels) { opacity:0; }
+  .hint { display:none; }
+  .room[data-live] h1 { text-shadow:var(--split); }
+  .room[data-live] h1 em { color:var(--accent); text-shadow:.035em .025em #ff38c8,.075em .07em #15033a; }
+  .room[data-live] .hero::before { display:none; }
+  .room[data-live] .hero p:not(.hint) {
+    width:fit-content; padding:.8em 1.6em .8em 1em; text-shadow:none; background:var(--bg);
+    clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,18px 100%,0 calc(100% - 18px));
+  }
+  .room[data-live] .hero .hint { display:block; width:fit-content; margin:14px 0 0; padding:3px 10px; background:var(--bg); color:var(--accent); font:600 .875rem/1.5 Mono,monospace; text-shadow:none; }
+  @media (min-aspect-ratio:1/1) {
+    .room { --source:70% 57%; }
+    .hero { top:21%; max-width:43%; }
+    h1 { font-size:min(7.3cqw,13cqh); }
+    .plaster { background:radial-gradient(ellipse 38% 55% at var(--source),#186eff5e,transparent),linear-gradient(90deg,#030519b8,transparent 60%),url(../assets/plates/wall.avif) center bottom/100% 100%; }
+    .desk { left:55%; bottom:15%; width:min(39%,60cqh); }
+    .fridge { left:37%; bottom:22%; width:min(22%,34cqh); }
+    .mattress { left:69%; bottom:-17%; width:min(41%,63cqh); }
+    .chair { left:-17%; bottom:-31%; width:50%; }
+    .bottle { left:27%; width:min(13%,18cqh); }
+  }
+  @media (max-height:700px) and (max-aspect-ratio:1/1) {
+    h1 { font-size:6.6cqh; }
+    .hero p { font-size:.94rem; margin:.5em 0; }
+    .primary { font-size:1rem; }
+  }
+  @media (max-height:700px) and (max-aspect-ratio:1/1) { .room[data-live] .hero .hint { display:none; } }
+  @media (max-height:540px) {
+    .hero { top:65px; max-width:48%; }
+    h1 { font-size:10cqh; }
+    .hero p { margin:.5em 0; font-size:.92rem; }
+    .actions { gap:8px 12px; }
+    .actions a { font-size:.94rem; padding-block:5px; }
+  }
+  /* Aperture grille from RPN's tube-screen treatment. Keep type above it. */
+  :global([data-texture="on"]) .pixels {
+    opacity:.12; mix-blend-mode:soft-light;
+    background:var(--grain),repeating-linear-gradient(90deg,#05062b 0 1px,transparent 1px 4px,#c7ffff 4px 5px);
+  }
+  :global([data-texture="on"]) .desk::after {
+    content:""; position:absolute; inset:0;
+    clip-path:polygon(31% 12%,51% 9%,52% 28%,32% 32%);
+    background:repeating-linear-gradient(#1252ba44 0 1px,transparent 1px 3px);
+  }
+  :global([data-texture="on"]) .hero::before {
+    content:""; position:absolute; width:65%; height:32%; left:-9%; top:-5%; z-index:-1;
+    background:url(../assets/skin/dots.png) center/100% 100%; opacity:.42;
+  }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion:no-preference) {
+      .scene { height:410svh; view-timeline:--kamar block; }
+      .arrival { top:auto; bottom:0; height:100svh; scroll-margin-top:0; }
+      .screenworld { position:absolute; inset:0; z-index:2; display:grid; }
+      .screenworld :global(.topics) { padding-block:76px 24px; align-content:center; }
+      .stage { position:sticky; top:0; height:100svh; overflow:hidden; }
+      .room { position:absolute; inset:0; height:100%; }
+      .explore { display:block; }
+      .room { pointer-events:none; }
+      .hero :global(a) { pointer-events:auto; }
+      /* Keep these longhands separate in the minified output. */
+      .scene :is(.hero,.explore,.screenworld,.layer,.wall,.blades,.sleep) {
+        animation-duration:1ms;
+        animation-timing-function:linear;
+        animation-fill-mode:both;
+        animation-timeline:--kamar;
+      }
+      .hero { animation-name:leave; animation-range:contain 4% contain 17%; }
+      .explore { animation-name:invite,leave; animation-range:contain 17% contain 25%,contain 38% contain 45%; }
+      .layer { animation-name:approach; animation-range:contain 2% contain 42%; }
+      .blades { animation-name:spin; animation-range:contain 0% contain 100%; }
+      .sleep { animation-name:dream; animation-range:contain 0% contain 52%; }
+      .screenworld { animation-name:arrive; animation-range:contain 82% contain 89%; }
+      /* Without the canvas, a plain zoom into the monitor tells the same story. */
+      .scene .room:not([data-live]) {
+        --plate:min(65vw,33svh);
+        transform-origin:calc(37% + .42*var(--plate)) calc(83% - .79*var(--plate));
+        animation-name:dive; animation-duration:1ms; animation-timing-function:cubic-bezier(.6,0,.9,.5); animation-fill-mode:both; animation-timeline:--kamar; animation-range:contain 45% contain 74%;
+      }
+      @media (min-aspect-ratio:1/1) {
+        .scene .room:not([data-live]) { --plate:min(39vw,60svh); transform-origin:calc(55% + .42*var(--plate)) calc(85% - .79*var(--plate)); }
+      }
+      .room:not([data-live]) + .screenworld { animation-range:contain 68% contain 77%; }
+      .wall { animation-name:push; animation-range:contain 5% contain 32%; transform-origin:var(--source); }
+    }
+  }
+  /* Too short to hold the whole map on one screen, so the scene scrolls plainly. */
+  @media (max-height:599px), (min-height:2401px) {
+    .scene { height:auto; view-timeline:none; }
+    .scene .stage { position:relative; height:auto; overflow:visible; }
+    .scene .room { position:relative; height:clamp(360px,100svh,900px); }
+    .scene .screenworld { position:relative; }
+    .scene .explore { display:none; }
+    .scene :is(.hero,.screenworld,.layer,.wall,.blades,.sleep),.scene .room:not([data-live]) { animation-name:none; }
+    .arrival { top:clamp(360px,100svh,900px); bottom:auto; height:0; }
+  }
+  @keyframes approach { to { transform:scale(var(--zoom)); } }
+  @keyframes arrive { from { opacity:0; pointer-events:none; } }
+  @keyframes dive { to { transform:scale(8); } }
+  @keyframes invite { from { visibility:hidden; opacity:0; translate:0 20px; } }
+  @keyframes spin { to { rotate:2turn; } }
+  @keyframes dream { to { translate:20% -60%; opacity:0; } }
+  @keyframes leave { to { opacity:0; transform:translateY(-10vh); visibility:hidden; } }
+  @keyframes push { to { transform:scale(1.06); } }
+</style>

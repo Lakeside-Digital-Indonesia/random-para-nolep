@@ -1,0 +1,11 @@
+/* Windows can put its own colours over everything. What a colour alone told is told again here, and a page made in a lesson keeps its own. */
+@media (forced-colors:active) {
+  [aria-pressed=true]:not(.node) { forced-color-adjust:none; background:Highlight !important; color:HighlightText !important; }
+  /* What is inside keeps the app's own colours otherwise, and those were not made for a highlight. */
+  [aria-pressed=true]:not(.node) *,[aria-pressed=true]:not(.node)::before { color:HighlightText !important; }
+  .bar { background-image:none !important; }
+  .go,.bar li { border:2px solid ButtonText !important; }
+  .bar li[data-state=done] { background:CanvasText !important; }
+  .bar li[data-state=now] { background:Highlight !important; }
+  .toy>:is(.page,.stretch),.shop>.page { forced-color-adjust:none; }
+}

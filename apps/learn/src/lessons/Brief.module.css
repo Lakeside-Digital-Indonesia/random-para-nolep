@@ -1,0 +1,32 @@
+.brief { display:grid; grid-template-rows:minmax(0,1fr) auto; max-height:calc(100dvh - 6px); padding:0 clamp(14px,4vw,32px); }
+.read { display:grid; gap:var(--space-16); align-content:start; padding:18px 0; overflow:auto; }
+.read>div { display:grid; gap:12px; align-content:start; }
+.brief .why { font-size:1.12rem; }
+.brief h2 { font:italic 700 1.2rem/1.2 var(--display); color:var(--accent); }
+.brief ol { display:grid; gap:8px; counter-reset:step; }
+.brief li { position:relative; padding-left:40px; line-height:1.4; }
+.brief li::before { counter-increment:step; content:counter(step); position:absolute; left:0; top:-1px; width:27px; background:var(--text); color:var(--on-accent); font:italic 700 1.1rem/27px var(--display); text-align:center; }
+.note { display:grid; gap:4px; padding:11px 16px 13px; background:var(--panel); clip-path:var(--cut); line-height:1.45; }
+.brief .note h2 { color:var(--signal); }
+.brief dl { margin:0; background:var(--ink-strong); border:var(--border-frame); }
+.brief dl div { display:grid; grid-template-columns:5.8rem 1fr; gap:10px; padding:5px 12px; line-height:1.35; }
+.brief dt { color:var(--dim); }
+.brief dd { margin:0; font-weight:600; }
+.brief dl div:last-child dd { color:var(--signal); font:italic 700 1.1rem var(--display); }
+.brief>:global(.go) { justify-self:end; margin-bottom:16px; }
+@media (max-width:699px) {
+  /* The way in stands after the last line, so nothing below the fold is missed. */
+  .brief { max-height:none; }
+  .read { overflow:visible; }
+  .brief>:global(.go) { justify-self:stretch; }
+}
+@media (min-width:700px) {
+  .read { grid-template-columns:1fr 1fr; gap:32px; }
+}
+@media (min-width:700px) and (max-height:640px) {
+  .read { padding:12px 0; }
+  .read>div { gap:9px; }
+  .brief .why { font-size:1.0625rem; }
+  .brief ol { gap:6px; }
+  .brief :is(p,li) { line-height:1.4; }
+}

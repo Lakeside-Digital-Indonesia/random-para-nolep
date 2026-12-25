@@ -1,0 +1,21 @@
+/* What the shops are made of: cards, buttons to order with, and the cats who come to buy. */
+.card { position:relative; display:flex; justify-content:space-between; gap:12px; border:var(--stroke-thin) solid var(--ink-strong); background:var(--text); line-height:1.3; }
+.card strong { font-weight:700; }
+.card[data-side] { transition:padding var(--duration-resize), margin var(--duration-resize); }
+.menu { display:grid; }
+.orders { flex:none; display:flex; flex-direction:column; align-items:flex-start; }
+.orders span { background:var(--accent-deep); color:var(--bright); line-height:1.25; }
+
+/* Room beside the cards for the handles, and bands that show the distance itself. */
+.pulled { padding-inline:34px; }
+.pad { position:absolute; inset:0; border:0 solid var(--accent); opacity:.6; pointer-events:none; }
+.gap { position:absolute; left:-2px; right:-2px; background:var(--signal); opacity:.4; pointer-events:none; }
+
+.cat { position:absolute; bottom:0; width:64px; transition:transform var(--motion-enter), opacity .3s; }
+.cat i { display:block; width:64px; height:64px; background-size:200% 200%; }
+.cat span { position:absolute; z-index:1; left:0; bottom:64px; padding:1px 7px; background:var(--signal); color:var(--on-accent); font-weight:600; font-size:.9rem; white-space:nowrap; }
+.cat[data-result=dapat] span { background:var(--accent); }
+.cat[data-phase=in] { animation:come var(--motion-enter); }
+.cat[data-phase=out] { transform:translateY(80px); opacity:0; }
+@keyframes come { from { transform:translateY(80px); } }
+@media (prefers-reduced-motion:reduce) { .card[data-side], .cat { transition:none; } .cat[data-phase=in] { animation:none; } }

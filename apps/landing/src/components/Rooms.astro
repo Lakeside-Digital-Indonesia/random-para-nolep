@@ -1,0 +1,147 @@
+---
+import { Image } from "astro:assets";
+import Discord from "./Discord.astro";
+import alone from "../assets/plates/rooms-alone.avif";
+interface Props { community?: string }
+const { community } = Astro.props;
+const talks = [
+  { topic: "Web", text: "Di laptop, tampilan webku udah pas. Di HP kok bisa digeser ke samping, ya? Ada yang mau bantu cek CSS-nya?" },
+  { topic: "Jaringan", text: "Aku baru nyampe materi DNS. Ada yang mau belajar bareng malam ini?" },
+  { topic: "Proyek", text: "Aku lagi bikin bot buat ngingetin jadwal belajar. Ada yang mau ngulik bagian databasenya bareng?" },
+  { topic: "Python", text: "Loop-ku nggak mau berhenti dan aku nggak tahu kenapa. Kucingku juga nggak tahu." },
+  { topic: "AI", text: "Kode dari AI-nya jalan, tapi aku belum paham kenapa bisa. Ada yang mau bantu bacain?" },
+  { topic: "Baru mulai", text: "Hari ini mulai dari nol. Boleh nanya yang dasar banget, kan?" },
+];
+---
+<section id="filosofi" aria-labelledby="judul-filosofi">
+  <span id="komunitas" class="arrival" tabindex="-1"></span>
+  <div class="stage">
+    <div class="beat one">
+      <h2 id="judul-filosofi">Nolep, tapi <em>gitu-gitu aja.</em></h2>
+      <p>Nggak keluar rumah, nggak belajar juga. Scroll sampai pagi, besok diulang lagi.</p>
+    </div>
+    <Image class="before" src={alone} loading="lazy" alt="Enam anak muda di enam kamar gelap, masing-masing sendirian menatap HP."/>
+    <div class="beat two">
+      <h3>Kamar sebelah <em>juga sama.</em></h3>
+      <p>Banyak yang begini, cuma nggak saling tahu. Tiap orang ngira dia sendirian.</p>
+    </div>
+    <div class="together">
+      <div class="beat three">
+        <h3>Ya udah, <em>kita satuin.</em></h3>
+        <p>Itu alasan Random Para Nolep ada. Kamu tetap di kamar dan belajar pelan-pelan, tapi sekarang ada temannya.</p>
+        <div class="talk">
+          <p class="eyebrow">Contoh obrolan: <span id="topic">{talks[0]!.topic}</span></p>
+          <p id="talk" aria-live="polite">{talks[0]!.text}</p>
+        </div>
+        {community ? <div class="join"><Discord href={community}>Ngobrol di Discord RPN</Discord></div> : <small>Klik kamar lain buat lihat obrolannya. Undangan komunitas belum dibuka.</small>}
+      </div>
+      <div class="rooms" role="group" aria-label="Kamar yang saling terhubung">
+        {talks.map((talk, i) =>
+          <button type="button" aria-pressed={i === 0 ? "true" : "false"} aria-label={`Kamar ${i + 1}, obrolan ${talk.topic}`} data-topic={talk.topic} data-talk={talk.text} style={`--x:${i % 3 * 50}%;--y:${i < 3 ? 0 : 100}%`}></button>)}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { whenTextured } from "../lib/textured";
+  const section = document.querySelector<HTMLElement>("#filosofi")!;
+  const buttons = [...section.querySelectorAll<HTMLButtonElement>(".rooms button")];
+  const together = section.querySelector<HTMLElement>(".together")!;
+  buttons.forEach((button) => button.addEventListener("click", () => {
+    buttons.forEach((other) => other.setAttribute("aria-pressed", String(other === button)));
+    section.querySelector("#topic")!.textContent = button.dataset.topic!;
+    section.querySelector("#talk")!.textContent = button.dataset.talk!;
+    section.dispatchEvent(new Event("rpn:pick"));
+  }));
+  together.addEventListener("focusin", () => {
+    if (Number(getComputedStyle(together).opacity) < 1) document.querySelector("#komunitas")!.scrollIntoView({ behavior: "instant" });
+  });
+  // Lazy loading waits too long for a picture that fills the screen, so ask for it two screens early.
+  const early = new IntersectionObserver(([entry]) => {
+    if (!entry!.isIntersecting) return;
+    early.disconnect();
+    section.querySelector<HTMLImageElement>(".before")!.loading = "eager";
+  }, { rootMargin: "200% 0px" });
+  early.observe(section);
+  const watcher = new IntersectionObserver(([entry]) => {
+    if (!entry!.isIntersecting) return;
+    watcher.disconnect();
+    whenTextured(() => import("../lib/rooms").then((module) => module.mountRooms(section)));
+  }, { rootMargin: "100% 0px" });
+  watcher.observe(section);
+</script>
+
+<style>
+  #filosofi { position:relative; background:var(--bg); }
+  .stage { position:relative; isolation:isolate; display:grid; gap:40px; padding:clamp(56px,8vw,110px) 6vw; }
+  .arrival { position:absolute; bottom:min(1000px,100%); outline:none; }
+  .stage :global(.tube) { position:absolute; inset:0; z-index:-1; width:100%; height:100%; }
+  em { color:var(--accent); }
+  h2,h3 { font-size:clamp(2.1rem,4.6vw,5rem); line-height:1; letter-spacing:-.05em; text-transform:uppercase; text-shadow:var(--split); }
+  h2 em,h3 em { display:block; text-shadow:.035em .025em #ff38c8,.075em .07em #15033a; }
+  .beat { max-width:min(100%,38rem); }
+  .beat > p { max-width:42ch; margin-top:18px; }
+  .before { width:100%; height:auto; }
+  .together { display:grid; gap:28px; }
+  .talk { margin-top:20px; padding:16px 26px 18px 18px; background:#1c1a7a; clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,18px 100%,0 calc(100% - 18px)); }
+  .talk .eyebrow { color:var(--accent); }
+  #talk { min-height:4.8em; margin-top:6px; }
+  .join { margin-top:16px; }
+  small { display:inline-block; margin-top:14px; color:var(--accent); font-size:.95rem; line-height:1.5; }
+  .rooms { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+  .rooms button { aspect-ratio:1; padding:0; border:0; border-radius:0; background:url(../assets/plates/rooms-together.avif) var(--x) var(--y)/300% 200%; outline:2px solid #5b63d8; }
+  .rooms button:hover { outline-color:white; }
+  .rooms button[aria-pressed="true"] { outline:5px solid var(--accent); }
+  .rooms button:focus-visible { outline:4px solid white; outline-offset:4px; }
+  @media (min-width:900px) { .together { grid-template-columns:.8fr 1.2fr; align-items:center; gap:5vw; } }
+  @media (max-aspect-ratio:1/1) { .rooms { grid-template-columns:repeat(2,1fr); } }
+  @supports (animation-timeline:view()) {
+    @media (prefers-reduced-motion:no-preference) and (min-height:600px) and (max-height:2400px) {
+      #filosofi { height:480svh; view-timeline:--filosofi block; }
+      .stage { display:block; position:sticky; top:0; height:100svh; padding:0; overflow:hidden; }
+      .arrival { bottom:0; height:100svh; scroll-margin-top:0; }
+      /* Without the canvas the drawing itself does the camera move: one room, then all six. */
+      .before { position:absolute; right:6vw; top:calc(50% + 30px); --side:min(16.5vw,calc((100svh - 130px)/2)); --near:7.2; --tx:calc(2.5*var(--side) - 44vw); --ty:calc(-.25*var(--side) - 30px); width:calc(3*var(--side) + 24px); translate:0 -50%; transform-origin:16.67% 25%; image-rendering:pixelated; }
+      #filosofi[data-live] .before { display:none; }
+      .beat.one,.beat.two { position:absolute; left:6vw; bottom:9svh; z-index:1; pointer-events:none; padding:22px 30px 24px 24px; background:var(--bg); clip-path:polygon(0 0,calc(100% - 26px) 0,100% 26px,100% 100%,26px 100%,0 calc(100% - 26px)); }
+      .two h3 { font-size:clamp(1.9rem,3.3vw,4rem); }
+      .together { position:absolute; inset:60px 0 0; padding:0 6vw; --side:min(16.5vw,calc((100svh - 130px)/2)); grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:5vw; }
+      .rooms { grid-template-columns:repeat(3,var(--side)); gap:12px; }
+      .rooms button { width:var(--side); }
+      .three h3 { font-size:clamp(1.9rem,3.6vw,4rem); }
+      #filosofi[data-live] .rooms button { background:none; outline-color:transparent; }
+      #filosofi[data-live] .rooms button:hover { outline-color:white; }
+      .one,.two,.three,.rooms,.together,.before { animation-duration:1ms; animation-timing-function:linear; animation-fill-mode:both; animation-timeline:--filosofi; }
+      .before { animation-name:pull,leave; animation-timing-function:cubic-bezier(.1,.6,.3,1),linear; animation-range:contain 12% contain 36%,contain 62% contain 72%; }
+      .one { animation-name:leave; animation-range:contain 20% contain 28%; }
+      .two { animation-name:arrive,leave; animation-range:contain 34% contain 41%,contain 50% contain 56%; }
+      .together { animation-name:arrive; animation-range:contain 80% contain 88%; }
+      #filosofi:not([data-live]) .together { animation-range:contain 62% contain 72%; }
+      @media (max-aspect-ratio:1/1) {
+        .together { --side:min(43vw,calc((100svh - 60px - 372px)/3)); grid-template-columns:100%; align-content:center; justify-items:center; gap:14px; }
+        .rooms { grid-template-columns:repeat(2,var(--side)); gap:8px; }
+        .three { justify-self:start; }
+        .three h3 em { display:inline; }
+        .three > p { margin-top:10px; font-size:1rem; line-height:1.45; }
+        .talk { margin-top:12px; padding:10px 20px 12px 14px; }
+        #talk { min-height:4.5em; font-size:.98rem; line-height:1.5; }
+        .join { margin-top:10px; }
+        small { margin-top:8px; font-size:.875rem; }
+        .before { width:88vw; top:62%; --side:29.33vw; --near:9; --tx:29.33vw; --ty:calc(14.67vw - 12svh); }
+        .beat.one,.beat.two { right:6vw; top:76px; bottom:auto; }
+      }
+      @media (max-aspect-ratio:1/1) and (max-height:760px) {
+        .three > p { display:none; }
+        .together { --side:min(43vw,calc((100svh - 60px - 290px)/3)); }
+        .three h3 { font-size:1.6rem; }
+        .talk { margin-top:8px; }
+        #talk { font-size:.94rem; line-height:1.4; min-height:4.2em; }
+        small { line-height:1.35; }
+      }
+    }
+  }
+  @keyframes pull { from { transform:translate(var(--tx),var(--ty)) scale(var(--near)); } }
+  @keyframes arrive { from { opacity:0; pointer-events:none; } }
+  @keyframes leave { to { opacity:0; } }
+</style>

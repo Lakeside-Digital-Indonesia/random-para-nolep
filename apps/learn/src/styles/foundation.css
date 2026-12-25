@@ -1,0 +1,17 @@
+/* Colours and type follow DESIGN.md. Fonts are read from the landing app. */
+@font-face { font-family:Chakra; src:url(../../../landing/public/fonts/chakra-petch-700.woff2) format("woff2"); font-weight:700; font-display:swap; }
+@font-face { font-family:Plex; src:url(../../../landing/public/fonts/ibm-plex-sans.woff2) format("woff2"); font-display:swap; }
+@font-face { font-family:Mono; src:url(../../../landing/public/fonts/ibm-plex-mono-600.woff2) format("woff2"); font-weight:600; font-display:swap; }
+*,*::before,*::after { box-sizing:border-box; }
+html { scrollbar-color:var(--line) var(--bg); -webkit-text-size-adjust:100%; }
+body { margin:0; background:var(--grain),var(--bg); color:var(--text); }
+h1,h2,p,ol,ul { margin:0; padding:0; }
+ol,ul { list-style:none; }
+button,input,select,textarea { font:inherit; color:inherit; }
+button,a,select,label.quiet { cursor:pointer; }
+button:disabled { cursor:not-allowed; }
+a { color:var(--accent); text-underline-offset:5px; }
+:focus-visible { outline:3px solid var(--accent); outline-offset:3px; }
+h1:focus { outline:none; }
+em { color:var(--accent); font-style:inherit; }
+:root { --grain:linear-gradient(transparent,transparent); }

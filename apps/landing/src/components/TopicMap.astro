@@ -1,0 +1,45 @@
+---
+import { topics } from "../lib/topics";
+---
+<section class="topics" aria-labelledby="pilih">
+  <div class="intro">
+    <h2 id="pilih">Mau belajar <em>apa?</em></h2>
+    <p>Pilih bidang yang bikin kamu penasaran. Tiap bidang punya satu contoh soal yang bisa langsung kamu coba.</p>
+  </div>
+  <nav class="map" aria-label="Pilih contoh latihan">
+    <svg viewBox="0 0 600 400" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M100 100H500M100 300H500M300 100V300M100 100V300M500 100V300"/>
+      <path class="junction" d="M100 200H500M200 100V300M400 100V300"/>
+      <path class="arrows" d="M187 191l9 9-9 9m12-18 9 9-9 9m188-18 9 9-9 9m12-18 9 9-9 9"/>
+    </svg>
+    {topics.map((topic,i) =>
+      <a href="#latihan" data-topic={topic.id} style={`--x:${i%3*50}%;--y:${i<3?0:100}%`}>
+        <i aria-hidden="true"></i><span>{topic.name}</span>
+      </a>
+    )}
+  </nav>
+</section>
+<style>
+  .topics { width:100%; padding:clamp(50px,7vw,110px) 7vw; display:grid; grid-template-columns:.8fr 1.2fr; align-items:center; gap:4vw; background:var(--grain),linear-gradient(148deg,var(--bg) 10%,#13218d 58%,#232ac8); }
+  em { color:var(--accent); }
+  .intro p { max-width:34ch; margin-top:24px; }
+  .map { position:relative; display:grid; grid-template-columns:repeat(3,1fr); row-gap:clamp(42px,6vw,88px); }
+  .map svg { position:absolute; width:100%; height:100%; inset:0; fill:none; stroke:#729dff; stroke-width:2; }
+  .junction { stroke-dasharray:3 6; }
+  .arrows { stroke:cyan; stroke-width:4; }
+  .map a { position:relative; display:grid; justify-items:center; text-decoration:none; color:white; font:italic 700 clamp(.94rem,1.5vw,1.3rem)/1.2 var(--display); }
+  .map i { display:block; width:min(10vw,144px); aspect-ratio:1; background:url(../assets/plates/topics.avif) var(--x) var(--y)/300% 200%; }
+  .map span { background:#080c34; padding:6px 10px; margin-top:8px; text-align:center; }
+  .map a:is(:hover,:focus-visible,[aria-current=true]) span { background:var(--accent); color:var(--bg); }
+  .map .done span::before { content:"✓ "; }
+  @media (prefers-reduced-motion:no-preference) {
+    .map i { transition:transform .2s; }
+    .map a:is(:hover,:focus-visible) i { transform:translateY(-6px); }
+  }
+  @media(max-width:940px) {
+    .topics { grid-template-columns:100%; gap:32px; }
+    .map i { width:clamp(70px,20vw,128px); }
+    .map span { font-size:clamp(.8rem,2.8vw,1.2rem); padding:6px 4px; }
+    .map { margin-inline:-3vw; }
+  }
+</style>

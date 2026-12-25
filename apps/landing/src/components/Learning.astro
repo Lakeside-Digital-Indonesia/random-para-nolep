@@ -1,0 +1,199 @@
+---
+import { topics } from "../lib/topics";
+---
+<section id="latihan" aria-labelledby="contoh-soal" tabindex="-1" data-mood="focus">
+  <div class="home" id="progres" tabindex="-1">
+    <div class="window" aria-hidden="true">
+      {topics.map((topic,i) => <i data-pane={topic.id} style={`--x:${i%3*50}%;--y:${i<3?0:100}%`}></i>)}
+      <div class="mascot"></div>
+    </div>
+    <p id="count" aria-live="polite">0 dari {topics.length} soal selesai</p>
+    <p id="scope">Progres ini hanya tersimpan di browser ini.</p>
+  </div>
+  <div class="quiz">
+    <h2 class="eyebrow" id="contoh-soal">Contoh soal belajar IT</h2>
+    {topics.map((topic, t) =>
+      <article class:list={["question", { current: t === 0 }]} data-question={topic.id}>
+        <h3>{topic.name}</h3>
+        <p class="about"><span>{topic.concept}</span> <a href="#belajar">Ganti bidang ↑</a></p>
+        <fieldset>
+          <legend>{topic.question}</legend>
+          {topic.answers.map((answer, i) =>
+            <label><input type="radio" name={`answer-${topic.id}`} value={i}/><b aria-hidden="true">{String.fromCharCode(65 + i)}</b><span>{answer}</span></label>)}
+        </fieldset>
+        <details>
+          <summary>Mentok? Lihat jawabannya</summary>
+          <p><strong>{topic.answers[topic.correct]}.</strong> {topic.hints[topic.correct]}</p>
+        </details>
+      </article>)}
+    <p role="status" id="feedback">Pilih satu jawaban. Tiap jawaban benar menyalakan satu lampu di jendela kamarmu.</p>
+    <button id="next" type="button" hidden>Soal berikutnya →</button>
+  </div>
+</section>
+<script>
+  import { registerTools } from "../lib/agent";
+  import { loadSolved, saveSolved } from "../lib/panes";
+  import { topics } from "../lib/topics";
+  const map = document.querySelectorAll<HTMLAnchorElement>(".map a");
+  const questions = [...document.querySelectorAll<HTMLElement>("[data-question]")];
+  const feedback = document.querySelector("#feedback")!;
+  const quiz = document.querySelector<HTMLElement>("#latihan")!;
+  const next = document.querySelector<HTMLButtonElement>("#next")!;
+  const scope = document.querySelector("#scope")!;
+  const pane = (id: string) => quiz.querySelector<HTMLElement>(`[data-pane="${id}"]`)!;
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  const completed = loadSolved();
+  let active = topics[0]!;
+
+  function updateProgress() {
+    const count = completed.size;
+    document.querySelector("#count")!.textContent = count === topics.length
+      ? "Semua soal selesai. Jendelamu nyala penuh!" : `${count} dari ${topics.length} soal selesai`;
+    topics.forEach(({id}) => pane(id).classList.toggle("done",completed.has(id)));
+    map.forEach(link => {
+      const done = completed.has(link.dataset.topic!);
+      link.classList.toggle("done",done);
+      link.setAttribute("aria-label",link.textContent!.trim() + (done ? ", selesai" : ""));
+    });
+  }
+
+  /** The chosen answer throws a spark that lands in its pane. */
+  function light(id: string, from: Element) {
+    const target = pane(id);
+    if (calm.matches) return;
+    const a = from.getBoundingClientRect(), b = target.getBoundingClientRect();
+    const spark = document.createElement("span");
+    spark.className = "spark";
+    spark.setAttribute("aria-hidden","true");
+    document.body.append(spark);
+    const x = b.left + b.width/2 - a.left - 20, y = b.top + b.height/2 - a.top - a.height/2;
+    spark.style.left = `${a.left}px`;
+    spark.style.top = `${a.top + a.height/2 - 14}px`;
+    target.classList.remove("done");
+    spark.animate([
+      { transform:"skewX(-16deg) scale(.4)", offset:0 },
+      { transform:`translate(${x*.4}px,${y*.4-70}px) skewX(-16deg) scale(1.3)`, offset:.45 },
+      { transform:`translate(${x}px,${y}px) skewX(0deg) scale(1)` },
+    ], { duration:620, easing:"cubic-bezier(.5,0,.3,1)" }).finished.finally(() => {
+      spark.remove();
+      target.classList.toggle("done",completed.has(id));
+      target.animate([{ filter:"brightness(3)", scale:"1.12" }, { filter:"none", scale:"1" }], { duration:420, easing:"steps(6)" });
+    });
+  }
+
+  function selectTopic(topic: typeof active) {
+    active = topic;
+    quiz.dataset.mood = "focus";
+    questions.forEach((question) => question.classList.toggle("current", question.dataset.question === topic.id));
+    const current = questions.find((question) => question.classList.contains("current"))!;
+    current.querySelectorAll("input").forEach((input) => { input.checked = false; });
+    current.querySelector("details")!.open = false;
+    feedback.textContent = "Pilih satu jawaban. Tiap jawaban benar menyalakan satu lampu di jendela kamarmu.";
+    next.hidden = true;
+    map.forEach(link => link.setAttribute("aria-current",String(link.dataset.topic === active.id)));
+    topics.forEach(({id}) => pane(id).classList.toggle("active",id === active.id));
+  }
+
+  document.querySelectorAll<HTMLAnchorElement>("a[data-topic]").forEach(link => {
+    link.addEventListener("click", () => selectTopic(topics.find(t=>t.id===link.dataset.topic)!));
+  });
+  questions.forEach((question) => question.querySelectorAll("input").forEach((input,i) => input.addEventListener("change", () => {
+    // Without scripts all questions show at once; with them only the current one does.
+    active = topics.find((topic) => topic.id === question.dataset.question)!;
+    const correct = i === active.correct;
+    quiz.dataset.mood = correct ? "happy" : "puzzled";
+    feedback.textContent = (correct ? "Benar! " : "Belum tepat. ") + active.hints[i];
+    next.hidden = !correct;
+    if (!correct) return;
+    const fresh = !completed.has(active.id);
+    completed.add(active.id);
+    if (!saveSolved(completed)) scope.textContent = "Progres berlaku selama halaman ini terbuka.";
+    updateProgress();
+    if (fresh) light(active.id, input.parentElement!);
+    document.dispatchEvent(new Event("rpn:solved"));
+    if (completed.size === topics.length) quiz.dataset.mood = "complete";
+    next.textContent = completed.size === topics.length ? "Lihat jendelamu di kota →" : "Soal berikutnya →";
+  })));
+  next.addEventListener("click", () => {
+    const start = topics.indexOf(active)+1;
+    const pending = [...topics.slice(start), ...topics.slice(0,start)].find(t=>!completed.has(t.id));
+    if (pending) selectTopic(pending);
+    const section = document.getElementById(pending ? "latihan" : "kota")!;
+    section.focus({preventScroll:true});
+    section.scrollIntoView();
+  });
+  updateProgress();
+  selectTopic(topics.find(t=>!completed.has(t.id)) ?? active);
+
+  // Browser agents can find and open a question here. Answering stays with the learner.
+  registerTools((id) => {
+    selectTopic(topics.find((topic) => topic.id === id)!);
+    quiz.scrollIntoView();
+  });
+</script>
+<style>
+  #latihan { position:relative; display:grid; grid-template-columns:.85fr 1.15fr; gap:clamp(32px,6vw,110px); align-items:center; padding:clamp(56px,8vw,120px) 7vw; background:var(--grain),radial-gradient(ellipse 60% 70% at 24% 48%,#2320a8,transparent),var(--bg); outline-offset:-6px; }
+  .home { outline:none; }
+  .window { position:relative; display:grid; grid-template-columns:repeat(3,1fr); gap:10px; padding:10px; background:#3a3fa8; box-shadow:0 0 0 3px #0b0a2c,0 0 0 6px #5b63d8,0 18px 0 -2px #0b0a2c; }
+  .window i { position:relative; aspect-ratio:1; background:#0c0b34; }
+  .window i::before { content:""; position:absolute; inset:9%; background:url(../assets/plates/topics.avif) var(--x) var(--y)/300% 200%; filter:grayscale(1) brightness(.42); }
+  .window .active { box-shadow:inset 0 0 0 3px var(--accent); }
+  .window .done { background:radial-gradient(circle at 40% 35%,#f4ffff,var(--accent) 75%); }
+  .window .done::before { filter:none; }
+  :global([data-texture="on"]) .window::after { content:""; position:absolute; inset:0; pointer-events:none; background:repeating-linear-gradient(90deg,#05062b4d 0 1px,transparent 1px 3px),repeating-linear-gradient(#05062b33 0 1px,transparent 1px 3px); }
+  .mascot { position:absolute; z-index:1; right:-4%; top:calc(100% - 26px); width:36%; aspect-ratio:1; background:url(../assets/plates/mascot.avif) 0 0 / 200% 200%; }
+  [data-mood="puzzled"] .mascot { background-position:100% 0; }
+  [data-mood="happy"] .mascot { background-position:0 100%; }
+  [data-mood="complete"] .mascot { background-position:100% 100%; }
+  @media (prefers-reduced-motion:no-preference) {
+    [data-mood="puzzled"] .mascot { animation-name:tilt; animation-duration:.38s; }
+    :is([data-mood="happy"],[data-mood="complete"]) .mascot { animation-name:cheer; animation-duration:.4s; }
+  }
+  @keyframes tilt { 45% { rotate:-7deg; } }
+  @keyframes cheer { 40% { translate:0 -10px; } 75% { translate:0 2px; } }
+  #count { margin-top:44px; font:600 1.05rem Mono,monospace; color:var(--accent); }
+  #count,#scope { max-width:62%; }
+  #scope { font-size:.92rem; color:var(--muted); }
+  .eyebrow { display:flex; gap:10px; align-items:center; color:var(--accent); }
+  .eyebrow::before { content:""; width:36px; height:13px; background:repeating-linear-gradient(115deg,currentColor 0 4px,transparent 4px 7px); }
+  .question + .question { margin-top:48px; }
+  :global(.js) .question { margin-top:0; }
+  :global(.js) .question:not(.current) { display:none; }
+  .question h3 { line-height:.97; letter-spacing:-.055em; text-transform:uppercase; font-size:clamp(1.9rem,4vw,4.6rem); overflow-wrap:anywhere; margin:12px 0; text-shadow:var(--split); }
+  .about { display:flex; flex-wrap:wrap; align-items:center; gap:0 20px; margin-bottom:20px; color:var(--muted); }
+  .about a { display:inline-flex; align-items:center; min-height:44px; color:var(--accent); text-underline-offset:5px; }
+  .about a:hover { color:white; }
+  details { margin-top:6px; }
+  summary { display:inline-flex; align-items:center; min-height:44px; color:var(--accent); cursor:pointer; text-decoration:underline; text-underline-offset:5px; }
+  summary:hover { color:white; }
+  details p { max-width:60ch; }
+  fieldset { min-width:0; margin:0; padding:0; border:0; }
+  legend { padding:0 0 1em; font-size:clamp(1.2rem,1.8vw,1.6rem); font-weight:600; line-height:1.4; }
+  label { position:relative; display:flex; align-items:center; gap:16px; min-height:56px; padding:10px 14px; margin-bottom:10px; background:#5b63d8; isolation:isolate; cursor:pointer; clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px)); }
+  label::before { content:""; position:absolute; inset:2px; z-index:-1; background:var(--surface); clip-path:polygon(0 0,calc(100% - 13px) 0,100% 13px,100% 100%,13px 100%,0 calc(100% - 13px)); }
+  label:hover { background:var(--accent); }
+  label:hover::before { background:#1c1a6b; }
+  label:has(:checked)::before { background:var(--accent); }
+  label:has(:checked) { background:var(--accent); color:var(--on-accent); font-weight:600; }
+  label:has(:checked)::after { content:"✓"; margin-left:auto; padding-right:8px; font-weight:bold; }
+  [data-mood="puzzled"] label:has(:checked) { background:var(--signal); color:white; }
+  [data-mood="puzzled"] label:has(:checked)::before { background:#5c0f52; }
+  [data-mood="puzzled"] label:has(:checked)::after { content:"×"; }
+  label:has(:focus-visible) { background:white; }
+  label:has(:focus-visible)::before { inset:4px; }
+  input { position:absolute; opacity:0; }
+  b { width:32px; text-align:center; background:#2a2c96; color:white; flex-shrink:0; }
+  #feedback { margin-top:18px; min-height:3.2em; }
+  button { min-height:48px; margin-top:12px; padding:10px 22px; border:0; background:var(--accent); color:var(--on-accent); font:italic 700 1.1rem var(--display); clip-path:polygon(0 0,94% 0,100% 26%,100% 100%,6% 100%,0 74%); }
+  button:hover { background:white; }
+  button:focus-visible { outline-offset:-6px; outline-color:#060926; }
+  :global(.spark) { position:fixed; z-index:9; width:40px; height:28px; background:#f4ffff; box-shadow:0 0 0 4px var(--accent),8px 6px 0 4px var(--signal); pointer-events:none; }
+  @media(max-width:940px) {
+    #latihan { grid-template-columns:100%; gap:36px; }
+    .window { width:min(100%,400px); gap:7px; padding:7px; }
+    .window i { aspect-ratio:1.35; }
+    .window i::before { inset:4% 18%; }
+    .mascot { width:min(30%,116px); right:-4px; top:calc(100% - 14px); }
+    #count { margin-top:36px; }
+  }
+</style>

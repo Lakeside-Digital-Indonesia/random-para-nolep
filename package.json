@@ -1,0 +1,21 @@
+{
+  "name": "random-para-nolep",
+  "private": true,
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "bun run --cwd apps/landing dev",
+    "build": "bun run --cwd apps/landing build",
+    "learn": "bun run --cwd apps/learn build && bun run --cwd apps/learn preview --host 127.0.0.1",
+    "api": "cd apps/api && docker compose up -d --wait && cargo run",
+    "api:contoh": "cd apps/api && cargo run -- contoh",
+    "api:tes": "cd apps/api && cargo test",
+    "learn:tes": "cd apps/learn && bun test",
+    "cek": "node apps/learn/tests/cek.cjs"
+  },
+  "devDependencies": {
+    "axe-core": "4.14.1",
+    "playwright-core": "1.66.1"
+  }
+}

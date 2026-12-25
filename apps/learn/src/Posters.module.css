@@ -1,0 +1,12 @@
+.tease { padding:10px 16px; border:var(--border-thin); border-width:4px; background:var(--ink-strong); }
+
+.lead { font-size:1.3rem; line-height:1.35; font-weight:600; text-wrap:balance; }
+.aside { color:var(--muted); }
+.needs { display:grid; border-bottom:var(--border-thin); }
+.needs li { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0 14px; min-height:44px; padding-block:6px; border-top:var(--border-thin); }
+.needs small { color:var(--skill-open); font:600 .95rem var(--mono); }
+.needs li[data-look=locked] small { color:var(--skill-locked); }
+.needs li:is([data-look=done],[data-look=firm],[data-look=proven]) small { color:var(--accent); }
+.needs li[data-look=again] small { color:var(--signal); }
+.offer { display:grid; gap:12px; margin-top:14px; padding:14px 20px 12px; background:var(--panel); }
+.offer p { line-height:1.4; }

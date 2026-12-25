@@ -1,0 +1,74 @@
+---
+import { community } from "../lib/links";
+import Discord from "./Discord.astro";
+---
+<footer>
+  <div class="top">
+    <p class="say"><time id="clock" hidden></time><span id="greeting">Satu soal dulu, baru lanjut scroll.</span></p>
+    <nav aria-label="Navigasi bawah">
+      <a href="/#belajar">Peta belajar</a>
+      <a href="/#latihan">Coba soal</a>
+      <a href="/#filosofi">Kenapa RPN ada</a>
+      <a href="/tentang/">Tentang kami</a>
+      {community && <div class="join"><Discord href={community}>Gabung Discord</Discord></div>}
+    </nav>
+  </div>
+  <div class="roof" aria-hidden="true">
+    <div class="cat"></div>
+    <p class="wordmark">Random Para Nolep</p>
+  </div>
+  <p class="line">Belajar IT gratis dan non-profit, dari kamar masing-masing. <a href="#">Balik ke atas</a></p>
+</footer>
+
+<script>
+  // The cat knows what time it is where the visitor is.
+  const clock = document.querySelector<HTMLTimeElement>("#clock")!;
+  const greeting = document.querySelector("#greeting")!;
+  const lines: [until: number, text: string][] = [
+    [4, "Masih melek juga? Satu soal, habis itu tidur."],
+    [6, "Udah mau pagi. Istirahat dulu, soalnya nggak ke mana-mana."],
+    [11, "Pagi. Satu soal sebelum mulai scroll?"],
+    [15, "Siang-siang gini enaknya satu soal pendek."],
+    [18, "Udah sore. Hari ini belajar apa?"],
+    [22, "Malam. Waktunya ngulik pelan-pelan."],
+    [24, "Udah malam banget. Satu soal lagi, terus tidur ya."],
+  ];
+  function tell() {
+    const now = new Date();
+    const time = [now.getHours(), now.getMinutes()].map((part) => String(part).padStart(2, "0"));
+    clock.dateTime = time.join(":");
+    clock.textContent = time.join(".");
+    clock.hidden = false;
+    greeting.textContent = lines.find(([until]) => now.getHours() < until)![1];
+  }
+  tell();
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) tell(); });
+</script>
+
+<style>
+  footer { position:relative; overflow:hidden; padding:clamp(56px,7vw,100px) 6vw 0; color:var(--text); background:linear-gradient(var(--bg) 20%,#17148a 78%,#2a28d6); }
+  /* The studio's slash marks close the page the way they open its sections. */
+  footer::before { content:""; position:absolute; inset:0 0 auto; height:14px; background:repeating-linear-gradient(115deg,var(--accent) 0 10px,transparent 10px 22px); }
+  :global([data-texture="on"]) footer::after { content:""; position:absolute; inset:0; pointer-events:none; background:repeating-linear-gradient(90deg,#05062b52 0 1px,transparent 1px 3px),repeating-linear-gradient(#05062b38 0 1px,transparent 1px 3px); }
+  /* Small text sits above the tube lines, the big type sits under them. */
+  .top { position:relative; z-index:1; display:grid; gap:28px 6vw; }
+  .say { max-width:24ch; min-height:3.4em; font:italic 700 clamp(1.5rem,2.7vw,2.6rem)/1.15 var(--display); letter-spacing:-.025em; text-wrap:balance; }
+  time { display:block; margin-bottom:8px; color:var(--accent); font:600 1rem/1.4 Mono,monospace; letter-spacing:0; }
+  nav { display:grid; grid-template-columns:repeat(2,auto); justify-content:start; align-content:start; gap:0 clamp(28px,5vw,72px); }
+  nav a { display:inline-flex; align-items:center; min-height:44px; color:var(--text); font-weight:600; font-size:1.0625rem; text-decoration:none; }
+  nav a:hover { color:var(--accent); text-decoration:underline; text-underline-offset:6px; }
+  .join { grid-column:1/-1; margin:14px 0 28px; }
+  .roof { position:relative; margin-top:clamp(84px,12vw,190px); }
+  .wordmark { margin:0 0 0 -.4vw; font:italic 700 9.35vw/.8 var(--display); letter-spacing:-.065em; text-transform:uppercase; white-space:nowrap; text-shadow:-.02em .008em #00e0ff,.024em .018em #ff38c8,.05em .05em #0b0637; }
+  .cat { position:absolute; right:4%; bottom:calc(100% - 1.5vw); width:clamp(104px,15vw,230px); aspect-ratio:1; background:url(../assets/plates/mascot.avif) 0 0/200% 200%; }
+  footer:hover .cat { background-position:0 100%; }
+  .line { position:relative; z-index:1; margin:clamp(18px,2.4vw,36px) -6vw 0; padding:10px 6vw; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0 28px; background:var(--bg); color:var(--muted); font-size:1rem; }
+  .line a { display:inline-flex; align-items:center; min-height:44px; color:var(--accent); text-underline-offset:5px; }
+  .line a:hover { color:white; }
+  @media (min-width:860px) { .top { grid-template-columns:1fr auto; } }
+  @media (max-width:600px) {
+    .wordmark { white-space:normal; font-size:19.5vw; line-height:.84; }
+    .roof { margin-top:112px; }
+    .cat { bottom:calc(100% - 6px); right:0; width:132px; }
+  }
+</style>

@@ -1,0 +1,38 @@
+---
+import Emblem from "./Emblem.astro";
+---
+<header>
+  <a class="brand" href="/#awal"><Emblem /><span>Random Para Nolep</span></a>
+  <nav aria-label="Navigasi utama"><a href="/#belajar">Peta belajar</a><a href="/#latihan">Latihan</a><a href="/#komunitas">Komunitas</a></nav>
+  <button id="texture" type="button" aria-pressed="true"><span aria-hidden="true"></span>Tekstur</button>
+</header>
+
+<script>
+  const root = document.documentElement;
+  const button = document.querySelector<HTMLButtonElement>("#texture")!;
+  const sync = () => button.setAttribute("aria-pressed", String(root.dataset.texture === "on"));
+  button.addEventListener("click", () => {
+    root.dataset.texture = root.dataset.texture === "on" ? "off" : "on";
+    try { localStorage.setItem("texture", root.dataset.texture); } catch {}
+    sync();
+  });
+  sync();
+</script>
+
+<style>
+  header { position: fixed; inset: 0 0 auto; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px clamp(12px, 3vw, 40px); background: var(--bg); border-bottom: 1px solid #46499d; }
+  .brand { display:flex; align-items:center; gap:9px; min-height:44px; color:var(--accent); font:italic 700 clamp(.88rem,4.4vw,1.45rem)/1 var(--display); text-decoration:none; text-transform:uppercase; letter-spacing:-.045em; }
+  .brand :global(svg) { width:clamp(32px,9vw,42px); height:auto; }
+  .brand span { color:var(--text); text-shadow:var(--split); }
+  .brand:hover span { color:var(--accent); }
+  nav { margin-left:auto; display:flex; gap:30px; margin-right:24px; }
+  nav a { font-weight:600; font-size:1rem; color:var(--muted); text-decoration:none; }
+  nav a:hover { color:var(--accent); }
+  @media (max-width:760px) { nav { display:none; } }
+  button { display:flex; align-items:center; gap:8px; min-height:44px; padding:0 clamp(8px,2vw,14px); background:var(--surface); color:var(--muted); border:1px solid var(--line); border-radius:3px; font:600 13px Mono,monospace; }
+  button span { width: 14px; height: 14px; border: 1px solid currentColor; }
+  button[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
+  button[aria-pressed="true"] span { background: repeating-conic-gradient(currentColor 0 25%, transparent 0 50%) 0 0 / 7px 7px; }
+  button:hover { background: #2a3876; }
+  button:active { transform: translateY(1px); }
+</style>

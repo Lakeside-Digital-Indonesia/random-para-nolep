@@ -1,0 +1,11 @@
+/* A box with a visible edge, on a page where that edge is the subject. */
+.box { width:fit-content; min-width:9rem; border:var(--stroke-thin) solid var(--ink-strong); background:var(--text); line-height:1.3; }
+.xray > p { outline:2px dashed var(--accent-deep); }
+/* The room a margin takes, in the colour of the distance between things. */
+.ground { position:relative; display:flow-root; isolation:isolate; width:fit-content; }
+.ground::before { content:""; position:absolute; inset:0; z-index:-1; background:var(--signal); opacity:.3; }
+/* The page of songs. Until the spacing is there everything stands right against its edges, because that is the question. */
+.page { min-height:210px; padding:0 0 16px; background:var(--bright); color:var(--ink-strong); }
+.page .box { width:auto; }
+.play { display:inline-block; margin-top:12px; background:var(--accent-deep); color:var(--bright); font-weight:600; }
+@media (min-width:700px) and (min-height:641px) { .page { font-size:1.45rem; } }

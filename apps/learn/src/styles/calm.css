@@ -1,0 +1,2 @@
+/* Off means still, whatever a rule elsewhere asks for. */
+[data-motion=off] *,[data-motion=off] *::before,[data-motion=off] *::after { animation-duration:.01ms !important; animation-delay:0s !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; transition-delay:0s !important; }

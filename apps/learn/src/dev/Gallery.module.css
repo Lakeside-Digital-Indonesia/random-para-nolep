@@ -1,0 +1,37 @@
+.tools {
+  /* A page example lays its print over the whole window. */
+  position:relative;
+  z-index:6;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px 20px;
+  padding:10px clamp(12px,3vw,48px);
+  background:var(--panel);
+  border-bottom:var(--border-frame);
+}
+.tools strong { font:italic 700 1.35rem var(--display); text-transform:uppercase; }
+.tools label { display:flex; gap:8px; align-items:center; font:600 .85rem var(--mono); }
+.tools select, .notice { background:var(--ink-strong); border:var(--border-thin); padding:6px 10px; min-height:44px; }
+.tools summary, .tools a { cursor:pointer; line-height:44px; }
+.tools a { margin-left:auto; }
+.tools details { max-width:42ch; }
+.notice { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); z-index:10; color:var(--accent); width:max-content; max-width:95vw; }
+.progress { position:relative; min-height:65svh; display:grid; place-items:center; }
+.progress section { position:relative; width:min(90%,36rem); padding:5%; background:var(--ink-strong); border:var(--border-frame); }
+.progress h1 { margin:20px 0; }
+.tape { position:relative; height:44px; margin-top:22px; overflow:hidden; }
+:global([data-texture=off]) .progress svg:global(.wall) { display:none; }
+/* The backdrop of an exercise is fixed to the screen. Here it stays inside the example, off the toolbar. */
+.exercise { contain:layout; }
+.comic { min-height:44px; padding:6px 12px; font-weight:700; border:0; background:var(--accent); color:var(--ink-strong); }
+@media(max-width:620px) {
+  .tools { display:grid; grid-template-columns:repeat(4,1fr); gap:4px 10px; padding-block:4px 8px; }
+  .tools strong { grid-area:1/1/auto/span 3; font-size:1rem; }
+  .tools details { grid-column:1/-1; }
+  .tools a { grid-area:1/4; justify-self:end; }
+  .tools label, .comic { grid-column:span 2; font-size:.85rem; }
+  .tools label { display:grid; min-width:0; gap:3px; }
+  .tools select { width:100%; }
+}
+.inBlock { padding:14px 18px; }

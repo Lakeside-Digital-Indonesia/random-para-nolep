@@ -1,0 +1,14 @@
+.wrongs { display:grid; }
+.wrongs p::before { font:italic 700 1rem var(--display); margin-right:8px; }
+.wrongs p:first-child::before { color:var(--signal); }
+.wrongs p:last-child::before { color:var(--accent); }
+
+/* What went wrong stands per skill, with the way back to that skill right under it. */
+.lead { font-size:1.15rem; line-height:1.4; }
+.weak { display:grid; border-top:var(--border-thin); }
+.weak :global(.wrongs) { gap:0; }
+.weak li { padding:12px 0; border:0; border-bottom:var(--border-thin); background:none; box-shadow:none; clip-path:none; }
+.weak li:last-child { border-bottom:0; }
+.weak p:first-child::before { content:"Keluhan"; }
+.weak p:last-child::before { content:"Sebabnya"; }
+.weak > a { justify-self:start; display:inline-flex; align-items:center; min-height:44px; scroll-margin-block:90px; }

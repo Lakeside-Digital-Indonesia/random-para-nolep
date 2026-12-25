@@ -1,0 +1,14 @@
+/* Weakest first. With !important the order turns around, so calm has the last word on movement. */
+@layer calm, foundation, shared, preferences;
+@import "./calm.css" layer(calm);
+@import "../../../../packages/design/tokens/learn.css" layer(foundation);
+@import "./foundation.css" layer(foundation);
+@import "./typography.css" layer(foundation);
+@import "./layout.css" layer(foundation);
+@import "./shared/controls.css" layer(shared);
+@import "./shared/bar.css" layer(shared);
+@import "./shared/lesson.css" layer(shared);
+@import "./shared/art.css" layer(shared);
+@import "./shared/screens.css" layer(shared);
+@import "./preferences.css" layer(preferences);
+@import "./forced.css" layer(preferences);

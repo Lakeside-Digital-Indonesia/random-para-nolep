@@ -1,0 +1,98 @@
+/*
+ * Colours of the learn app, on top of the ones shared with the landing page in tokens/base.css.
+ * Another theme overrides them under :root[data-theme=name]. What a theme needs is listed in apps/learn/src/lib/palette.ts.
+ */
+:root {
+  --ink-strong: #04040f;
+  --accent-deep: #3a30e8;
+  --panel: #17154a;
+  --line-strong: #5b63d8;
+  --bright: #fff;
+
+  /* An exercise on the board: the reply, the line numbers, and the piece of the page a line makes. */
+  --reply-right: #07434f;
+  --reply-wrong: #4a1450;
+  --code-number: #9597a4;
+  --made: #b9ffff;
+
+  /* The skill tree. A name alone is the edge of the cell. */
+  --skill-none: #565a8f;
+  --skill-none-fill: #000;
+  --skill-locked: #e5484d;
+  --skill-locked-fill: #3d0d1c;
+  --skill-open: #8d86ff;
+  --skill-open-fill: #3129b8;
+
+  /* Words that step back, complain, or are part of code. */
+  --dim: #a9b0dc;
+  --complaint: #ff8bea;
+  --code-tag: #a9a2ff;
+  --code-tag-bright: #b5afff;
+  --code-value: #ff9bee;
+
+  /* What is off or waiting, and what is only an edge. */
+  --button-off: #23245c;
+  --step-off: #2a2c70;
+  --step-rest: #3b3e8f;
+  --row: #1b1959;
+  --choice-over: #434bc0;
+
+  /* A page a learner makes, as it shows in a lesson. */
+  --page: #fff;
+  --page-ink: #17182b;
+  --page-bar: #dfe3f6;
+  --page-line: #aab0d8;
+  --page-soft: #e6e9fb;
+  --page-edge: #6a6f9c;
+  --page-quiet: #4a4e78;
+
+  /* The tree beyond its cells: the words of a lock, the heads of the panel, the lines, and a screen that is dead. */
+  --locked-text: #ffc9cc;
+  --locked-word: #ff8084;
+  --locked-head: #a11f31;
+  --none-head: #4a3fb0;
+  --path-off: #4a48a8;
+  --path-on: #14657c;
+  --dead-accent: #1b8f9b;
+  --dead-signal: #9c2d8a;
+  --folder-back: #19a9b8;
+
+  /* Machine print: dots, ink, the huge word, and the wall of cells from dark to lit. apps/learn/src/assets/dinding.svg repeats the wall. */
+  --dots: #1d1a66;
+  --ink-print: #26238a;
+  --ghost: #3a37a6;
+  --wall: #07062a;
+  --wall-0: #0c0a3a;
+  --wall-1: #14115a;
+  --wall-2: #1b1780;
+  --wall-3: #221ca0;
+  --wall-4: #2b24c4;
+  --mask: #000;
+
+  /* Thin layers over a picture. The number is how much of it they cover, in percent. */
+  --ink-8: #04040f14;
+  --ink-12: #04040f1f;
+  --ink-17: #04040f2b;
+  --ink-20: #04040f33;
+  --ink-22: #04040f38;
+  --ink-25: #04040f40;
+  --ink-30: #04040f4d;
+  --ink-40: #04040f66;
+  --ink-50: #04040f80;
+  --ink-62: #04040f9e;
+  --ink-80: #04040fcc;
+  --ink-85: #04040fd9;
+  --ink-95: #04040ff2;
+  --bg-55: #07081b8c;
+  --bg-72: #07081bb8;
+  --bg-88: #07081be0;
+  --signal-70: #ff56e0b3;
+  --accent-50: #47ffff80;
+  --line-53: #5b63d888;
+
+  /* Google's own button. */
+  --google-text: #1f1f1f;
+
+  --comic-ink: #101017;
+  --comic-paper: #fffef9;
+}

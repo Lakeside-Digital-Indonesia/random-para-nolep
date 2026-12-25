@@ -1,0 +1,17 @@
+.book { display:grid; gap:12px; padding:14px clamp(14px,4vw,28px) 16px; }
+.book h1 { font-size:1.5rem; }
+.book :global(.tabs) { flex-wrap:wrap; }
+.book :global(.tabs) button { font-family:var(--body); }
+.spread { display:grid; gap:14px; }
+.book :global(.try) { min-height:190px; }
+.book>:global(.go) { justify-self:end; }
+@media (min-width:700px) {
+  .spread { grid-template-columns:1fr 1fr; gap:22px; }
+}
+@media (max-width:699px) {
+  .book :global(.tabs) { flex-wrap:nowrap; }
+  .book :global(.tabs) button { padding-inline:12px; }
+  .book :global(.try) { min-height:170px; }
+  .book { gap:9px; }
+  .book>:global(.go) { justify-self:stretch; }
+}

@@ -1,0 +1,188 @@
+---
+import { Image } from "astro:assets";
+import skyline from "../assets/plates/skyline.avif";
+import { COLORS } from "../lib/panes";
+interface Props { learn: string }
+const { learn } = Astro.props;
+---
+<section id="kota" aria-labelledby="judul-kota" tabindex="-1">
+  <span id="jendela" class="arrival" tabindex="-1"></span>
+  <div class="stage">
+    <Image class="skyline" src={skyline} loading="lazy" alt="Kota saat malam. Banyak jendela masih menyala, dan beberapa orang sedang belajar di depan komputer."/>
+    <div class="reveal">
+      <h2 id="judul-kota">Kamu nggak belajar <em>sendirian.</em></h2>
+      <p>Lihat jendela yang masih nyala itu? Di baliknya ada yang lagi belajar juga, kayak kamu.</p>
+    </div>
+    <div class="paint">
+      <h2>Warnain <em>jendelamu</em></h2>
+      <p id="paint-help">Anggap ini jendela kamarmu. Pilih warna lampunya, lalu klik atau geser di kacanya.</p>
+      <div class="grid" role="group" aria-label="Kaca jendela" aria-describedby="paint-help"></div>
+      <div class="tools">
+        <fieldset>
+          <legend class="unseen">Warna lampu</legend>
+          {Object.entries(COLORS).map(([key, color], i) =>
+            <label style={`--ink:${color.hex}`}><input type="radio" name="ink" value={key} checked={i === 0}/><span class="unseen">{color.name}</span></label>)}
+        </fieldset>
+        <button type="button" id="clear">Matikan semua</button>
+      </div>
+      <a class="primary" href={learn}>Belajar gratis sekarang <svg width="26" height="18" viewBox="0 0 26 18" aria-hidden="true"><path d="M0 1h7l6 8-6 8H0l6-8zm12 0h7l6 8-6 8h-7l6-8z" fill="currentColor"/></svg></a>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { COLORS, COLUMNS, ROWS, isPainted, loadPanes, savePanes, type Color } from "../lib/panes";
+  import { whenTextured } from "../lib/textured";
+  const section = document.querySelector<HTMLElement>("#kota")!;
+  const grid = section.querySelector<HTMLElement>(".grid")!;
+  // Painting needs scripts anyway, so the panes are made here and stay out of the HTML.
+  const cells = Array.from({ length: COLUMNS * ROWS }, (_, i) => {
+    const cell = document.createElement("button");
+    cell.type = "button";
+    cell.tabIndex = i ? -1 : 0;
+    return cell;
+  });
+  grid.append(...cells);
+  const help = section.querySelector("#paint-help")!;
+  let panes = loadPanes();
+
+  function show() {
+    cells.forEach((cell, i) => {
+      const color = COLORS[panes[i] as Color];
+      cell.style.setProperty("--ink", color?.hex ?? "");
+      cell.setAttribute("aria-pressed", String(!!color));
+      cell.setAttribute("aria-label", `Baris ${Math.floor(i / COLUMNS) + 1}, kolom ${(i % COLUMNS) + 1}, ${color?.name.toLowerCase() ?? "gelap"}`);
+    });
+    document.dispatchEvent(new Event("rpn:panes"));
+  }
+  function set(next: string) {
+    if (next === panes) return;
+    panes = next;
+    if (!savePanes(panes)) help.textContent = "Browser ini nggak mengizinkan penyimpanan, jadi warnanya hilang saat halaman ditutup.";
+    show();
+  }
+  const put = (i: number, key: string) => set(panes.slice(0, i) + key + panes.slice(i + 1));
+  const ink = () => section.querySelector<HTMLInputElement>("input[name=ink]:checked")!.value;
+  const toggled = (i: number) => (panes[i] === ink() ? "." : ink());
+
+  // One stroke uses one colour, decided by the first pane it touches.
+  let stroke: string | null = null;
+  let from = { x: 0, y: 0 };
+  grid.addEventListener("pointerdown", (event) => {
+    const i = cells.indexOf(event.target as HTMLButtonElement);
+    if (i < 0) return;
+    stroke = toggled(i);
+    from = { x: event.clientX, y: event.clientY };
+    (event.target as Element).releasePointerCapture?.(event.pointerId);
+    put(i, stroke);
+  });
+  grid.addEventListener("pointermove", (event) => {
+    if (!stroke) return;
+    // Fast strokes report few points, so walk the line between them.
+    const dx = event.clientX - from.x, dy = event.clientY - from.y;
+    const steps = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 12));
+    for (let n = 1; n <= steps; n++) {
+      const hit = document.elementFromPoint(from.x + (dx * n) / steps, from.y + (dy * n) / steps);
+      const i = cells.indexOf(hit as HTMLButtonElement);
+      if (i >= 0) put(i, stroke);
+    }
+    from = { x: event.clientX, y: event.clientY };
+  });
+  for (const type of ["pointerup", "pointercancel"]) addEventListener(type, () => { stroke = null; });
+  // Keyboard and assistive tech send a click without a pointer press.
+  grid.addEventListener("click", (event) => {
+    const i = cells.indexOf(event.target as HTMLButtonElement);
+    if (i >= 0 && event.detail === 0) put(i, toggled(i));
+  });
+  grid.addEventListener("keydown", (event) => {
+    const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -COLUMNS, ArrowDown: COLUMNS }[event.key];
+    const i = cells.indexOf(event.target as HTMLButtonElement);
+    const next = cells[i + (step ?? NaN)];
+    if (!step || !next) return;
+    event.preventDefault();
+    cells[i]!.tabIndex = -1;
+    next.tabIndex = 0;
+    next.focus();
+  });
+  section.querySelector("#clear")!.addEventListener("click", () => set(".".repeat(cells.length)));
+  document.addEventListener("rpn:solved", () => {
+    if (isPainted()) return;
+    panes = loadPanes();
+    show();
+  });
+  show();
+
+  const paint = section.querySelector<HTMLElement>(".paint")!;
+  paint.addEventListener("focusin", () => {
+    if (Number(getComputedStyle(paint).opacity) < 1) document.querySelector("#jendela")!.scrollIntoView({ behavior: "instant" });
+  });
+  // Fetched one screen early, so visitors who leave at the hero never pay for it.
+  const watcher = new IntersectionObserver(([entry]) => {
+    if (!entry!.isIntersecting) return;
+    watcher.disconnect();
+    whenTextured(() => import("../lib/city").then((module) => module.mountCity(section, () => panes)));
+  }, { rootMargin: "100% 0px" });
+  watcher.observe(section);
+</script>
+
+<style>
+  #kota { position:relative; background:var(--bg); outline:none; }
+  .stage { position:relative; isolation:isolate; }
+  .arrival { position:absolute; bottom:0; outline:none; }
+  .skyline { width:100%; height:auto; min-height:min(60svh,560px); object-fit:cover; object-position:40% 60%; }
+  .stage :global(.tube) { position:absolute; inset:0; width:100%; height:100%; }
+  #kota[data-live] .skyline { opacity:0; }
+  em { color:var(--accent); }
+  .reveal { position:absolute; top:84px; left:6%; max-width:min(88%,40rem); padding:24px 34px 26px 26px; background:var(--bg); clip-path:polygon(0 0,calc(100% - 26px) 0,100% 26px,100% 100%,26px 100%,0 calc(100% - 26px)); }
+  .reveal h2 { font-size:clamp(2rem,4.4vw,4.6rem); }
+  h2 { text-shadow:var(--split); }
+  .reveal h2 em,.paint h2 em { text-shadow:.035em .025em #ff38c8,.075em .07em #15033a; }
+  .paint { background:var(--bg); }
+  .reveal p { max-width:40ch; margin-top:14px; font-size:1.125rem; }
+  .paint { width:min(100%,440px); margin:0 auto; padding:24px clamp(18px,5vw,32px); }
+  .paint h2 { font-size:clamp(1.7rem,3vw,2.6rem); }
+  .paint p { margin:8px 0 12px; color:var(--muted); }
+  .grid { display:grid; min-height:244px; grid-template-columns:repeat(6,1fr); gap:4px; padding:4px; background:#3a3fa8; touch-action:none; }
+  .grid :global(button) { min-width:0; aspect-ratio:1.12; min-height:44px; width:100%; padding:0; border:0; border-radius:0; background:var(--ink,#0f0d3d); }
+  .grid :global(button[aria-pressed="false"]) { --ink:#0f0d3d !important; }
+  .grid :global(button:hover) { box-shadow:inset 0 0 0 2px var(--accent); }
+  .grid :global(button:focus-visible) { outline:3px solid white; outline-offset:2px; z-index:1; position:relative; }
+  .tools { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:12px 0 14px; }
+  fieldset { display:flex; gap:4px; margin:0; padding:0; border:0; }
+  label { position:relative; display:grid; place-items:center; width:44px; height:44px; cursor:pointer; }
+  label::before { content:""; width:26px; height:26px; background:var(--ink); transform:skewX(-16deg); }
+  label:hover::before { width:30px; height:30px; }
+  label:has(:checked) { box-shadow:inset 0 0 0 2px var(--text); }
+  label:has(:focus-visible) { outline:3px solid var(--accent); outline-offset:2px; }
+  input { position:absolute; opacity:0; }
+  .unseen { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+  #clear { min-height:44px; padding:0 12px; border:1px solid var(--line); background:none; color:var(--text); font:600 .92rem var(--body); }
+  #clear:hover { border-color:var(--accent); color:var(--accent); }
+  @supports (animation-timeline:view()) {
+    @media (prefers-reduced-motion:no-preference) and (min-height:600px) and (max-height:2400px) {
+      #kota { height:420svh; view-timeline:--kota block; }
+      .stage { position:sticky; top:0; height:100svh; overflow:hidden; }
+      .arrival { height:100svh; scroll-margin-top:0; }
+      .skyline { position:absolute; inset:0; height:100%; }
+      .paint { position:absolute; right:6vw; top:calc(50% + 30px); translate:0 -50%; clip-path:polygon(0 0,calc(100% - 26px) 0,100% 26px,100% 100%,26px 100%,0 calc(100% - 26px)); }
+      .reveal,.paint { animation-duration:1ms; animation-timing-function:linear; animation-fill-mode:both; animation-timeline:--kota; }
+      .reveal { animation-name:arrive,leave; animation-range:contain 40% contain 48%,contain 68% contain 74%; }
+      .paint { animation-name:arrive; animation-range:contain 82% contain 90%; }
+      @media (max-aspect-ratio:1/1) {
+        .paint { inset:auto 0 0; translate:none; margin:0 auto; padding-block:18px; clip-path:polygon(0 0,calc(100% - 26px) 0,100% 26px,100% 100%,0 100%); }
+        .grid :global(button) { aspect-ratio:auto; height:44px; }
+      }
+      @media (max-aspect-ratio:1/1) and (max-height:700px) {
+        .paint p { display:none; }
+        .paint h2 { margin-bottom:10px; }
+      }
+    }
+  }
+  /* Unpinned on short screens: the plain picture, then the panel below it. */
+  @media (max-height:599px), (min-height:2401px) {
+    .stage :global(.tube) { display:none; }
+    #kota[data-live] .skyline { opacity:1; }
+  }
+  @keyframes arrive { from { opacity:0; pointer-events:none; } }
+  @keyframes leave { to { opacity:0; } }
+</style>

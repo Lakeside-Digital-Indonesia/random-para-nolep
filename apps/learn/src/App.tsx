@@ -1,0 +1,122 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { journal } from "./lib/journal";
+import { place } from "./lib/place";
+import { isOpen, resumeAt } from "./lib/progress";
+import { examId, exams } from "./lessons/kasus-ujian";
+import { Exam } from "./lessons/Ujian";
+import { useJournal } from "./lib/useJournal";
+import { type Lesson, lessons } from "./lessons";
+import { Theory, TheoryBook } from "./lessons/Teori";
+import { Brief } from "./lessons/Brief";
+import { briefings } from "./lessons/briefing";
+import { account } from "./lib/account";
+import "./lib/sync";
+import { Ended } from "./Ended";
+import { Gate, isGate } from "./Gate";
+import { Menu } from "./Menu";
+import { Notes } from "./Notes";
+import { Done, Locked } from "./Posters";
+import { SkillTree } from "./SkillTree";
+import { SettingsButton } from "./Top";
+
+void account.load();
+
+const useHash = () => {
+  const [hash, setHash] = useState(location.hash);
+  useEffect(() => {
+    const read = () => setHash(location.hash);
+    addEventListener("hashchange", read);
+    return () => removeEventListener("hashchange", read);
+  }, []);
+  return hash.replace(/^#\/?/, "");
+};
+
+const NAMES: Record<string, string> = { skill: "Skill tree", peta: "Skill tree", catatan: "Catatanku", masuk: "Masuk", daftar: "Bikin akun", lupa: "Lupa kata sandi", "atur-ulang": "Kata sandi baru", kenalan: "Nama akun", akun: "Akun", proyek: "Proyek", admin: "Periksa proyek" };
+const nameOf = (route: string) => {
+  const part = Object.keys(exams).find((one) => examId(one) === route);
+  return lessons.find((one) => one.id === route)?.name ?? (part ? `Ujian ${exams[part]!.name}` : NAMES[route.split("/")[0]!] ?? "Belajar");
+};
+/** Names the tab, and puts the focus on the title of a screen that does not take it itself. Without that a screen reader says nothing on arrival. */
+const useArrival = (route: string) => {
+  const last = useRef(route);
+  useEffect(() => {
+    document.title = `${nameOf(route)} | Random Para Nolep`;
+    if (last.current === route) return;
+    last.current = route;
+    const title = document.querySelector("h1");
+    if (!title || document.activeElement !== document.body) return;
+    title.tabIndex = -1;
+    title.focus({ preventScroll: true });
+    scrollTo({ top: 0 });
+  }, [route]);
+};
+
+export function App() {
+  const route = useHash(), playing = route.startsWith(examId("")) || lessons.some((lesson) => lesson.id === route);
+  useArrival(route);
+  return <>{!isGate(route) && <Ended playing={playing} />}<Screen route={route} /></>;
+}
+
+function Screen({ route }: { route: string }) {
+  const all = useJournal();
+  const lesson = lessons.find((candidate) => candidate.id === route && candidate.scenes.length);
+  if (lesson) return isOpen(lesson, all) ? <Play key={lesson.id} lesson={lesson} /> : <Locked lesson={lesson} />;
+  const part = Object.keys(exams).find((one) => examId(one) === route);
+  if (part) return <Exam key={part} part={part} />;
+  if (isGate(route)) return <Gate route={route} />;
+  if (route === "catatan") return <Notes />;
+  // "peta" is the old address.
+  return route === "skill" || route === "peta" ? <SkillTree /> : <Menu />;
+}
+
+function Play({ lesson }: { lesson: Lesson }) {
+  const [at, setAt] = useState(() => resumeAt(lesson));
+  const Current = lesson.scenes[at], brief = briefings[lesson.id];
+  // The guide opens on the way in, but not for a first visit (straight to playing) or halfway through.
+  // The first scene starts over once it is read, so no clock runs behind it.
+  const [asking, setAsking] = useState(() => !!brief && at === 0 && journal.all().length > 0);
+  const [ready, setReady] = useState(!asking);
+  const guide = useRef<HTMLDialogElement>(null);
+  const [card, setCard] = useState<number | null>(null);
+  const book = useRef<HTMLDialogElement>(null);
+  const theory = useMemo(() => ({ cards: lesson.theory ?? [], open: setCard }), [lesson]);
+  const stage = lesson.stages?.[at];
+  useEffect(() => {
+    if (card === null) return;
+    book.current?.showModal();
+    book.current?.querySelector("h1")?.focus();
+  }, [card]);
+  useEffect(() => {
+    if (!asking) return;
+    guide.current?.showModal();
+    // Start reading at the top, not at the button.
+    guide.current?.querySelector("h1")?.focus();
+  }, [asking]);
+  if (!Current) return <Done lesson={lesson} />;
+  return (
+    <div className="play">
+      <header className="bar">
+        <a href="#/">Keluar</a>
+        <span className="serial">{lesson.code}</span>
+        {brief && Current && <button type="button" className="help" onClick={() => setAsking(true)}>Cara main</button>}
+        {lesson.theory && Current && at > 0 && stage !== "Teori" && stage !== "Ingat lagi" && <button type="button" className="help" onClick={() => setCard(0)}>Teori</button>}
+        {stage && <span className="stage">{stage}</span>}
+        <ol aria-label={`Bagian ${Math.min(at + 1, lesson.scenes.length)} dari ${lesson.scenes.length}`}>{lesson.scenes.map((_, i) => <li key={i} data-state={i < at ? "done" : i === at ? "now" : "next"} />)}</ol>
+        <SettingsButton />
+      </header>
+      <main>
+        <Theory.Provider value={theory}>
+        <Current key={`${at}${ready}`} lesson={lesson.id} onNext={() => {
+              if (at === lesson.scenes.length - 1) {
+                place.clear(lesson.id);
+                journal.add({ lesson: lesson.id, scene: "akhir", kind: "passed" });
+              } else place.keep(lesson.id, at + 1);
+              setAt(at + 1);
+            }} />
+        </Theory.Provider>
+      </main>
+      {card !== null && <dialog ref={book} className="guide" aria-label="Teori" onClose={() => setCard(null)}><TheoryBook cards={theory.cards} start={card} onDone={() => book.current?.close()} /></dialog>}
+      {asking && brief && <dialog ref={guide} className="guide" aria-label="Cara main" onClose={() => { setAsking(false); setReady(true); }}><Brief name={lesson.name} brief={brief} onDone={() => guide.current?.close()} /></dialog>}
+    </div>
+  );
+}

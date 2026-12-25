@@ -1,0 +1,7 @@
+@import "./base.css";
+
+:root {
+  --line-quiet: #8792c1;
+  --line: var(--line-quiet);
+  --split: -0.03em 0.01em #00e0ff, 0.035em 0.025em #ff38c8, 0.07em 0.07em #15033a;
+}

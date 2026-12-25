@@ -1,0 +1,6 @@
+/* The photo on Raka's page: one sheet with four cats on it. */
+.photo { display:block; width:64px; height:64px; padding:0; border:0; background-color:var(--muted); background-size:200% 200%; }
+button.photo { border:var(--stroke-thin) dashed var(--line); }
+button.photo:hover { background-color:var(--made); }
+@media (min-width:700px) { .photo { width:clamp(84px,30cqi,184px); height:clamp(84px,30cqi,184px); } }
+@media (min-width:700px) and (max-height:640px) { .photo { width:84px; height:84px; } }

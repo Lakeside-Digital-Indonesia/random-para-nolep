@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content" />
+    <meta name="theme-color" content="#07081b" />
+    <meta name="robots" content="noindex" />
+    <script>
+      // Before the first paint, so nothing flashes. The rest is in src/lib/settings.ts.
+      (function () {
+        var saved = {}, saver = navigator.connection && navigator.connection.saveData;
+        try { saved = JSON.parse(localStorage.getItem("rpn.learn.settings.v1")) || {}; } catch (e) {}
+        var pick = function (value, all, first) { return all.indexOf(value) < 0 ? first : value; }, to = document.documentElement.dataset;
+        to.texture = pick(saved.texture, ["full", "light", "off"], saver ? "off" : "full");
+        to.motion = pick(saved.motion, ["on", "off"], "on");
+        to.size = pick(saved.size, ["normal", "big"], "normal");
+      })();
+    </script>
+    <title>Belajar | Random Para Nolep</title>
+    <meta name="description" content="Mulai dari kenapa halaman web bisa dibuka, lalu belajar menulis dan membetulkan halamannya. Gratis, tanpa akun juga bisa." />
+    <!-- Chat apps read these without running the app, so the addresses are written out in full. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Random Para Nolep" />
+    <meta property="og:locale" content="id_ID" />
+    <meta property="og:url" content="https://learn.randomparanolep.org/" />
+    <meta property="og:title" content="Belajar IT dari nol sambil main" />
+    <meta property="og:description" content="Mulai dari kenapa halaman web bisa dibuka, lalu belajar menulis dan membetulkan halamannya. Gratis, tanpa akun juga bisa." />
+    <meta property="og:image" content="https://learn.randomparanolep.org/og.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Kucing berhoodie melambai di belakang laptop, dengan tulisan Belajar IT dari nol. Gratis, tanpa akun juga bisa." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.png" />
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

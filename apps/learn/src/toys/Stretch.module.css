@@ -1,0 +1,9 @@
+/* A page with an edge to pull. What does not fit sticks out over the pane. */
+.size { margin-bottom:6px; color:var(--muted); font:600 1rem var(--mono); }
+.size b { font:italic 700 1.25rem var(--display); color:var(--text); }
+.screen { position:relative; box-sizing:content-box; border:3px solid var(--text); background:var(--bright); color:var(--ink-strong); }
+/* A white page like .paper in styles/shared/lesson.css, where the light blue of the app cannot be read. */
+.screen a { color:var(--accent-deep); }
+.screen a:focus-visible { outline-color:var(--accent-deep); }
+.inside { min-height:230px; padding:18px; }
+@media (min-width:700px) and (min-height:641px) { .inside { min-height:330px; } }

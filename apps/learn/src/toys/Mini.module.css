@@ -1,0 +1,9 @@
+/* A small screen. What does not fit sticks out of it on purpose. */
+.screen { width:170px; min-height:120px; padding:8px 10px; border:3px solid var(--ink-strong); }
+.screen[data-wide] { width:min(100%,330px); }
+.screen > small { display:block; margin:-2px 0 6px; font:600 .85rem var(--mono); }
+.screen p { margin:0 0 4px; }
+/* On a phone the example stands under the words, so it takes less. */
+@media (max-width:699px) { .screen { min-height:96px; } }
+/* A page without its viewport line: laid out wide, then made small. */
+.shrunk { width:222%; scale:.45; transform-origin:0 0; }

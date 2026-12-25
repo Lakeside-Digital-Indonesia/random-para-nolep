@@ -1,0 +1,6 @@
+.disk { padding:11px; color:rgb(1,2,3); }
+.moving { transition:opacity 5s; animation:spin 5s infinite; }
+.cursor { cursor:help; }
+.go { min-height:51px; }
+.photo { width:33px; }
+@keyframes spin { to { rotate:1turn; } }

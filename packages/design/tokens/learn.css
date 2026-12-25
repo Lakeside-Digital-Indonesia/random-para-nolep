@@ -1,0 +1,29 @@
+@import "./base.css";
+@import "../themes/original.css";
+
+:root {
+  --line: var(--line-strong);
+  --mono: Mono, ui-monospace, monospace;
+
+  --space-6: 6px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --inset-label: var(--space-6) var(--space-12);
+  --stroke-thin: 2px;
+  --border-thin: var(--stroke-thin) solid var(--line);
+  --border-frame: 3px solid var(--line);
+  --corner-cut: 14px;
+  --cut: polygon(
+    0 0, calc(100% - var(--corner-cut)) 0, 100% var(--corner-cut),
+    100% 100%, var(--corner-cut) 100%, 0 calc(100% - var(--corner-cut))
+  );
+
+  /* Keep the colour at the point of use so local hues still resolve there. */
+  --shadow-hard-sm: 6px 6px 0;
+  --shadow-hard: 7px 7px 0;
+  --shadow-hard-lg: 8px 8px 0;
+  --shadow-hard-xl: 10px 10px 0;
+
+  --duration-resize: 180ms;
+  --motion-enter: 420ms ease-out;
+}

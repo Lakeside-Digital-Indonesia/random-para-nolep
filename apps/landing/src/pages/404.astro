@@ -1,0 +1,41 @@
+---
+import Page from "../layouts/Page.astro";
+import TopBar from "../components/TopBar.astro";
+import Footer from "../components/Footer.astro";
+// "404" on an 11 by 5 building, one character per window.
+const facade = ["#.#.###.#.#", "#.#.#.#.#.#", "###.#.#.###", "..#.#.#...#", "..#.###...#"].join("");
+---
+<Page title="Halaman nggak ketemu | Random Para Nolep" description="Halaman ini nggak ada atau sudah pindah." index={false}>
+  <TopBar />
+  <main id="isi" tabindex="-1">
+    <div class="facade" aria-hidden="true">
+      {[...facade].map((pane, i) => <i class:list={{ lit: pane === "#" }} style={`--i:${i * 37 % 11}`}></i>)}
+    </div>
+    <div class="note">
+      <h1>Kamar ini <em>kosong.</em></h1>
+      <p>Halaman yang kamu cari nggak ada atau sudah pindah. Lampunya aja yang masih nyala.</p>
+      <div class="actions">
+        <a class="primary" href="/">Balik ke kamar</a>
+        <a href="/#belajar">Lihat peta belajar</a>
+      </div>
+    </div>
+  </main>
+  <Footer />
+</Page>
+<style>
+  main { min-height:calc(100svh - 85px); display:grid; align-content:center; gap:clamp(32px,5vw,64px); padding:100px 7vw 56px; outline:none; background:var(--grain),radial-gradient(ellipse 70% 60% at 50% 30%,#2320a8,transparent),var(--bg); }
+  .facade { display:grid; grid-template-columns:repeat(11,1fr); gap:clamp(3px,.7vw,9px); width:min(100%,860px); padding:clamp(8px,1.4vw,18px); background:#1b1a66; box-shadow:0 0 0 3px #5b63d8; }
+  .facade i { aspect-ratio:1.25; background:#0c0b34; }
+  .facade i:hover { background:var(--signal); }
+  .facade .lit { background:var(--accent); }
+  h1 { font-size:clamp(2.4rem,6vw,5.4rem); line-height:1; letter-spacing:-.05em; text-transform:uppercase; text-shadow:var(--split); }
+  em { color:var(--accent); text-shadow:.035em .025em #ff38c8,.075em .07em #15033a; }
+  p { max-width:46ch; margin-top:16px; }
+  .actions { display:flex; flex-wrap:wrap; align-items:center; gap:10px 26px; margin-top:22px; }
+  .actions a:not(.primary) { display:inline-flex; align-items:center; min-height:48px; color:white; font-weight:600; text-underline-offset:5px; }
+  .actions a:not(.primary):hover { color:var(--accent); }
+  @media (prefers-reduced-motion:no-preference) {
+    .facade .lit { animation:on .3s steps(3) calc(var(--i) * 70ms) backwards; }
+  }
+  @keyframes on { from { background:#0c0b34; } 50% { background:var(--signal); } }
+</style>

@@ -1,0 +1,209 @@
+.map { height:100dvh; min-height:400px; display:grid; grid-template-rows:auto minmax(0,1fr); overflow:hidden; position:relative; isolation:isolate; grid-template-columns:minmax(0,1fr); }
+.map :global(.bar) { gap:18px; }
+.map :global(.help) { margin:0; text-decoration:none; color:var(--text); }
+.map main { min-height:0; display:grid; grid-template-rows:minmax(0,1fr) auto; }
+.pane:active { cursor:grabbing; }
+/* The tree: the city shows, and broken parents shed pixels. */
+.pane::before { content:""; position:absolute; z-index:-1; inset:0; background:linear-gradient(var(--bg-55),var(--bg-72) 60%,var(--bg-88)),url(./../../landing/src/assets/plates/skyline.avif) center 70%/cover; }
+/* Without this, here and on .tears, calm.css makes each move of the map a tiny transition that lands frames late. */
+.world { position:absolute; left:0; top:0; transform-origin:0 0; transition-property:none; }
+.world svg { position:absolute; left:0; top:0; overflow:visible; }
+.world line { stroke:var(--path-off); stroke-width:5; stroke-dasharray:9 8; }
+.world line[data-on] { stroke:var(--path-on); stroke-dasharray:none; }
+.world .limb { stroke-width:9; stroke-dasharray:14 9; }
+.world .join { stroke-width:18; stroke-dasharray:30 16; }
+.world .beads { stroke:var(--accent); stroke-dasharray:7 11; }
+.world .beads.limb { stroke-dasharray:12 16; }
+.world .beads.join { stroke-dasharray:26 30; }
+/* One lap takes three turns: skill to part, part to parent, parent to the next parent. */
+.world .light { --thick:9; stroke:var(--bright); stroke-width:var(--thick); stroke-dasharray:16 200; stroke-dashoffset:16; opacity:0; filter:drop-shadow(0 0 5px var(--accent)) drop-shadow(0 0 12px var(--accent)); animation:run 1.8s linear calc(var(--turn)*.6s + .1s) 3; }
+.world .light.limb { --thick:15; }
+.world .light.join { --thick:26; }
+.world .light[data-once] { animation-iteration-count:1; animation-delay:calc(var(--turn)*.6s + .5s); }
+.node { --size:64px; position:absolute; width:140px; margin:calc(var(--size)*-.53) 0 0 -70px; padding:0; border:0; background:none; display:grid; grid-template-columns:minmax(0,1fr); justify-items:center; gap:2px; }
+.node.sub { --size:104px; width:180px; margin-left:-90px; }
+.node.trunk { --size:190px; width:260px; margin-left:-130px; z-index:1; }
+.hex { position:relative; display:grid; place-items:center; width:var(--size,64px); aspect-ratio:62/66; --six:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%); }
+.hex::before,.hex::after { content:""; position:absolute; inset:0; clip-path:var(--six); background:var(--edge); }
+.hex::after { inset:var(--rim,5px); background:var(--fill); }
+.hex b { position:relative; z-index:1; font:700 calc(var(--size,64px)*.29)/1 var(--display); color:var(--ink); white-space:nowrap; }
+.sub .hex { --rim:7px; }
+.trunk .hex { --rim:11px; }
+.trunk .hex b { font-size:calc(var(--size)*.4); font-style:italic; letter-spacing:-.05em; }
+.name { padding:1px 7px; background:var(--ink-strong); color:var(--text); font-weight:600; font-size:.95rem; line-height:1.25; text-align:center; }
+.name small { color:var(--accent); font:600 .8em var(--mono); margin-left:.5em; display:inline-block; white-space:nowrap; }
+.sub .name { font-size:1.2rem; }
+.trunk .name { font:italic 700 calc(1.9rem*var(--up,1))/1.1 var(--display); letter-spacing:-.03em; text-transform:uppercase; white-space:nowrap; }
+.trunk .name small { font-size:.62em; letter-spacing:0; }
+.world[data-far] :is(.skill .name,.sub .name) { visibility:hidden; }
+:is(.node,.trunk) { --edge:var(--text); --fill:var(--ink-strong); --ink:var(--text); }
+:is(.node,.trunk):is([data-state=done],[data-state=firm]) { --edge:var(--accent); --fill:var(--accent); --ink:var(--on-accent); }
+.node[data-state=firm] { --edge:var(--bright); }
+.node[data-state=again] { --edge:var(--signal); --fill:var(--ink-strong); --ink:var(--signal); }
+.node[data-state=proven] { --edge:var(--accent); --fill:var(--ink-strong); --ink:var(--accent); }
+/* Pink only while it is chosen. Otherwise the next skill looks like any other open one. */
+.node[data-state=now][aria-pressed=true] { --edge:var(--signal); --fill:var(--bright); --ink:var(--on-accent); }
+.node[data-state=now][aria-pressed=true] .hex { transform:scale(1.14); }
+/* Torn means not mastered yet, as with the parents. Red and a padlock mean something has to come first. */
+.node:is([data-state=open],[data-state=now]) { --edge:var(--skill-open); --fill:var(--skill-open-fill); --ink:var(--bright); }
+.node[data-state=locked] { --edge:var(--skill-locked); --fill:var(--skill-locked-fill); --ink:var(--locked-text); }
+:is(.node,.trunk)[data-state=none] { --edge:var(--skill-none); --fill:var(--skill-none-fill); --ink:var(--dim); }
+:is(.node,.trunk)[data-state=raw] { --edge:var(--skill-open); --fill:var(--panel); --ink:var(--muted); }
+/* All skills passed: whole but for a thin crack, until the exam. */
+.node[data-state=ready] { --edge:var(--bright); --fill:var(--skill-open-fill); --ink:var(--bright); }
+:is(.node,.trunk)[data-state=part] { --edge:var(--accent); --fill:var(--skill-open-fill); --ink:var(--bright); }
+:is(.node,.trunk)[data-state=whole] { --edge:var(--bright); --fill:var(--accent); --ink:var(--on-accent); }
+.node[data-state=none] .name { color:var(--dim); }
+.node:hover .hex { transform:scale(1.08); }
+.node[data-state=now][aria-pressed=true]:hover .hex { transform:scale(1.2); }
+.node[aria-pressed=true] .name,.node[aria-pressed=true] .name small { background:var(--accent); color:var(--on-accent); }
+.node:focus-visible { outline-width:calc(3px*var(--up,1)); outline-offset:2px; }
+/* A skill out of reach is a torn picture of itself: three strips out of line, colours apart. It stays still. */
+.hex i { display:none; }
+:is([data-state=locked],[data-state=open],[data-state=now],[data-state=none]) .hex i { position:absolute; inset:0; display:block; }
+.hex i::before,.hex i::after { content:""; position:absolute; inset:0; clip-path:var(--six); background:var(--edge); }
+.hex i::after { inset:5px; background:var(--fill); }
+.hex i:nth-of-type(1) { clip-path:inset(0 -20px 66% -20px); transform:translateX(-5px); filter:drop-shadow(4px 0 var(--accent)) drop-shadow(-3px 0 var(--signal)); }
+.hex i:nth-of-type(2) { clip-path:inset(34% -20px 38% -20px); transform:translateX(9px); filter:drop-shadow(-5px 0 var(--signal)); }
+.hex i:nth-of-type(3) { clip-path:inset(62% -20px 0 -20px); transform:translateX(-2px); filter:drop-shadow(4px 0 var(--accent)); }
+/* Out of reach is broken: torn wide, with a piece knocked out of it. */
+[data-state=locked] .hex i:nth-of-type(1) { clip-path:inset(0 -20px 68% -20px); transform:translate(-9px,-2px) rotate(-4deg); }
+[data-state=locked] .hex i:nth-of-type(2) { clip-path:inset(35% -20px 37% 0); transform:translateX(9px); }
+[data-state=locked] .hex i:nth-of-type(3) { clip-path:inset(64% -20px 0 -20px); transform:translate(-3px,3px) rotate(3deg); }
+/* Not made yet is a dead screen: black, whole, with a little colour bleeding at the edges. */
+[data-state=none] .hex i:nth-of-type(1) { transform:translateX(-3px); filter:drop-shadow(2px 0 var(--dead-accent)); }
+[data-state=none] .hex i:nth-of-type(2) { transform:translateX(5px); filter:drop-shadow(-3px 0 var(--dead-signal)); }
+[data-state=none] .hex i:nth-of-type(3) { transform:none; filter:drop-shadow(2px 0 var(--dead-accent)); }
+/* Just unlocked: it shakes loose from its wide tear. */
+[data-fresh] .hex i { animation:loosen 1s steps(6) 1.2s backwards; }
+/* A parent is torn as far as its skills are missing, and closes up as they are learned. */
+:is(.trunk,.node.sub) .hex::before,:is(.trunk,.node.sub) .hex::after { visibility:hidden; }
+:is(.trunk,.node.sub) .hex i { position:absolute; inset:0; display:block; transition:transform .9s steps(7) 1.05s; }
+:is(.trunk,.node.sub) .hex i::after { inset:var(--rim); }
+:is(.trunk,.node.sub) .hex { --off:calc(var(--broken)*var(--size)*.16); --bleed:calc(var(--broken)*var(--size)*.055); }
+:is(.trunk,.node.sub) .hex i:nth-of-type(1) { clip-path:inset(-2px -40px 67% -40px); transform:translate(calc(var(--off)*-1),calc(var(--bleed)*-.4)); filter:drop-shadow(var(--bleed) 0 var(--accent)) drop-shadow(calc(var(--bleed)*-1) 0 var(--signal)); }
+:is(.trunk,.node.sub) .hex i:nth-of-type(2) { clip-path:inset(32.5% -40px 36.5% -40px); transform:translateX(var(--off)); filter:drop-shadow(calc(var(--bleed)*-1) 0 var(--signal)); }
+:is(.trunk,.node.sub) .hex i:nth-of-type(3) { clip-path:inset(63% -40px -2px -40px); transform:translate(calc(var(--off)*-.45),calc(var(--bleed)*.4)); filter:drop-shadow(var(--bleed) 0 var(--accent)); }
+/* The cat stands on what to do next. It hops there once the light has come in. */
+.guideCat { position:absolute; z-index:2; width:0; height:0; pointer-events:none; transition:left .5s steps(6) 2.3s,top .5s steps(6) 2.3s; }
+.guideCat img { position:absolute; left:-50px; bottom:22px; width:88px; height:88px; max-width:none; }
+.guideCat[data-on=sub] img { bottom:44px; }
+.guideCat span { position:absolute; left:26px; bottom:66px; padding:5px 12px 5px 14px; background:var(--accent); color:var(--on-accent); font:italic 700 calc(1.05rem*var(--up,1))/1.1 var(--display); white-space:nowrap; clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%); }
+.guideCat[data-on=sub] span { bottom:92px; }
+.guideCat[data-on=trunk] img { bottom:88px; }
+.guideCat[data-on=trunk] span { bottom:136px; }
+.guideCat[data-side] img { bottom:-34px; }
+.guideCat[data-side] span { bottom:52px; }
+.guideCat[data-side][data-on=sub] img { left:58px; }
+.guideCat[data-side][data-on=sub] span { left:84px; }
+.pointer { position:absolute; width:52px; height:52px; margin:-26px 0 0 -26px; padding:0; border:var(--stroke-thin) solid var(--accent); background:var(--ink-strong); display:grid; place-items:center; }
+.pointer[hidden] { display:none; }
+.pointer:hover { background:var(--panel); }
+.pointer i { width:24px; height:24px; background:var(--accent); transform:rotate(var(--way)); clip-path:polygon(0 0,42% 0,100% 50%,42% 100%,0 100%,48% 50%); }
+.listed h3 a { margin-left:14px; display:inline-flex; align-items:center; min-height:44px; }
+.tools { position:absolute; left:12px; bottom:12px; display:flex; gap:6px; }
+.tools button,.map :global(.help) { min-width:44px; min-height:44px; padding:0 12px; border:var(--border-thin); background:var(--ink-strong); font-weight:600; }
+.tools button:hover,.map :global(.help):hover { border-color:var(--accent); color:var(--accent); }
+.listed { grid-row:1/-1; min-height:0; overflow:auto; padding:20px clamp(16px,4vw,32px) 48px; display:grid; gap:34px; align-content:start; }
+.listed section>div { display:grid; gap:22px; margin-top:12px; }
+/* The text version of the tree. */
+.listed h2 { font:italic 700 1.8rem/1.1 var(--display); letter-spacing:-.03em; text-transform:uppercase; width:fit-content; padding:2px 12px 3px; background:var(--text); color:var(--ink-strong); }
+.listed h2 small { font:600 1rem var(--mono); letter-spacing:0; color:var(--accent-deep); }
+.listed h3 { margin:0 0 4px; font-size:1.0625rem; color:var(--muted); }
+.listed li { display:flex; flex-wrap:wrap; align-items:center; gap:0 14px; min-height:46px; border-top:var(--stroke-thin) solid var(--step-off); }
+.listed li a { display:inline-flex; align-items:center; min-height:44px; font-weight:600; }
+.listed li small { color:var(--muted); font-size:.95rem; }
+.map :global(.top) :global(.brand) { margin-right:0; }
+[data-motion=off] .world .light { display:none; }
+[data-texture=full] .pane::after { content:""; position:absolute; z-index:-1; inset:0; background:repeating-linear-gradient(var(--ink-30) 0 1px,transparent 1px 4px); }
+:global(.strip).status { left:0; top:0; --hue:var(--accent); --type:1rem; width:max-content; background:var(--ink-strong); color:var(--accent); border-bottom:3px solid var(--line); }
+.tears { position:absolute; left:0; top:0; transform-origin:0 0; transition-property:none; pointer-events:none; }
+/* Drawn on the canvas instead, except once whole. */
+.node:not([data-state=whole],[data-state=done],[data-state=again],[data-state=firm],[data-state=proven]) .hex :is(i,i::before,i::after),.node:not([data-state=whole],[data-state=done],[data-state=again],[data-state=firm],[data-state=proven]) .hex::before,.node:not([data-state=whole],[data-state=done],[data-state=again],[data-state=firm],[data-state=proven]) .hex::after { visibility:hidden !important; }
+.node .hex b { padding:.06em .22em; }
+.node[data-state=now][aria-pressed=true] .hex b { background:none; }
+/* To the left of a part the cat stands on the outer side, clear of the names in between. */
+.guideCat[data-side=left] img { left:auto; right:34px; }
+.guideCat[data-side=left] span { left:auto; right:60px; }
+@media (max-width:479px) {
+  .map :global(.bar) a { order:-1; margin-right:auto; }
+  .trunk .name { font-size:calc(1.5rem*var(--up,1)); }
+  .map :global(.top) :global(.brand) { display:none; }
+}
+@media (max-width:699px) {
+  /* A column, so a short map keeps its whole width for names. SkillTree.tsx reads the shape. */
+  .tools { left:auto; right:8px; bottom:8px; display:grid; grid-template-columns:44px 44px; gap:5px; }
+  .tools button { padding:0 9px; }
+  .tools button:nth-child(n+3) { grid-column:1/-1; }
+}
+@media (min-width:700px) {
+  .map main { grid-template:minmax(0,1fr)/minmax(0,1fr); }
+  .listed { grid-column:1/-1; }
+  .listed section>div { grid-template-columns:1fr 1fr; gap:22px 40px; }
+  .map[data-open] main { grid-template-columns:minmax(0,1fr) minmax(300px,34%); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .guideCat { transition:none; }
+  .world .light { display:none; }
+  [data-fresh] .hex i { animation:none; }
+  :is(.trunk,.node.sub) .hex i { transition:none; }
+}
+@keyframes run { 0% { stroke-dashoffset:16; opacity:1; } 33% { stroke-dashoffset:-100; opacity:1; } 33.1%,100% { stroke-dashoffset:-100; opacity:0; } }
+@keyframes loosen { from { transform:translate(-16px,-4px) rotate(-7deg); filter:drop-shadow(5px 0 var(--skill-locked)); } }
+
+.pane { position:relative; min-width:0; overflow:clip; touch-action:none; cursor:grab; user-select:none; isolation:isolate; container-type:size; }
+
+/* The sign of a state in its box, on the map and in the list. */
+.badge, .cell { --back:var(--ink-strong); --front:var(--accent); }
+.badge { display:grid; place-items:center; flex:none; width:28px; height:28px; background:var(--back); color:var(--front); border:var(--stroke-thin) solid var(--front); }
+.badge svg { width:18px; height:18px; margin:0; }
+.badge[data-look=locked] { --back:var(--skill-locked); --front:var(--ink-strong); }
+.badge:is([data-look=open],[data-look=now]) { --back:var(--skill-open); --front:var(--ink-strong); }
+.badge[data-look=firm] { --back:var(--bright); --front:var(--ink-strong); }
+.badge[data-look=again] { --back:var(--signal); --front:var(--ink-strong); }
+.badge[data-look=none] { border-color:var(--skill-none); }
+/* On the corner of the hexagon, clear of its letters and of the name below. */
+:global(.node) .badge { position:absolute; z-index:2; left:calc(50% + 13px); top:41px; }
+:global(.node) .badge svg { position:static; }
+
+.legend { position:absolute; z-index:3; right:12px; bottom:68px; display:none; gap:2px 12px; width:min(330px,100% - 24px); padding:12px 14px; background:var(--ink-strong); border:var(--border-frame); }
+.legend[data-open] { display:grid; }
+.legend li { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; column-gap:12px; line-height:1.25; }
+.legend b { font-weight:600; }
+.note { grid-column:2; color:var(--muted); font-size:.95rem; }
+.cell { grid-row:1/3; display:grid; place-items:center; width:34px; height:36px; clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%); background:var(--back); color:var(--front); }
+.cell svg { width:17px; height:17px; margin:0; }
+.cell[data-look=open] { --back:var(--skill-open); --front:var(--ink-strong); }
+.cell[data-look=locked] { --back:var(--skill-locked); --front:var(--ink-strong); }
+.cell[data-look=done] { --back:var(--accent); --front:var(--ink-strong); }
+.cell[data-look=again] { --back:var(--signal); --front:var(--ink-strong); }
+.cell[data-look=firm] { --back:var(--bright); --front:var(--ink-strong); }
+.cell[data-look=proven] { background:linear-gradient(var(--ink-strong),var(--ink-strong)) center/26px 28px no-repeat,var(--accent); }
+.cell[data-look=none] { background:var(--skill-none); }
+.cell[data-look=none]::before { content:""; width:28px; height:30px; background:var(--skill-none-fill); clip-path:inherit; }
+
+/* Over the other buttons, so none is half covered. */
+@media (max-width:699px) { .legend { right:8px; bottom:57px; } }
+/* A low or a wide map gets the words only. */
+@container (min-width:56rem) or (max-height:24.5rem) {
+  .note { display:none; }
+  .cell { grid-row:auto; width:24px; height:26px; } .cell svg { width:13px; height:13px; }
+  .cell[data-look=proven] { background-size:18px 20px,auto; }
+  .cell[data-look=none]::before { width:19px; height:21px; }
+}
+@container (max-height:24.5rem) {
+  .legend { grid-template-columns:auto auto; width:auto; padding:8px 10px; }
+}
+/* Where it fits beside the buttons it is always there, in one line. */
+@container (min-width:56rem) {
+  .legend { bottom:12px; display:flex; align-items:center; gap:12px; width:auto; height:44px; padding:0 12px; border:var(--border-thin); }
+  .legend li { display:flex; gap:6px; }
+  .legend b { font-size:.9rem; white-space:nowrap; }
+  .asks { display:none; }
+}
+
+.first { justify-self:start; }
+.rows li { justify-content:flex-start; }
+.rows small { margin-left:auto; text-align:right; }
+.rows .badge { width:26px; height:26px; }
+.soon { padding:10px 0; border-top:var(--stroke-thin) solid var(--skill-none); color:var(--muted); line-height:1.4; }

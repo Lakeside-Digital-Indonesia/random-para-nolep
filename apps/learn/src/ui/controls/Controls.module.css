@@ -1,0 +1,86 @@
+/* Layout and interaction rules the shared form controls keep to themselves. How they look is in styles/shared/controls.css. */
+.form,
+.form form,
+.field {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.field,
+.entry {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.control {
+  width: 100%;
+  min-width: 0;
+}
+
+.toggle {
+  flex: none;
+  min-height: 44px;
+  padding-inline: var(--space-12);
+  white-space: nowrap;
+}
+
+.toggle:focus-visible {
+  outline-offset: -3px;
+}
+
+.note,
+.alert,
+.action,
+.link {
+  overflow-wrap: anywhere;
+}
+
+.action,
+.link {
+  max-width: 100%;
+}
+
+.action[aria-disabled="true"],
+.action[aria-busy="true"] {
+  cursor: progress;
+}
+
+/* Around a board: the title is its tab, and the board is wider than a bare form. */
+.form:has([data-board]) > h1 {
+  position: relative;
+  z-index: 1;
+  margin-bottom: -14px;
+  box-shadow: none;
+}
+
+@media (min-width: 700px) {
+  .form:has([data-board]) {
+    max-width: 35rem;
+  }
+}
+
+@media (min-width: 700px) and (max-height: 520px) {
+  .form:has([data-board]) {
+    padding-block: 14px 12px;
+  }
+}
+
+/* On a phone the board runs from edge to edge, and what is said only beside the cat becomes its first part. */
+@media (max-width: 699px) {
+  .form:has([data-board]) {
+    padding-inline: 0;
+  }
+
+  .form:has([data-board]) > :not([data-board], :global(.told)) {
+    margin-inline: 16px;
+  }
+
+  .form:has([data-board]) > :global(.told) {
+    margin-bottom: -14px;
+    border-top: 4px solid var(--text);
+    box-shadow: none;
+  }
+
+  .form > :global(.told) + [data-board] {
+    border-top: 0;
+  }
+}

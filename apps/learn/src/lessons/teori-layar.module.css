@@ -1,0 +1,4 @@
+/* What stands on the small screen: a poster that may be too wide, and three buttons in a row. */
+.poster { margin-bottom:6px; padding:8px 10px; background:var(--signal); color:var(--on-accent); font-weight:700; }
+.row { gap:6px; }
+.row span { flex:none; display:block; width:78px; margin-bottom:4px; padding:3px 8px; border:var(--stroke-thin) solid var(--ink-strong); background:var(--muted); font-weight:600; font-size:.95rem; }

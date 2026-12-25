@@ -1,0 +1,25 @@
+/* The page of a shop, broken in three places. Press a part of it to find its code. */
+.site { height:100%; padding:16px; overflow:auto; cursor:pointer; scrollbar-width:thin; }
+.site:focus-visible { outline:4px solid var(--accent-deep); outline-offset:-4px; }
+.site > *, .shout > * { margin-bottom:12px; }
+.site [data-spot=menuGap] { margin-block:14px; }
+.site > p:last-child, .shout > p:last-child { margin-top:12px; }
+.site [data-lit] { outline:4px solid var(--accent-deep); outline-offset:2px; }
+/* A heading that was never closed swallows everything after it. */
+.shout, .shout :is(p, strong) { font-size:2rem; font-weight:700; line-height:1.15; letter-spacing:-.02em; }
+.shout [data-spot=cardPadding] { flex-wrap:wrap; }
+
+/* A number visitors can feel but not see. */
+.ruler { display:flex; flex-wrap:wrap; align-items:baseline; gap:0 10px; }
+.ruler b { font:italic 700 1.35rem/1.2 var(--display); color:var(--signal); }
+.ruler[data-ok=true] b { color:var(--accent); }
+.causes { padding:14px 18px; }
+.causes li { padding:6px 0; }
+
+/* Cats who come to look, each in front of a part of the page. */
+.visit { position:absolute; z-index:2; left:0; right:0; bottom:0; height:88px; overflow:hidden; border-top:var(--rule) solid var(--line); background:var(--panel); }
+@media (max-width:699px) {
+  .visit { height:66px; }
+  .visit i { width:44px; height:44px; }
+  .visit span { bottom:42px; line-height:1.2; }
+}

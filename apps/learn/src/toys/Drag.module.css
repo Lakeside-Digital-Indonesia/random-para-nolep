@@ -1,0 +1,16 @@
+/* A distance to take hold of. What can be pressed is larger than what is drawn. */
+.drag { position:absolute; z-index:2; display:grid; place-items:center; width:48px; height:48px; touch-action:none; cursor:grab; user-select:none; }
+.drag:active { cursor:grabbing; }
+/* Blue on the page and white beside it, because this handle sticks out over the dark. */
+.drag:focus-visible { outline:3px solid var(--accent-deep); outline-offset:-2px; box-shadow:0 0 0 4px var(--bright); }
+.drag span { display:grid; place-items:center; min-width:38px; height:32px; padding:0 6px; border:3px solid var(--ink-strong); background:var(--accent); color:var(--on-accent); font:600 .95rem var(--mono); }
+.pad { top:50%; margin-top:-24px; cursor:ew-resize; }
+.pad span { position:absolute; right:2px; }
+.gap { right:-44px; top:-25px; cursor:ns-resize; }
+.gap span { background:var(--signal); }
+.width { right:-25px; top:0; bottom:0; height:auto; cursor:ew-resize; }
+.width span { min-width:0; width:22px; height:64px; padding:0; font-size:0; }
+
+/* The word for a handle in the task, in the colour of that handle. */
+.word { padding:0 6px; background:var(--accent); color:var(--on-accent); }
+.word[data-tone=pink] { background:var(--signal); }

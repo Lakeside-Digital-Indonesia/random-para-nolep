@@ -1,0 +1,58 @@
+/* The bar with the name on every screen, and the one of a lesson with its progress. */
+.serial { font:600 .875rem/1.4 var(--mono); color:var(--accent); }
+.bar { position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:var(--space-16); min-height:56px; padding:4px clamp(14px,4vw,32px); background:var(--bg); border-bottom:4px solid var(--line); }
+.bar a { display:inline-flex; align-items:center; min-height:44px; font-weight:600; min-width:44px; }
+.brand { font:italic 700 1.1rem var(--display); letter-spacing:-.03em; text-transform:uppercase; }
+.bar ol { display:flex; gap:6px; flex:1; justify-content:flex-end; }
+.bar li { flex:0 1 46px; min-width:7px; height:12px; background:var(--step-off); transform:skewX(-16deg); }
+.bar li[data-state=done] { background:var(--accent); }
+.bar li[data-state=now] { background:var(--text); }
+.help { min-width:44px; min-height:44px; padding:0 14px; border:0; background:none; color:var(--accent); font-weight:600; text-decoration:underline; text-underline-offset:5px; }
+.help:hover { color:var(--bright); }
+.stage { margin-left:auto; padding:3px 10px; color:var(--text); font-weight:600; white-space:nowrap; }
+.bar:has(.stage) ol { flex:0 1 330px; }
+a.brand { color:var(--text); text-decoration:none; }
+.me { gap:10px; }
+.me img { flex:none; object-fit:cover; clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,7px 100%,0 calc(100% - 7px)); }
+.me span { min-width:0; max-width:11rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.top .brand { display:inline-flex; align-items:center; gap:10px; min-height:44px; margin-right:0; font-size:1.2rem; white-space:nowrap; }
+.top .brand span { text-shadow:2px 0 var(--signal-70),-2px 0 var(--accent-50); }
+.slashes { flex:1; min-width:0; height:16px; background:repeating-linear-gradient(115deg,var(--line-strong) 0 7px,transparent 7px 15px); }
+.top>a:not(.me) { white-space:nowrap; }
+/* The same wall in the bar, dimmed under the words. Texture off keeps it plain. */
+:is([data-texture=full],[data-texture=light]) .bar { background:repeating-linear-gradient(90deg,var(--ink-25) 0 1px,transparent 1px 3px),repeating-linear-gradient(var(--ink-20) 0 1px,transparent 1px 3px),linear-gradient(var(--ink-50),var(--ink-50)),url(../../assets/dinding.svg) 0 0/672px 56px; }
+.play .bar .stage { background:var(--ink-strong); }
+@media (max-width:699px) {
+  .bar:has(.help) .serial { display:none; }
+  .help { padding:0; white-space:nowrap; }
+  .stage { display:none; }
+  .bar:has(.stage) ol { flex:1; }
+  .bar { gap:13px; }
+}
+.top { gap:14px; }
+@media (min-width:700px) and (max-height:640px) {
+  .bar { min-height:46px; padding-block:0; }
+}
+/* In em, so letters made larger in the browser itself count as a narrower screen. */
+@media (max-width:29.94em) {
+  .top .slashes,.play .bar .serial { display:none; }
+  .top .brand { margin-right:auto; gap:8px; font-size:1.02rem; }
+  .top .brand img { width:30px; height:auto; }
+  [data-size=big] .top .brand span { display:none; }
+  .play .bar { gap:9px; }
+  /* Without room the marks are cut off, never drawn over the words. */
+  .play .bar ol { min-width:0; gap:4px; overflow:hidden; }
+  .play .bar li { min-width:4px; }
+}
+@media (max-width:22.44em) {
+  .top .brand span { display:none; }
+  .play .bar ol { gap:2px; }
+  .play .bar li { min-width:2px; }
+  [data-size=big] .play .bar { gap:8px; padding-inline:8px; }
+}
+/* On the narrowest phones the edges give way before the marks run into the words. */
+@media (max-width:19em) { .play .bar { gap:4px; padding-inline:6px; } }
+@media (max-width:17em) {
+  .play .bar { flex-wrap:wrap; gap:4px 8px; padding-inline:8px; }
+  .play .bar ol { flex:1 0 100%; order:1; }
+}

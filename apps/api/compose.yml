@@ -1,0 +1,20 @@
+# Only for the laptop. Both listen on 127.0.0.1, never on the cafe WiFi.
+name: rpn
+services:
+  pg:
+    image: postgres:18-alpine
+    container_name: rpn-pg
+    environment:
+      POSTGRES_USER: rpn
+      POSTGRES_DB: rpn
+      POSTGRES_PASSWORD: ${PG_PASSWORD:?isi di apps/api/.env}
+    ports: ["127.0.0.1:5434:5432"]
+    volumes: ["pg:/var/lib/postgresql"]
+    healthcheck: { test: ["CMD", "pg_isready", "-U", "rpn"], interval: 2s, retries: 20 }
+  # Catches every email. Read them at http://127.0.0.1:8025
+  mail:
+    image: axllent/mailpit
+    container_name: rpn-mail
+    ports: ["127.0.0.1:1025:1025", "127.0.0.1:8025:8025"]
+volumes:
+  pg:

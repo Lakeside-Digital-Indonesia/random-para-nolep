@@ -1,0 +1,17 @@
+.remark h2 { font-size:1.1rem; color:var(--signal); }
+.remark p { white-space:pre-wrap; overflow-wrap:anywhere; }
+.links { display:grid; }
+.links li { display:flex; align-items:center; gap:14px; }
+.links span { flex:none; width:3rem; color:var(--muted); }
+.links a { min-width:0; min-height:44px; padding:8px 0; font-weight:600; overflow-wrap:anywhere; }
+
+.goal { font-size:1.15rem; line-height:1.4; }
+/* The note of the person who looked is the first thing on the board. */
+.remark { background:var(--panel); margin:-18px -20px 4px; padding:14px 20px 16px; border-bottom:var(--border-thin); clip-path:none; }
+/* Alone on the board it fills it. */
+.remark:only-child { margin-bottom:-20px; border-bottom:0; }
+@media (max-width:699px) { .remark { margin-inline:-16px; padding-inline:16px; } }
+@media (max-height:520px) { .remark { margin-top:-12px; padding-block:10px; } .remark:only-child { margin-bottom:-12px; } }
+/* As wide as the words in data-room, which are measured but not shown. What is left beside the button does nothing. */
+.stay { display:inline-grid; justify-items:start; }
+.stay::after { content:attr(data-room); height:0; overflow:hidden; visibility:hidden; font-weight:600; white-space:nowrap; }

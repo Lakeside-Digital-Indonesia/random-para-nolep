@@ -1,0 +1,63 @@
+---
+import wall from "../assets/plates/wall.avif";
+import "../styles/tokens.css";
+import "../styles/base.css";
+interface Props {
+  title: string;
+  description: string;
+  /** Preloads the hero wall, which only the home page draws. */
+  hero?: boolean;
+  index?: boolean;
+  skip?: { href: string; label: string };
+}
+const { title, description, hero = false, index = true, skip = { href: "#isi", label: "Lewati ke isi" } } = Astro.props;
+// Absolute URLs need the domain. Set SITE_URL at build time once it exists.
+const canonical = Astro.site && new URL(Astro.url.pathname, Astro.site).href;
+const home = Astro.site?.href;
+---
+<!doctype html>
+<html lang="id" data-texture="on">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#07081b" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {!index && <meta name="robots" content="noindex" />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Random Para Nolep" />
+    <meta property="og:locale" content="id_ID" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {canonical && index && <Fragment>
+      <link rel="canonical" href={canonical} />
+      <meta property="og:url" content={canonical} />
+      <meta property="og:image" content={new URL("/og.jpg", Astro.site).href} />
+      <meta property="og:image:width" content="1200" />
+      <meta property="og:image:height" content="630" />
+      <meta property="og:image:alt" content="Kamar gelap dengan monitor menyala dan tulisan Belajar IT bareng" />
+      <meta name="twitter:card" content="summary_large_image" />
+    </Fragment>}
+    {home && Astro.url.pathname === "/" && <script is:inline type="application/ld+json" set:html={JSON.stringify({
+      "@context": "https://schema.org", "@type": "WebSite",
+      name: "Random Para Nolep", alternateName: ["RPN", "RPNolep"], url: home, inLanguage: "id",
+    })} />}
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    {hero && <link rel="preload" href={wall.src} as="image" type="image/avif" fetchpriority="high" />}
+    <link rel="preload" href="/fonts/chakra-petch-700.woff2" as="font" type="font/woff2" crossorigin />
+    <script is:inline>
+      document.documentElement.classList.add("js");
+      try {
+        const saved = localStorage.getItem("texture");
+        const saver = navigator.connection && navigator.connection.saveData;
+        document.documentElement.dataset.texture = saved || (saver ? "off" : "on");
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href={skip.href}>{skip.label}</a>
+    <slot />
+  </body>
+</html>

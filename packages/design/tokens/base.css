@@ -1,0 +1,13 @@
+/* Override roles on the same root as their aliases when adding a theme. */
+:root {
+  --bg: #07081b;
+  --surface: #0d0c2a;
+  --text: #eef1ff;
+  --muted: #ccd6ff;
+  --accent: #47ffff;
+  --signal: #ff56e0;
+  --on-accent: #080327;
+
+  --display: Chakra, system-ui, sans-serif;
+  --body: Plex, system-ui, sans-serif;
+}
