@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Runs the checks that the changed files call for, and says what it left out.
- *   bun run cek               what changed since this branch left desain-codex, commits and loose files together
+ *   bun run cek               what changed since this branch left main, commits and loose files together
  *   bun run cek --rencana     only show the plan
  *   bun run cek --dari <ref>  compare with something else
  *   bun run cek --tanpa-performa  while another session is working, says that it was left out
@@ -170,7 +170,7 @@ const testOf = (id) => {
 const importsStyle = (from) => (file) => /\.tsx?$/.test(file) && (() => { try { return /^[+-]\s*import\b[^\n]*\.css["']/m.test(git("diff", "-U0", from, "--", file)); } catch { return false; } })();
 
 function changedSince(ref) {
-  const base = ref ?? ["desain-codex", "main"].find((one) => { try { git("rev-parse", "--verify", one); return true; } catch { return false; } });
+  const base = ref ?? ["main", "desain-codex"].find((one) => { try { git("rev-parse", "--verify", one); return true; } catch { return false; } });
   const from = git("merge-base", base, "HEAD");
   return { base, from, files: [...new Set([...lines(git("diff", "--name-only", "--no-renames", from)), ...lines(git("ls-files", "-o", "--exclude-standard"))])] };
 }

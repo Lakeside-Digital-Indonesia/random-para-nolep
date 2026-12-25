@@ -13,7 +13,7 @@
 
 ### Batas izin
 
-Sejak 25 Desember 2026, koordinator boleh menggabungkan ke `desain-codex` secara lokal tanpa bertanya, asalkan sudah lolos tes dan review. Penayangan, push, progres, aturan belajar dan `apps/api` tetap ditanyakan ke Bryan setiap kali.
+Sejak 25 Desember 2026, koordinator boleh menggabungkan ke `main` secara lokal tanpa bertanya, asalkan sudah lolos tes dan review. Penayangan, push, progres, aturan belajar dan `apps/api` tetap ditanyakan ke Bryan setiap kali.
 
 Sebelum menyentuh data progres, aturan belajar atau `apps/api`, berhenti pada bagian itu dan tanya Bryan langsung. Sebutkan tiket, data atau file, tindakan dan alasannya. Catat cakupan persetujuan. Diam atau persetujuan agen lain tidak berlaku. Ini termasuk menyiapkan tes yang menulis progres atau menjalankan API. Gunakan contoh UI dalam memori untuk pekerjaan awal. Tanpa izin, lanjutkan bagian independen yang aman. Beri tanda BLOCKED pada pekerjaan yang benar-benar tertahan.
 
@@ -88,7 +88,7 @@ G01, G02, G03 dan alat kaskade sudah digabung di `afeaab0`, belum tayang. `cek -
 
 Efisiensi tes selesai 25 Desember 2026, atas permintaan Bryan. `cek --semua` dari nol: 564 jadi 267 detik di `8aca2a1`, 25 dari 25 lolos, puncak 4,6 GB dengan empat pemeriksaan sekaligus. Kalau kodenya sama, sekitar 30 detik. Satu materi berubah: sekitar 35 detik. Hasil lolos disimpan di `.git/rpn-cek-lolos`, dan jumlah yang jalan bersamaan mengikuti memori kosong. Batas prosesor dilepas Bryan, batas memori tetap. Jawaban tiap materi web sekarang ditulis sekali sebagai data di `tests/lessons/kunci/` (`24ee290`), dan bukti bahwa sebuah alat masih bisa gagal diulang per alat (`c961f47`).
 
-Q01 dan Q02 sudah selesai. Yang tayang di learn.randomparanolep.org sekarang halaman dari `b524f86` dan API dari `3d9944b`, naik 25 Desember 2026 pukul 23.49 atas izin Bryan, bersama perbaikan lebar awal di "Muat di HP teman" dan warna link di halaman contoh. `cek --semua` lolos di SHA itu, dengan satu daftar beda gaya yang semuanya diniatkan: palang atas di layar sempit. Alur akun dengan API asli tidak diulang, karena kode akun, sync dan API tidak berubah. Untuk mengembalikan: `www/learn.lama-c45ee96`.
+Q01 dan Q02 sudah selesai. Yang tayang di learn.randomparanolep.org sekarang halaman dari `95adf99` dan API dari `3d9944b`. Versi halaman sebelumnya, `b524f86`, naik 25 Desember 2026 pukul 23.49 atas izin Bryan, bersama perbaikan lebar awal di "Muat di HP teman" dan warna link di halaman contoh. `cek --semua` lolos di SHA itu, dengan satu daftar beda gaya yang semuanya diniatkan: palang atas di layar sempit. Alur akun dengan API asli tidak diulang, karena kode akun, sync dan API tidak berubah. Untuk mengembalikan: `www/learn.lama-c45ee96`.
 
 Antrean tes per pemeriksaan (`desain/giliran`, `d1ba55c`) dibatalkan Bryan. Branch-nya arsip, jangan digabung. Perombakan desainnya ditutup dengan [laporan akhir](design/laporan-akhir.md). Sisa tiket cuma performa: P02, P05, dan pengukuran di HP asli dari P06. Alat bantu koordinator ada di `~/.local/share/rpn-bukti/alat/koordinator`.
 
@@ -96,7 +96,7 @@ Antrean tes per pemeriksaan (`desain/giliran`, `d1ba55c`) dibatalkan Bryan. Bran
 
 - **Email.** Jalan lewat Resend. Surat tes dari server masuk Inbox Gmail, 25 Desember 2026. “Lupa kata sandi” dicoba Bryan di situs yang tayang, 26 Desember 2026: emailnya sampai dan kata sandinya berganti. DMARC terpasang dan dicek lewat DNS: `p=reject` di domain utama, `p=quarantine` di subdomain surat.
 - **Pratinjau link app belajar.** Sudah tayang. Bryan melihatnya di WhatsApp dan Discord, 26 Desember 2026, dan aman.
-- **HP asli.** Sudah dicoba Bryan, 25 Desember 2026, dan aman. HP-nya Poco F6, dan zoom dua jari lancar di kode sebelum P04. Sesudah P04 tayang, lihat sekali lagi di sana: apakah glitch tetap menempel di node selagi jari bergerak. HP kelas bawah tidak ada. Safari dan Firefox belum dicoba, ditunda Bryan 26 Desember 2026.
+- **HP asli.** Sudah dicoba Bryan, 25 Desember 2026, dan aman. HP-nya Poco F6, dan zoom dua jari lancar di kode sebelum P04. P04 tayang 26 Desember 2026 pukul 01.15 WIB (`95adf99`), dan di browser laptop glitch-nya menempel di node di tengah zoom. Bryan mencobanya di Poco F6 sesudah tayang, dan aman. HP kelas bawah tidak ada. Safari dan Firefox belum dicoba, ditunda Bryan 26 Desember 2026.
 - **Materi baru** ditunda Bryan, 25 Desember 2026.
 - **Cadangan database** dikirim tiap malam ke R2 dalam keadaan terenkripsi, dan pemulihannya terbukti 26 Desember 2026. Belum ada yang memberi tahu kalau pengirimannya gagal.
 - **Masuk dengan Google** belum aktif di server. Tidak wajib.
@@ -134,7 +134,7 @@ V03c, D02, F00, serta tahap awal Q03, Q04, D09 dan G03 sudah digabung. Review D0
 ## Mulai paralel
 
 1. Mulai **D01 dengan Frontier** dan **F02 dengan Flash**. F02 hanya membaca kode dan tidak menghambat D08. Bekukan SHA aplikasi sebelum D01. Ambil gambar awal landing dan menu saat itu. F01 dan F03 memakai worktree dari SHA yang dibekukan. F01 dapat mengambil gambar manual. F03 menjalankan alat F04 dari worktree alat uji. Untuk preview awal sebelum F00, gunakan konteks browser baru, blokir permintaan /api dan atur RPN_API ke port loopback kosong. Jangan membandingkan hasil akhir dengan aplikasi yang sudah diubah.
-2. Koordinator memegang branch integrasi `desain-codex`, mengisi kolom status dan pemilik di bawah, serta mencatat SHA dasar setiap penugasan. Satu tiket hanya punya satu pemilik. Agent mengedit tiket miliknya untuk mencatat serah terima. Hanya koordinator mengubah roadmap. Sinkronkan status saat menerima hasil.
+2. Koordinator memegang branch integrasi `main`, yang sampai 26 Desember 2026 bernama `desain-codex` (nama itu masih muncul di tiket dan catatan lama), mengisi kolom status dan pemilik di bawah, serta mencatat SHA dasar setiap penugasan. Satu tiket hanya punya satu pemilik. Agent mengedit tiket miliknya untuk mencatat serah terima. Hanya koordinator mengubah roadmap. Sinkronkan status saat menerima hasil.
 3. Ikuti [aturan worktree agen](../AGENTS.md). Dari akar checkout utama `random-para-nolep`, buat worktree di `.worktrees/<ID-tiket>` dari SHA integrasi yang memuat semua dependensi. Jangan pindah branch di checkout Bryan. Gunakan commit lokal dan tunggu Bryan untuk push.
 4. Berikan agen ID, path tiket, SHA, batas file, serta alokasi port dan DB bila diperlukan. Flash cocok untuk eksekusi dengan hasil yang bisa dicek langsung. Frontier menangani keputusan lintas modul, profiling kompleks dan arah visual. Ini rekomendasi berdasarkan risiko tugas. Gunakan Flash untuk mengumpulkan bukti sambil Frontier menilai hasil, dengan lokasi output terpisah.
 5. Agent membaca [DESIGN.md](../DESIGN.md), tiket dan sumber yang disebut. Selesaikan satu tugas dalam batas file yang disepakati. Untuk perubahan lintas pemilik, catat kebutuhan dan minta koordinator memisahkan atau mengurutkan perubahan. Hindari edit bersamaan pada file yang sama, termasuk lockfile, barrel, CSS global dan registry galeri.

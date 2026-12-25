@@ -10,7 +10,7 @@ Seberapa ketat, dan kapan berhenti: [docs/testing-efisien.md](../../../docs/test
 bun run cek
 ```
 
-Perintah ini melihat berkas yang berubah sejak branch terpisah dari `desain-codex`, lalu menjalankan tes yang terkait saja. Server, port dan build-nya diurus sendiri.
+Perintah ini melihat berkas yang berubah sejak branch terpisah dari `main`, lalu menjalankan tes yang terkait saja. Server, port dan build-nya diurus sendiri.
 
 | Yang berubah | Yang dijalankan |
 |---|---|

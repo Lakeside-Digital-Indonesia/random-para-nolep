@@ -1,6 +1,6 @@
 # Laporan akhir perombakan desain
 
-24 sampai 26 Desember 2026, dari `9948394` sampai yang tayang sekarang: halaman `b524f86`, API `3d9944b`. Status tiap tiket ada di [roadmap](../roadmap-design.md).
+24 sampai 26 Desember 2026, dari `9948394` sampai yang tayang waktu ditutup: halaman `b524f86`, API `3d9944b`. Status tiap tiket ada di [roadmap](../roadmap-design.md).
 
 ## Yang berubah untuk pelajar
 
