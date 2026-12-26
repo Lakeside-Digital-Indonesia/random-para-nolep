@@ -16,6 +16,22 @@ const pass = (lesson: string, days = 0) => entry(lesson, "passed", {}, days);
 const stateOf = (all: Entry[], id: string) => rules.progressOf(all).skills.find((skill) => skill.lesson.id === id)!.state;
 const partOf = (all: Entry[], id: string) => tree.treeOf(all).flatMap((trunk) => trunk.subs).find((sub) => sub.id === id)!;
 
+test("someone on the beginner route goes on with the computer lessons before the web ones", () => {
+  const codes = (from: string) => book.lessons.filter(({ code }) => code.startsWith(from)).map(({ id }) => id), nol = codes("NOL-"), kom = codes("KOM-");
+  const after = (...ids: string[]) => rules.progressOf(ids.map((id) => pass(id))).next?.id;
+  expect(after(...nol, "penjawab", "ramai")).toBe("io");
+  // One at a time in the order of their codes, whatever else is open by then.
+  for (let i = 1; i < kom.length; i++) expect(after(...nol, "penjawab", "ramai", ...kom.slice(0, i))).toBe(kom[i]!);
+  expect(after(...nol, "penjawab", "ramai", ...kom)).toBe("isi");
+  // Who never chose the route is not sent there.
+  expect(after("penjawab", "ramai")).toBe("isi");
+});
+
+test("two skills are joined once, so a link that became a need is no longer optional", () => {
+  const ends = tree.connections(tree.treeOf([]).flatMap((trunk) => trunk.subs).flatMap((sub) => sub.skills)).map(({ from, to }) => [from.key, to.key].sort().join(" "));
+  expect(ends.filter((one, i) => ends.indexOf(one) !== i)).toEqual([]);
+});
+
 test("a locked skill opens when all it leans on is mastered, not before", () => {
   expect(stateOf([], "penjawab")).toBe("now");
   expect(stateOf([], "isi")).toBe("locked");

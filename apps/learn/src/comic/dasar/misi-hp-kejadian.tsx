@@ -1,4 +1,4 @@
-import { type Display, type Experiment, picture, spaces } from "../../lessons/Experiment";
+import { type Display, type Experiment, picture, spaces, type Told } from "../../lessons/Experiment";
 import { trials } from "../../lessons/dasar";
 import { Phone } from "../Props";
 import { type Code, count, legendOf, names, rows } from "./misi-hp-kotak";
@@ -18,7 +18,7 @@ type Hp = {
   fails: number;
 };
 export type Case = {
-  symptom: string; look: string; says: string; screen: "foto" | "kamera" | "rekam" | "pindai";
+  symptom: string; look: Told; says: string; screen: "foto" | "kamera" | "rekam" | "pindai";
   capacity: number; work: string; disk: string;
   /** What still has to open, and what will be written. */
   opens: string; writes: string;
@@ -28,7 +28,7 @@ export type Case = {
   /** The first copy stops halfway, so playing it is more than a habit. */
   firstCopyStops?: boolean;
   close: Code[];
-  goal: string; attempt: string;
+  goal: Told; attempt: string;
   notes: { ram: string; disk: string };
   /** What is said when this place is pointed at. The ones in `causes` are right. */
   causes: Place[]; replies: Record<Place, string>;
@@ -98,7 +98,7 @@ const LOOK: Record<Place, string> = { ram: "Periksa RAM", disk: "Periksa penyimp
 const PLACES: Place[] = ["ram", "disk", "apps"];
 
 function hub(c: Case, hp: Hp): Experiment {
-  return { ask: c.symptom, task: c.look, says: c.says, display: screen(c.screen),
+  return { ask: c.symptom, ...c.look, says: c.says, display: screen(c.screen),
     moves: PLACES.map(at => ({ label: LOOK[at], next: () => inspect(c, hp, at) })) };
 }
 
@@ -120,14 +120,14 @@ function inspect(c: Case, hp: Hp, at: Place, found = false): Experiment {
 }
 function point(c: Case, hp: Hp, at: Place): Experiment {
   if (c.causes.includes(at)) return act(c, hp, c.replies[at]);
-  return { ask: c.replies[at], task: "Berarti sebabnya bukan di sini. Cari bukti lain.", display: place(c, hp, at), says: "Bukan itu.",
+  return { ask: c.replies[at], more: "Berarti sebabnya bukan di sini.", task: "Cari bukti lain.", display: place(c, hp, at), says: "Bukan itu.",
     moves: PLACES.filter(one => one !== at).map(one => ({ label: LOOK[one], next: () => inspect(c, hp, one) })) };
 }
 
 function act(c: Case, hp: Hp, news = "Atur HP-nya. Urutannya bebas."): Experiment {
   const missing = problem(c, hp);
   return {
-    ask: news, task: c.goal, display: both(c, hp), says: "Aku siap.",
+    ask: news, ...c.goal, display: both(c, hp), says: "Aku siap.",
     moves: [
       { label: "Atur aplikasi", next: () => setApps(c, hp) },
       { label: "Atur penyimpanan", next: () => store(c, hp) },
@@ -161,10 +161,10 @@ function store(c: Case, hp: Hp, news = "Video lama (V) ada di HP, belum ada di l
       moves: [gone ? { label: "Kembalikan foto", next: () => act(c, { ...hp, disk: c.disk }, "Fotonya kembali.") }
         : { label: "Hapus satu foto", next: () => act(c, { ...hp, disk: hp.disk.replace("F", "") }, "Satu foto dihapus. Yang berubah hanya baris Simpan.") }, back] };
   }
-  if (!hp.disk.includes("V")) return { ask: "Di HP tinggal foto. Video lama sudah aman di laptop.", task: "Dini mau menyimpan semua fotonya.", display: both(c, hp), says: "Itu foto-fotoku.", moves: [back] };
+  if (!hp.disk.includes("V")) return { ask: "Di HP tinggal foto. Video lama sudah aman di laptop.", more: "Dini mau menyimpan semua fotonya.", display: both(c, hp), says: "Itu foto-fotoku.", moves: [back] };
   const good = !(c.firstCopyStops && hp.sent === 1);
   return {
-    ask: news, task: "Video itu jangan sampai hilang.", display: laptop(c, hp), says: "Itu video Moci kecil.",
+    ask: news, task: "Jaga supaya video itu tidak hilang.", display: laptop(c, hp), says: "Itu video Moci kecil.",
     moves: [
       ...(hp.copy === "sent" ? [{ label: "Putar salinan di laptop", next: () => store(c, { ...hp, copy: good ? "checked" : "cut" },
         good ? "Salinannya diputar sampai akhir. Utuh." : "Salinannya berhenti di tengah. Yang sampai cuma separuh.") }]
@@ -183,7 +183,7 @@ function tooSoon(c: Case, hp: Hp): Experiment {
     feedback: "seen", mood: "Kaget",
     ask: !hp.copy ? "Videonya hilang. Di laptop belum ada salinannya." : good ? "Videonya terhapus sebelum salinannya diputar. Kalau salinannya rusak, videonya hilang."
       : "Video di HP terhapus, padahal salinan di laptop cuma separuh.",
-    task: "Ini simulasi, jadi videonya bisa kembali.", display: laptop(c, { ...hp, disk, copy: hp.copy && !good ? "cut" : hp.copy }), says: "Eh, videoku!",
+    more: "Ini simulasi, jadi videonya bisa kembali.", display: laptop(c, { ...hp, disk, copy: hp.copy && !good ? "cut" : hp.copy }), says: "Eh, videoku!",
     moves: [{ label: "Kembalikan video", next: () => store(c, { ...hp, copy: hp.copy && !good ? "cut" : hp.copy }, "Videonya kembali ke HP.") }],
   };
 }
@@ -202,7 +202,7 @@ function failed(c: Case, hp: Hp, why: Problem): Experiment {
   const ask = { ram: "Kameranya belum mau terbuka.", disk: "Kameranya jalan, tapi hasilnya tidak tersimpan.", camera: "Pemindainya terbuka, tapi layarnya masih hitam.",
     music: "Berhasil, tapi lagunya berhenti.", photo: "Berhasil, tapi satu foto Dini hilang." }[why];
   return {
-    feedback: "seen", mood: "Kaget", ask, task: half ? c.goal : "Cari lagi apa yang masih kurang.",
+    feedback: "seen", mood: "Kaget", ask, ...(half ? c.goal : { task: "Cari lagi apa yang masih kurang." }),
     display: screen(c.screen, half), says: half ? "Yah, kok gitu?" : "Masih nggak bisa.",
     moves: [
       { label: "Atur lagi", next: () => act(c, hp) },
@@ -217,25 +217,25 @@ function hint(c: Case, hp: Hp, why: Problem): Experiment {
     task: "Lalu pilih yang perlu diubah.", display: place(c, hp, at), says: "Coba lihat ini.", moves: [{ label: "Atur HP", next: () => act(c, hp) }] };
 }
 function done(c: Case, hp: Hp): Experiment {
-  const [ask, task, says] = c.done;
-  return { ask, task, says, display: c.screen === "pindai" ? screen("pindai", true) : both(c, hp, workOf(c, hp) + c.opens, hp.disk + c.writes), complete: true };
+  const [ask, more, says] = c.done;
+  return { ask, more, says, display: c.screen === "pindai" ? screen("pindai", true) : both(c, hp, workOf(c, hp) + c.opens, hp.disk + c.writes), complete: true };
 }
 
 const photo: Case = {
-  symptom: "Dini memotret Moci, tapi fotonya nggak masuk galeri.", look: "Cari sebabnya dulu. Bisa di [RAM], penyimpanan, atau aplikasinya.",
+  symptom: "Dini memotret Moci, tapi fotonya nggak masuk galeri.", look: { more: "Bisa di [RAM], penyimpanan, atau aplikasinya.", task: "Cari sebabnya dulu." },
   says: "Kok nggak bisa?", screen: "foto",
   capacity: 8, work: "KKKMM", disk: "VVVVFFFF", opens: "", writes: "F", firstCopyStops: true, close: ["M"],
-  goal: "Simpan foto baru. Musik tetap jalan dan video lama jangan hilang.", attempt: "Simpan foto",
+  goal: { more: "Musik tetap jalan dan video lama jangan hilang.", task: "Simpan foto baru." }, attempt: "Simpan foto",
   notes: { ram: "Kamera (K) sudah terbuka bersama musik (M).", disk: "Foto baru (F) perlu 1 kotak kosong di sini." },
   causes: ["disk"], because: "Foto baru gagal disimpan karena ",
   replies: { ram: "Kamera sudah terbuka, dan RAM masih punya 3 kotak kosong.", disk: "Penyimpanan penuh. Foto baru tidak punya tempat.", apps: "Kamera boleh dipakai dan sudah memotret." },
   done: ["Foto baru masuk ke penyimpanan. Video lama aman di laptop.", "Menghentikan musik cuma menambah ruang di RAM, padahal yang penuh penyimpanan.", "Fotonya ada!"],
 };
 const camera: Case = {
-  symptom: "Besoknya Dini mau memotret lagi. Kali ini kameranya nggak mau terbuka.", look: "Apa sebabnya sama seperti kemarin? Periksa dulu.",
+  symptom: "Besoknya Dini mau memotret lagi. Kali ini kameranya nggak mau terbuka.", look: { task: "Periksa dulu, apa sebabnya sama seperti kemarin?" },
   says: "Nggak bisa lagi?", screen: "kamera",
   capacity: 8, work: "EEGGGMM", disk: "FFFFF", opens: "KKK", writes: "", idle: "K", close: ["E", "G", "M"],
-  goal: "Buka kamera. Musik harus tetap jalan.", attempt: "Buka kamera",
+  goal: { more: "Musik harus tetap jalan.", task: "Buka kamera." }, attempt: "Buka kamera",
   notes: { ram: "Kamera perlu 3 kotak kosong di sini supaya bisa terbuka.", disk: "Foto berikutnya perlu 1 kotak kosong di sini." },
   causes: ["ram"], because: "Kamera gagal terbuka karena ",
   replies: { ram: "RAM cuma punya 1 kotak kosong, kamera perlu 3.", disk: "Penyimpanan masih punya 3 kotak kosong. Foto berikutnya muat.", apps: "Kamera boleh dipakai. Ia cuma belum terbuka." },

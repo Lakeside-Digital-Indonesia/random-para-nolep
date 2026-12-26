@@ -82,14 +82,14 @@ function lamp(on: boolean, sent: boolean | null, run: number): Experiment {
   const display = (label: string): Display => ({ canvas: true, art: <MovingSignal lamps={Number(on)} sent={sent === null ? null : Number(sent)} run={run} single />, label });
   if (sent) return {
     feedback: "seen", mood: "Senang", ask: "1 terkirim. Moci ke kanan.",
-    task: "Satu lampu cuma punya dua keadaan. Bagaimana kalau Moci juga perlu ke kiri dan lompat?",
+    more: "Satu lampu cuma punya dua keadaan.", task: "Bagaimana kalau Moci juga perlu ke kiri dan lompat?",
     display: display("1 terkirim · Ke kanan"), says: "Moci bergerak!", complete: true, go: "Tambah satu lampu",
   };
   return {
     feedback: sent === null ? null : "seen", mood: "Biasa",
     ask: "Moci adalah tokoh di game Dini. 0 (mati) berarti Moci diam, 1 (nyala) berarti Moci ke kanan.",
-    task: sent === false ? "0 terkirim, dan Moci diam. Sekarang nyalakan lampunya, lalu kirim lagi."
-      : on ? "Lampunya sudah nyala, Moci belum bergerak. Tekan Kirim 1." : "Nyalakan lampu, lalu tekan Kirim.",
+    ...(sent === false ? { more: "0 terkirim, dan Moci diam.", task: "Sekarang nyalakan lampunya, lalu kirim lagi." }
+      : on ? { more: "Lampunya sudah nyala, Moci belum bergerak.", task: "Tekan Kirim 1." } : { task: "Nyalakan lampu, lalu tekan Kirim." }),
     display: display(sent === null ? `Lampu ${on ? "nyala" : "mati"} · Belum dikirim` : "0 terkirim · Diam"),
     says: sent === false ? "Dia tetap di situ." : "Moci siap!",
     moves: [

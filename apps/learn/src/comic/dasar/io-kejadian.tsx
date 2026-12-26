@@ -1,4 +1,5 @@
 import { trials } from "../../lessons/dasar";
+import type { Told } from "../../lessons/Experiment";
 import type { Display, Experiment } from "../../lessons/Experiment";
 import { Phone } from "../Props";
 
@@ -58,20 +59,20 @@ export function path(stops: Stop[], look = -1): Display {
   };
 }
 
-const scenes: [Io, boolean, string, string, string, string][] = [
-  [{}, false, "Dini membuka aplikasi piano di HP. HP-nya tidak dibisukan.", "Sentuh satu tuts di layar.", "Main piano, ah.", "Sentuh tuts"],
-  [{}, true, "Tuts menyala dan HP berbunyi: do.", "Bisukan HP, lalu lihat apa yang berubah.", "Do!", "Bisukan HP"],
-  [{ muted: true }, false, "HP dibisukan. Belum ada tuts yang disentuh.", "Sentuh tuts yang sama.", "Masih bunyi, nggak?", "Sentuh tuts"],
-  [{ muted: true }, true, "Tuts menyala, tapi senyap.", "Dini mengembalikan HP supaya tidak dibisukan. Sekarang pakaikan sarung tangan motor ke tangannya.", "Sepi.", "Pakai sarung tangan"],
-  [{ glove: true }, false, "HP tidak dibisukan lagi. Dini memakai sarung tangan motor.", "Sentuh tuts yang sama.", "Mau berangkat, nih.", "Sentuh tuts"],
-  [{ glove: true }, true, "Senyap lagi. Kali ini tutsnya juga tidak menyala.", "Dua kali senyap, tapi yang terlihat di layar berbeda. Lanjut untuk mencari bedanya.", "Lho, kok sepi lagi?", ""],
+const scenes: [Io, boolean, string, Told, string, string][] = [
+  [{}, false, "Dini membuka aplikasi piano di HP. HP-nya tidak dibisukan.", { task: "Sentuh satu tuts di layar." }, "Main piano, ah.", "Sentuh tuts"],
+  [{}, true, "Tuts menyala dan HP berbunyi: do.", { task: "Bisukan HP, lalu lihat apa yang berubah." }, "Do!", "Bisukan HP"],
+  [{ muted: true }, false, "HP dibisukan. Belum ada tuts yang disentuh.", { task: "Sentuh tuts yang sama." }, "Masih bunyi, nggak?", "Sentuh tuts"],
+  [{ muted: true }, true, "Tuts menyala, tapi senyap.", { more: "Dini mengembalikan HP supaya tidak dibisukan.", task: "Sekarang pakaikan sarung tangan motor ke tangannya." }, "Sepi.", "Pakai sarung tangan"],
+  [{ glove: true }, false, "HP tidak dibisukan lagi. Dini memakai sarung tangan motor.", { task: "Sentuh tuts yang sama." }, "Mau berangkat, nih.", "Sentuh tuts"],
+  [{ glove: true }, true, "Senyap lagi. Kali ini tutsnya juga tidak menyala.", { more: "Dua kali senyap, tapi yang terlihat di layar berbeda.", task: "Lanjut untuk mencari bedanya." }, "Lho, kok sepi lagi?", ""],
 ];
 
 /** What the phone did after a touch is a result. Nothing here is a guess, so nothing is judged. */
 function scene(i: number): Experiment {
-  const [now, touched, ask, task, says, label] = scenes[i]!, last = i === scenes.length - 1;
+  const [now, touched, ask, told, says, label] = scenes[i]!, last = i === scenes.length - 1;
   return {
-    feedback: touched ? "seen" : null, mood: last ? "Kaget" : "Biasa", ask, task, says, display: piano(now, touched),
+    feedback: touched ? "seen" : null, mood: last ? "Kaget" : "Biasa", ask, ...told, says, display: piano(now, touched),
     ...(last ? { complete: true } : { moves: [{ label, next: () => scene(i + 1) }] }),
   };
 }

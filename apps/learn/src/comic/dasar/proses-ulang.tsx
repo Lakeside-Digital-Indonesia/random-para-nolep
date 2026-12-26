@@ -23,7 +23,7 @@ const views = ["Jalan yang tadi dicari", "Peta mulai dari awal", "Peta diunduh d
 export const prosesCases: Cases = [
   {
     hint: "Baris RAM menunjukkan apa yang sedang berjalan. Baris File menunjukkan apa yang terpasang.",
-    same: { ask: "Lagu dan Dongeng sama-sama bisa berjalan tanpa tampil di layar.", task: "Lihat baris Layar, [RAM] dan File satu per satu.", lesson: ["Lagu", "tidak tampil,", "tetap bunyi"], today: ["Dongeng", "cek RAM,", "lalu File"] },
+    same: { ask: "Lagu dan Dongeng sama-sama bisa berjalan tanpa tampil di layar.", more: "Lihat baris Layar, [RAM] dan File satu per satu.", lesson: ["Lagu", "tidak tampil,", "tetap bunyi"], today: ["Dongeng", "cek RAM,", "lalu File"] },
     variants: [
       tale("Ibu menutup tampilannya.", "Ceritanya putus?", { screen: null, run: ["Dongeng"], files: ["Dongeng"] }, ["screen"], { found: "Tampilannya ditutup, ceritanya berlanjut.",
         choices: [right(ways[0]!), wrong(ways[1]!, "Yang ditutup cuma tampilannya. Prosesnya masih ada.", seen), wrong(ways[2]!, "Ibu tidak mencopotnya.", gone)],
@@ -38,7 +38,7 @@ export const prosesCases: Cases = [
   },
   {
     hint: "Cari Peta di baris RAM dulu. Kalau tidak ada, cari di baris File.",
-    same: { ask: "Lukis dan Peta bisa dihentikan HP waktu tidak tampil.", task: "Kapan itu terjadi, HP yang mengatur. Yang penting perlu disimpan dulu.", lesson: ["Lukis", "dihentikan,", "gambar hilang"], today: ["Peta", "cek baris", "RAM dulu"] },
+    same: { ask: "Lukis dan Peta bisa dihentikan HP waktu tidak tampil.", more: "Kapan itu terjadi, HP yang mengatur. Yang penting perlu disimpan dulu.", lesson: ["Lukis", "dihentikan,", "gambar hilang"], today: ["Peta", "cek baris", "RAM dulu"] },
     variants: [
       map("Tadi sudah ketemu.", { screen: "Video", run: ["Video"], files: ["Peta", "Video"] }, { screen: "Peta", run: ["Video", "Peta"], files: ["Peta", "Video"] }, ["screen"], { found: "Peta mulai dari awal. Pencariannya hilang.",
         choices: [wrong(views[0]!, "Peta tadi tidak ada di RAM. Prosesnya sudah dihentikan.", forever), right(views[1]!), wrong(views[2]!, "File Peta masih ada, jadi tidak perlu mengunduh.", gone)],

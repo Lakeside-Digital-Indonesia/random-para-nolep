@@ -28,7 +28,7 @@ const row = (placed: number) => path(places.map(({ right }, i) => i < placed ? {
 function build(at: number, slip?: string): Experiment {
   if (at === places.length) return {
     ask: "Jalurnya lengkap: layar sentuh, aplikasi piano, lalu speaker.",
-    task: "Yang masuk ke HP, seperti sentuhan, disebut [input]. Yang keluar dari HP, seperti bunyi, disebut [output].",
+    more: "Yang masuk ke HP, seperti sentuhan, disebut [input]. Yang keluar dari HP, seperti bunyi, disebut [output].",
     display: row(at), says: "Masuk, lalu keluar.", complete: true,
   };
   const { ask, task, says, right, wrong } = places[at]!;
@@ -72,7 +72,7 @@ function inspect(line: Line, { seen, misses, hinted, slip }: Turn): Experiment {
     feedback: slip ? undefined : seen ? "seen" : null,
     ask: slip ?? (seen ? foundAt(line, cause, seen - 1)[1] : line.opens[misses ? 1 : 0]),
     task: !seen ? "Periksa jalurnya dari depan, mulai dari " + parts[0].as + "."
-      : seen < 3 ? "Kalau jalurnya putus di sini, pilih itu. Kalau belum, periksa bagian berikutnya."
+      : seen < 3 ? "Kalau jalurnya putus di sini, pilih itu, atau periksa bagian berikutnya."
       : "Pilih bagian pertama yang membuat jalurnya putus.",
     display: shown(line, cause, seen, hinted && !seen ? 0 : -1), says: slip ? "Cek lagi." : seen ? "Hmm." : line.says,
     moves: [
@@ -86,14 +86,14 @@ function inspect(line: Line, { seen, misses, hinted, slip }: Turn): Experiment {
           truth: part.name + (works ? " masih meneruskan yang ia terima." : " tidak menerima apa-apa.") + " Yang pertama putus " + broken.as + ".",
         }, next: !causes ? go({ slip: told + " Jalurnya belum putus di sini." }) : (): Experiment => ({
           ask: told,
-          task: (works ? "Bagian ini masih meneruskan yang ia terima." : "Bagian ini hanya menunggu, karena jalurnya sudah putus sebelum sampai ke sini.") + " Coba keadaan lain.",
+          more: works ? "Bagian ini masih meneruskan yang ia terima." : "Bagian ini hanya menunggu, karena jalurnya sudah putus sebelum sampai ke sini.", task: "Coba keadaan lain.",
           display: shown(line, cause, 3), says: "Oh, bukan di situ.",
           moves: [{ label: "Coba keadaan lain", next: go({ seen: 0, misses: misses + 1 }) }],
         }) };
       }),
       ...(causes && !seen && misses >= 2 && !hinted ? [{ label: "Minta petunjuk", assessment: "hint" as const, next: (): Experiment => ({
         ask: "Bagian yang pertama putus masih menerima sesuatu, tapi tidak meneruskannya.",
-        task: "Kembali ke jalur. Periksa satu per satu dari depan, dan berhenti di bagian pertama yang tidak meneruskan.",
+        task: "Kembali ke jalur, lalu periksa dari depan sampai bagian pertama yang tidak meneruskan.",
         display: shown(line, cause, 0, 0), says: "Dari depan, ya.",
         moves: [{ label: "Kembali ke jalur", next: go({ hinted: true }) }],
       }) }] : []),
@@ -107,7 +107,7 @@ const phone: Line["parts"] = [
     broken: ["tak terasa", "Layar sentuh tidak merasakan apa pun. Tidak ada sinyal yang dikirim."] },
   { name: "Aplikasi", as: "aplikasi",
     fine: ["bunyikan do", "Aplikasi piano menerima sinyal dan menjalankan instruksi: bunyikan do."],
-    broken: ["menulis", "Yang terbuka aplikasi catatan. Ia menerima sinyal, lalu menulis huruf. Tidak ada instruksi untuk speaker."],
+    broken: ["menulis", "Yang terbuka aplikasi catatan. Ia menulis huruf, dan tidak ada instruksi untuk speaker."],
     idle: ["menunggu", "Aplikasi tidak menerima sinyal apa pun, jadi ia hanya menunggu."] },
   { name: "Speaker", as: "speaker",
     fine: ["berbunyi", "Speaker menerima instruksi dan berbunyi: do."],
@@ -122,7 +122,7 @@ const muted: Line = {
   opens: ["Dini membisukan HP, lalu menyentuh tuts. Tuts menyala, tapi senyap.", ""],
   done: () => ({
     ask: "Jalurnya putus di speaker. Layar sentuh dan aplikasi tetap bekerja.",
-    task: "Tuts yang menyala adalah buktinya: sentuhan Dini sampai ke aplikasi. Yang hilang hanya bunyinya.",
+    more: "Tuts yang menyala adalah buktinya: sentuhan Dini sampai ke aplikasi. Yang hilang hanya bunyinya.",
     display: shown(muted, 2, 3), says: "Pantas tutsnya nyala.", complete: true,
   }),
 };
@@ -146,9 +146,9 @@ function sort(misses: number): Experiment {
   return {
     ask, task: "Pilih bagian yang menjadi " + role + ".", display, says,
     moves: parts.map((label, i) => i === right ? { label, assessment: "correct" as const, next: (): Experiment => ({
-      ask: done, task: "Layar sentuh bisa dua-duanya: merasakan jari, dan menampilkan gambar.", display, says: "Masuk dan keluar.", complete: true,
+      ask: done, more: "Layar sentuh bisa dua-duanya.", display, says: "Masuk dan keluar.", complete: true,
     }) } : { label, assessment: { thought: ask + " " + label + " adalah " + role + ".", truth: why[i]! }, next: (): Experiment => ({
-      ask: why[i]!, task: "Coba keadaan lain. Tanya dulu: bagian ini membawa sesuatu masuk ke HP, atau mengeluarkan sesuatu dari HP?",
+      ask: why[i]!, task: "Tanya dulu: bagian ini membawa masuk, atau mengeluarkan?",
       display, says: "Kebalik, ya?", moves: [{ label: "Coba keadaan lain", next: () => sort(misses + 1) }],
     }) }),
   };
@@ -160,7 +160,7 @@ const unseen: Line = {
   opens: ["Dini menyentuh tuts sambil menoleh ke jalan. Senyap, dan ia tidak melihat layarnya.", "Keadaan lain. Dini menyentuh tuts tanpa melihat layar, dan senyap lagi."],
   done: cause => ({
     ask: ["Layar sentuh tidak merasakan jari Dini, karena ia masih memakai sarung tangan.", "Yang terbuka aplikasi catatan, jadi sentuhan Dini menjadi huruf, bukan bunyi.", "Speaker menerima instruksinya, tapi HP masih dibisukan."][cause]!,
-    task: "Tekan “Kasus bel”. " + ["Dini sudah melepas sarung tangan", "Dini sudah membuka aplikasi piano lagi", "Dini sudah mengembalikan HP supaya tidak dibisukan"][cause] + ", dan tutsnya berbunyi.",
+    more: ["Dini sudah melepas sarung tangan", "Dini sudah membuka aplikasi piano lagi", "Dini sudah mengembalikan HP supaya tidak dibisukan"][cause] + ", dan tutsnya berbunyi.", task: "Tekan “Kasus bel”.",
     display: working(phone), says: "Bunyi lagi!",
     moves: [{ label: "Kasus bel", next: () => inspect(bell, { seen: 0, misses: 0 }) }],
   }),
@@ -185,7 +185,7 @@ const bell: Line = {
   opens: ["Di pagar rumah Dini ada tombol bel. Kabel menyambungkannya ke kotak bel di dalam rumah. Tombol ditekan, tapi senyap.", "Keadaan lain. Tombol bel ditekan, dan senyap lagi."],
   done: cause => ({
     ask: ["Tombolnya macet, jadi tidak ada sinyal yang dikirim sama sekali.", "Kabelnya putus, jadi sinyal dari tombol tidak sampai ke kotak bel.", "Kotak bel menerima sinyal, tapi sakelarnya dimatikan."][cause]!,
-    task: "Tombol bel itu input, bunyi bel itu output. Bendanya lain, cara mencarinya sama: periksa dari depan, cari bagian pertama yang putus.",
+    more: "Tombol bel itu input, bunyi bel itu output. Cara mencarinya sama, mulai dari depan.",
     display: shown(bell, cause, 3), says: "Ketemu!", complete: true,
   }),
 };

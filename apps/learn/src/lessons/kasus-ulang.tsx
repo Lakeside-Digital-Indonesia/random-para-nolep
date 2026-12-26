@@ -8,7 +8,7 @@ export const right = (label: string, own: Pick<Choice, "found" | "after"> = {}):
 export const wrong = (label: string, miss: string, belief: Belief, own: Pick<Choice, "found" | "after"> = {}): Choice => ({ label, miss, belief, ...own });
 
 export type Variant = {
-  ask: string; task: string; says: string; before: Display;
+  ask: string; more?: string; task: string; says: string; before: Display;
   choices: Choice[];
   /** What came of it, asked about while it is still in sight. */
   found: string; after: Display; why: string;
@@ -21,7 +21,7 @@ export type Case = {
   variants: [Variant, Variant, Variant];
   hint: string;
   /** What this has in common with the lesson. */
-  same: { ask: string; task: string; lesson: string[]; today: string[] };
+  same: { ask: string; more: string; lesson: string[]; today: string[] };
 };
 /** The first is for the first day that succeeds, the second for the day after. */
 export type Cases = [Case, Case];
@@ -33,18 +33,18 @@ export function play(one: Case, turn: number): Experiment {
   const now = one.variants[turn % one.variants.length]!;
   const again = [{ label: "Coba keadaan lain", next: () => play(one, turn + 1) }];
   return {
-    feedback: "guess", ask: now.ask, task: now.task, says: now.says, display: now.before,
+    feedback: "guess", ask: now.ask, more: now.more, task: now.task, says: now.says, display: now.before,
     moves: now.choices.map((choice) => {
       const stuck = !!choice.miss && now.stuck;
       const found = choice.found ?? (stuck || now.found), display = choice.after ?? (stuck ? now.before : now.after);
       return { label: choice.label, assessment: judge(choice), next: (): Experiment => choice.miss
-        ? { ask: found, task: choice.miss, display, says: "Lho, kok begitu?", moves: again }
+        ? { ask: found, more: choice.miss, display, says: "Lho, kok begitu?", moves: again }
         // The verdict has a screen of its own, or it reads as one on the question below it.
-        : { ask: found, task: "Hasilnya terlihat di gambar. Sekarang cari sebabnya.", display, says: "Tepat!", moves: [{ label: "Cari sebabnya", next: () => ({
+        : { ask: found, more: "Hasilnya terlihat di gambar.", task: "Sekarang cari sebabnya.", display, says: "Tepat!", moves: [{ label: "Cari sebabnya", next: () => ({
           ask: found, task: now.why, display, says: "Kenapa, ya?", moves: now.reasons.map((reason) => ({
             label: reason.label, assessment: judge(reason), next: (): Experiment => reason.miss
-              ? { ask: "Hasilnya tepat, sebabnya belum.", task: reason.miss, display, says: "Bukan itu.", moves: again }
-              : { ask: one.same.ask, task: one.same.task, display: beside(one.same.lesson, one.same.today), says: "Mirip, ya!", complete: true },
+              ? { ask: "Hasilnya tepat, sebabnya belum.", more: reason.miss, display, says: "Bukan itu.", moves: again }
+              : { ask: one.same.ask, more: one.same.more, display: beside(one.same.lesson, one.same.today), says: "Mirip, ya!", complete: true },
           })),
         }) }] } };
     }),

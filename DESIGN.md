@@ -121,6 +121,8 @@ Two things are called a board. `Board` in `ui/controls` holds a poster's one act
 
 **A comic answers in six ways,** and each can be told without reading: a colour, a shape, a word and how the cat takes it. Give `feedback` to `Frame` and `Actor`. `trials` and `Explore` do it from the assessment. The word sits on the top left edge of the instruction box, so it takes no width from the sentence.
 
+**One bold line, and it is what to do.** The box tells what happened and why in plain type, and under a gap the one thing to do or to answer. Explore draws it from `ask`, `more` and `task`. The number of the challenge hangs in the edge of the box, because it is not part of the sentence. The box grows with its text and the picture gives way, so a text has a limit and never scrolls or folds.
+
 **The learner can look back.** `Explore` keeps the screens that were left. “Tadi” on the right end of the same edge opens them with the answer that was given, to read only. A comic with its own `Frame` gives it a `back`. Every lesson, comic or not, also opens its finished steps from the marks in the bar (`Steps.tsx`). `App` takes the copy when a step is left, so a new scene needs nothing for it. A new kind of lesson that does not run in `App` has to bring both.
 
 **A computer lesson is downloaded when it is opened.** `Fetched` waits for its one file, with a way out, and offers a second try when the file does not come. The file holds every scene and the review cases, so an open lesson goes on without internet.

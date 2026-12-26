@@ -27,13 +27,13 @@ export function turns(rows: { title: string; order: string }[], size: number, lo
 const alone = (order: string, look: number[] = []) => turns([{ title: "CPU", order }], 6, look);
 
 const first = (): Experiment => ({
-  ask: "Dini main Game sambil memutar Lagu. Satu kotak adalah satu giliran memakai [CPU].", task: "Tiap giliran hanya untuk satu aplikasi. Beri Game 3 giliran dulu, lalu Lagu.",
+  ask: "Dini main Game sambil memutar Lagu. Satu kotak adalah satu giliran memakai [CPU].", more: "Tiap giliran hanya untuk satu aplikasi.", task: "Beri Game 3 giliran dulu, lalu Lagu.",
   display: alone(""), says: "Harus pilih satu?",
   moves: [{ label: "Game dulu", next: () => ({
     feedback: "seen", mood: "Bingung", ask: "Game jalan di giliran 1 sampai 3. Selama itu lagunya diam.", task: "Coba dibalik, Lagu dulu.",
     display: alone("GGGLLL", [1, 2, 3]), says: "Lagunya putus.",
     moves: [{ label: "Lagu dulu", next: () => ({
-      feedback: "seen", mood: "Kaget", ask: "Sekarang lagunya bunyi, tapi Game diam di giliran 1 sampai 3.", task: "Dini mau dua-duanya jalan. Cari pembagian yang lebih baik.",
+      feedback: "seen", mood: "Kaget", ask: "Sekarang lagunya bunyi, tapi Game diam di giliran 1 sampai 3.", more: "Dini mau dua-duanya jalan.", task: "Cari pembagian yang lebih baik.",
       display: alone("LLLGGG", [1, 2, 3]), says: "Game-ku berhenti!", complete: true, go: "Atur gilirannya",
     }) }],
   }) }],

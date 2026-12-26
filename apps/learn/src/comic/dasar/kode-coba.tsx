@@ -41,14 +41,14 @@ function build(world: World, program: Step[], won: (program: Step[]) => Experime
   return {
     feedback: null,
     ask: program.length ? `Programmu: ${told(program)}.` : `Programmu masih kosong. Moci di petak ${world.start}, ikan di petak ${world.things.join(" dan ")}.`,
-    task: full ? "Programmu sudah 4 instruksi, itu batasnya. Jalankan." : program.length ? "Tambah instruksi lagi, atau jalankan." : "Tambah instruksi pertama. Paling banyak 4 instruksi.",
+    ...(full ? { more: "Programmu sudah 4 instruksi, itu batasnya.", task: "Jalankan." } : program.length ? { task: "Tambah instruksi lagi, atau jalankan." } : { more: "Paling banyak 4 instruksi.", task: "Tambah instruksi pertama." }),
     display: board(world, program, 0, !full), says: program.length ? "Terus?" : "Mulai dari mana?",
     moves: [
       ...(full ? [] : [add("R", "+ Kanan"), add("D", "+ Bawah")]),
       ...(program.length ? [{ label: "Jalankan", ...(wins && { assessment: "correct" as const }), next: (): Experiment => wins ? won(program) : {
         feedback: "seen", mood: "Bingung",
         ask: ended(world, program) + " Ikannya belum terambil semua.",
-        task: "Susun ulang programnya. Hitung dari petak awal Moci.",
+        task: "Susun ulang programnya, dan hitung dari petak awal Moci.",
         display: board(world, program, program.length), says: "Belum dapat.",
         moves: [{ label: "Susun ulang", next: () => build(world, [], won) }],
       } }] : []),
@@ -57,17 +57,17 @@ function build(world: World, program: Step[], won: (program: Step[]) => Experime
 }
 function shifted(): Experiment {
   return {
-    ask: `Moci sekarang mulai di petak 2. Ikannya tetap di petak 7, dan programnya masih yang tadi: ${told(given)}.`,
+    ask: `Moci sekarang mulai di petak 2. Ikannya tetap di petak 7, programnya masih ${told(given)}.`,
     task: "Jalankan program itu, lalu lihat di mana Moci berhenti.",
     display: board(moved, given), says: "Mulainya geser.",
     moves: [{ label: "Jalankan", next: () => ({
       feedback: "seen", mood: "Bingung",
       ask: ended(moved, given) + " Ikan di petak 7 tidak terambil.",
-      task: "Program itu benar untuk petak 1. Susun program baru untuk petak 2.",
+      more: "Program itu benar untuk petak 1.", task: "Susun program baru untuk petak 2.",
       display: board(moved, given, given.length), says: "Kelewatan!",
       moves: [{ label: "Susun program baru", next: () => build(moved, [], program => ({
         ask: `Moci mengambil ikannya. Jejaknya ${trace(run(moved, program))}.`,
-        task: "Yang dinilai hasilnya. Program lain yang juga sampai ke petak 7 sama benarnya.",
+        more: "Yang dinilai hasilnya. Program lain yang juga sampai ke petak 7 sama benarnya.",
         display: board(moved, program, program.length), says: "Dapat!", complete: true,
       })) }],
     }) }],
@@ -83,8 +83,8 @@ function repeat(times: number): Experiment {
   const program: Token[] = [{ times, step: "R" }];
   return {
     feedback: null,
-    ask: `Moci di petak 1, ikan di petak 2, 3 dan 4. Instruksinya sama terus, jadi ditulis satu baris: ${told(program)}.`,
-    task: "Atur banyaknya putaran, lalu jalankan. Paling banyak 5 putaran.",
+    ask: `Moci di petak 1, ikan di petak 2, 3 dan 4. Instruksinya ditulis satu baris: ${told(program)}.`,
+    task: "Atur banyaknya putaran, paling banyak 5, lalu jalankan.",
     display: board(lined, program), says: "Kanan terus.",
     moves: [
       ...(times < MOST ? [{ label: "Tambah putaran", next: () => repeat(times + 1) }] : []),
@@ -101,7 +101,7 @@ const stopped = (times: number, at: number): Experiment => {
   return {
     feedback: "seen", mood: "Bingung",
     ask: `Program berhenti sesudah ${at} putaran. Ikan di petak ${left.join(" dan ")} belum terambil.`,
-    task: "Atur ulang banyaknya putaran. Hitung petak yang harus dilewati Moci.",
+    task: "Hitung petak yang harus dilewati Moci, lalu atur ulang banyaknya putaran.",
     display: board(lined, program, at), says: "Masih ada ikan.",
     moves: [{ label: "Atur ulang", next: () => repeat(2) }],
   };
@@ -110,7 +110,7 @@ function finish(times: number, at: number, ask: string): Experiment {
   const program: Token[] = [{ times, step: "R" }];
   return {
     feedback: "right", ask,
-    task: "Mengulang instruksi yang sama seperti ini disebut [loop]. Loop di sini punya batas, jadi pasti berhenti." + (run(lined, steps(program), at).bumps ? " Putaran sesudah petak 4 tidak mengubah apa-apa." : ""),
+    more: "Mengulang instruksi seperti ini disebut [loop]. Yang ini ada batasnya.",
     display: board(lined, program, at), says: "Tiga ikan!", complete: true,
   };
 }
@@ -159,18 +159,18 @@ const fixes = [
 /** A grid of another shape with two fish. Four of the six ways to the corner pass the middle, the two along the edges do not. */
 const square: World = { cols: 3, rows: 3, start: 1, things: [5, 9] };
 const fixed = (now: Round): Experiment => ({
-  ask: now.found, task: "Tekan “Kisi baru”. Di sana kamu menyusun programnya sendiri.",
+  ask: now.found, more: "Di sana kamu menyusun programnya sendiri.", task: "Tekan “Kisi baru”.",
   display: now.after, says: "Sampai!",
   moves: [{ label: "Kisi baru", next: () => build(square, [], program => ({
     ask: `Dua ikan terambil. Jejaknya ${trace(run(square, program))}.`,
-    task: "Kisinya lain, aturannya tetap: instruksi dijalankan berurutan dari petak awal. Program lain yang hasilnya sama juga benar.",
+    more: "Kisinya lain, aturannya tetap: instruksi dijalankan berurutan dari petak awal. Program lain yang hasilnya sama juga benar.",
     display: board(square, program, program.length), says: "Kenyang!", complete: true,
   })) }],
 });
 
 export const KodeCoba = trials("coba", 1,
   () => quiz(reads, "Mulai dari petak 1. Jalankan instruksinya satu per satu dengan jarimu di gambar.", now => ({
-    ask: now.found, task: "Instruksi yang disusun berurutan seperti ini disebut [program]. HP menjalankannya satu per satu dari depan.",
+    ask: now.found, more: "Instruksi yang disusun berurutan seperti ini disebut [program]. HP menjalankannya satu per satu dari depan.",
     display: now.after, says: "Satu per satu.", complete: true,
   })),
   shifted, () => repeat(2),

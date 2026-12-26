@@ -52,7 +52,7 @@ require("./main-dasar.cjs")(process.env.DASAR_PORT, "nurut", [], [
     await tap("Instruksi lagu");
     assert.match(await status(), /fotonya yang bertambah/);
     await tap("Instruksi kamera");
-    assert.match(await status(), /kamera menjalankan instruksinya/);
+    assert.match(await status(), /instruksi kamera jalan/);
     await tap("Lanjut");
 
     // 3/4. Keeping the old instruction is a try with a result. It costs no wrong guess, and the extra photo does not stay.

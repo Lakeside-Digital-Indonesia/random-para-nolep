@@ -60,9 +60,9 @@ export function progressOf(all: Entry[]) {
   // Only a lesson not passed yet. A review or an extra round left halfway would stand in front of new lessons; its bookmark stays in the tree.
   const stopped = place.all().map((one) => made.find((lesson) => lesson.id === one.lesson)).find((lesson) => lesson && resumeAt(lesson) > 0 && isOpen(lesson, all, known) && !passed.has(lesson.id));
   const ready = Object.keys(exams).find((part) => !cleared.has(part) && exams[part]!.skills.every((skill) => passed.has(skill)));
-  // Stay on the optional beginner route once the learner opts in.
+  // Stay on the optional beginner route once the learner opts in, through the computer lessons that follow it.
   const available = made.filter(lesson => !known.has(lesson.id) && isOpen(lesson, all, known));
-  const beginner = passed.has("nurut") && available.find(lesson => lesson.code.startsWith("NOL-"));
+  const beginner = passed.has("nurut") && available.find(lesson => /^(NOL|KOM)-/.test(lesson.code));
   const fresh = beginner || available[0];
   // While someone is looking at it there is nothing to do but wait.
   const project = Object.keys(tasks).find((trunk) => mayHandIn(all, trunk, cleared) && !waiting.has(trunk));

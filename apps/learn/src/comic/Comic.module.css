@@ -114,7 +114,10 @@
 .night .camera { inset:3% 4%; }
 .night:has(p) .camera { top:24%; }
 .night:has(.labels) .camera { bottom:14%; }
-.dock .task { font-weight:400; font-size:1rem; margin-bottom:2px; }
+.dock .task { font-weight:400; font-size:1rem; }
+/* Set apart, so what there is to do is found without reading the rest. */
+.dock .task + p { margin-top:.7em; }
+.dock .task + .task { margin-top:.35em; }
 .right { margin-top:6px; color:var(--accent); font-size:1rem; }
 .told { display:grid; gap:5px; font-weight:400; }
 .told small { color:var(--accent); font:600 .85rem var(--mono); }
@@ -142,6 +145,11 @@
 @media(max-height:440px),(max-width:700px) and (max-height:620px) {
   .dock .task:has(~ :is(.hint,.right)) { display:none; }
 }
+/* Little height: the gaps give way before the picture does. */
+@media(max-height:440px),(max-width:700px) and (max-height:620px) {
+  .dock .task + p { margin-top:.35em; }
+  .dock .task + .task { margin-top:.1em; }
+}
 /* A small upright phone keeps Dini beside the drawing. Raka is seen by his laptop. */
 @media(max-width:519px) and (max-height:620px) {
   .comic[data-tools] .panels[data-shot=wide] { grid-template:1fr/40% 1fr; }
@@ -164,6 +172,10 @@
 @media(min-width:520px) and (max-width:1000px) and (max-height:440px) {
   :global(.play) .comic:is([data-tools],[data-reading]) { grid-template-columns:minmax(0,1fr) 47%; grid-template-rows:minmax(0,1fr); }
   .comic:is([data-tools],[data-reading]) .dock { display:flex; flex-direction:column; align-items:stretch; justify-content:center; gap:6px; }
+  /* What hangs over the edge of the box needs room under the bar. The gaps between the buttons pay for it. */
+  .comic[data-tools]:is([data-feedback],[data-back]) .dock { padding-top:10px; gap:5px; }
+  .comic[data-tools]:is([data-feedback],[data-back]) .actions { gap:4px; }
+  .comic[data-tools]:is([data-feedback],[data-back]) .actions button { min-height:44px; }
   .comic:is([data-tools],[data-reading]) .dock [role=status] { flex:0 1 auto; font-size:.9rem; padding:5px 8px; }
   .comic:is([data-tools],[data-reading]) :is(.task,.more,.right,.hint) { font-size:.85rem; line-height:1.25; margin-top:2px; }
   .comic[data-tools] .actions { min-width:0; }
@@ -181,9 +193,15 @@
   .comic[data-tools] .labels { font-size:.66rem; padding:2px 6px; white-space:nowrap; }
 }
 
-/* The word of the last press hangs half over the edge. After the sizes above, which set this too. */
+/* The number of the challenge and the word of the last press hang half over the edge. After the sizes above, which set this too. */
 .comic:is([data-feedback],[data-back]) .dock [role=status] { padding-top:16px; }
 @media(max-height:440px),(max-width:700px) { .comic:is([data-feedback],[data-back]) .dock [role=status] { padding-top:13px; } }
+/* Some of the line stays in sight on both sides, and the words under it keep the whole width. */
+.edge { position:absolute; top:-1px; left:14px; transform:translateY(-50%); display:flex; gap:6px; }
+.edge b { padding:0 .5em; border:2px solid var(--tone,var(--line)); background:var(--ink-strong); color:var(--text); font:700 .9rem/1.35 var(--mono); white-space:nowrap; }
+@media(max-height:440px),(max-width:700px) { .edge { left:8px; gap:4px; } .edge b { font-size:.8rem; } }
+/* On the narrowest phones the sign of the feedback makes room for its word. It stands large behind the cat anyway. */
+@media(max-width:319px) { .edge svg { display:none; } }
 /* The way back hangs on the other end of that edge. Only its middle is drawn, the rest is room for a finger. */
 .back { position:absolute; top:-1px; right:14px; transform:translateY(-50%); display:grid; place-items:center; min-width:44px; height:44px; padding:0; border:none; background:none; }
 .back > span { padding:0 .5em; border:2px solid var(--tone,var(--line)); background:var(--ink-strong); color:var(--text); font:700 .9rem/1.35 var(--mono); text-transform:uppercase; white-space:nowrap; }

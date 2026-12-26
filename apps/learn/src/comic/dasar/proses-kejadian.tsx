@@ -16,13 +16,13 @@ function outside(app: string | null, legend: string): Display {
 }
 
 const playing = (): Experiment => ({
-  ask: "Aplikasi Lagu terbuka di layar HP Dini. Lagunya sedang bunyi.", task: "Dini mau kembali ke layar utama. Tutup tampilan Lagu.",
+  ask: "Aplikasi Lagu terbuka di layar HP Dini. Lagunya sedang bunyi.", more: "Dini mau kembali ke layar utama.", task: "Tutup tampilan Lagu.",
   display: outside("Lagu", "Layar HP Dini"), says: "Lagu kesukaanku!",
   moves: [{ label: "Tutup tampilan Lagu", next: () => ({
-    feedback: "seen", mood: "Kaget", ask: "Layar utama muncul. Lagunya masih bunyi.", task: "Mungkin karena belum ada aplikasi lain. Coba buka Kamera.",
+    feedback: "seen", mood: "Kaget", ask: "Layar utama muncul. Lagunya masih bunyi.", more: "Mungkin karena belum ada aplikasi lain.", task: "Coba buka Kamera.",
     display: outside(null, "Layar HP Dini"), says: "Kok nggak berhenti?",
     moves: [{ label: "Buka Kamera", next: () => ({
-      feedback: "seen", mood: "Bingung", ask: "Sekarang Kamera memenuhi layar. Lagunya tetap bunyi.", task: "Lagu tidak terlihat, tapi masih bekerja. Lihat apa yang ada di dalam HP.",
+      feedback: "seen", mood: "Bingung", ask: "Sekarang Kamera memenuhi layar. Lagunya tetap bunyi.", more: "Lagu tidak terlihat, tapi masih bekerja.", task: "Lihat apa yang ada di dalam HP.",
       display: outside("Kamera", "Layar HP Dini"), says: "Lagunya di mana?", complete: true, go: "Lihat ke dalam HP",
     }) }],
   }) }],

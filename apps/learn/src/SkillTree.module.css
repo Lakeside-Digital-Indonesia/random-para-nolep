@@ -120,6 +120,9 @@
 [data-texture=full] .pane::after { content:""; position:absolute; z-index:-1; inset:0; background:repeating-linear-gradient(var(--ink-30) 0 1px,transparent 1px 4px); }
 :global(.strip).status { left:0; top:0; --hue:var(--accent); --type:1rem; width:max-content; background:var(--ink-strong); color:var(--accent); border-bottom:3px solid var(--line); }
 .tears { position:absolute; left:0; top:0; transform-origin:0 0; transition-property:none; pointer-events:none; }
+/* So far away that a skill is a dot, drawn on the canvas, and further still a part is one too. Its button stays where it was, to tap and to read out. */
+.world[data-dots] .skill:not(:focus-visible,[aria-pressed=true]) > *,.world[data-bare] .sub:not(:focus-visible,[aria-pressed=true]) > * { visibility:hidden; }
+.world[data-bare] :is(.twig,.link:not([data-direct])) { display:none; }
 /* Drawn on the canvas instead, except once whole. */
 .node:not([data-state=whole],[data-state=done],[data-state=again],[data-state=firm],[data-state=proven]) .hex :is(i,i::before,i::after),.node:not([data-state=whole],[data-state=done],[data-state=again],[data-state=firm],[data-state=proven]) .hex::before,.node:not([data-state=whole],[data-state=done],[data-state=again],[data-state=firm],[data-state=proven]) .hex::after { visibility:hidden !important; }
 .node .hex b { padding:.06em .22em; }

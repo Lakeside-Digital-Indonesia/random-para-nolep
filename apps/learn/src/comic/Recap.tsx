@@ -12,8 +12,8 @@ export function Recap({part,beats,line,onDone,onNext,next}:{part:string;beats:Be
   const [open,show]=useState(0), all=open===beats.length;
   return <Frame part={part} shot="strip" focus="start"
     status={<>
-      <p className={css.task}>{all?"Kesimpulannya":"Ceritanya dari awal, dalam empat gambar."}</p>
-      <p>{all?tell(line):open?tell(beats[open-1]!.text):"Buka gambarnya satu-satu."}</p>
+      <p className={all?undefined:css.task}>{all?"Kesimpulannya":"Ceritanya dari awal, dalam empat gambar."}</p>
+      <p className={open?css.task:undefined}>{all?tell(line):open?tell(beats[open-1]!.text):"Buka gambarnya satu-satu."}</p>
     </>}
     actions={<button onClick={()=>{ if(all) return onNext(); show(open+1); if(open+1===beats.length) onDone?.(); }}>{all?next:open?"Terus?":"Buka gambar pertama"}</button>}>
     {beats.map(({view,art,text,night},i)=><section key={text} className={i<open?(night?css.dusk:css.day):css.shut} data-open={i<open || undefined}>

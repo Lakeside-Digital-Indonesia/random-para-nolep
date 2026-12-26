@@ -13,7 +13,7 @@ function start(): Experiment {
     display: points(6, 2), says: "Dua poin lagi!",
     moves: [2, 6, 8].map(n => ({ label: n + " poin", assessment: wrong[n] ?? "correct" as const, next: (): Experiment => ({
       ask: "Layar menampilkan 2 poin. Enam poin lama tidak kelihatan lagi.",
-      task: "Tekan “Cari yang kurang”. Dini mau layarnya menampilkan 8 poin.",
+      more: "Dini mau layarnya menampilkan 8 poin.", task: "Tekan “Cari yang kurang”.",
       display: points(2), says: n === 2 ? "Poin lamaku mana?" : "Kok cuma dua?",
       moves: [{ label: "Cari yang kurang", next: () => needs("Apa yang kurang?") }],
     }) })),
@@ -45,7 +45,7 @@ function needs(says: string): Experiment {
       }) },
       { label: "Poin lama dan poin baru", assessment: "correct", next: () => ({
         ask: "Game perlu dua angka: poin lama 6 dan poin baru 2.",
-        task: "Dua angka itu belum jadi 8 dengan sendirinya. Harus ada [instruksi] yang menyuruh HP menggabungkannya.",
+        more: "Dua angka itu belum jadi 8 dengan sendirinya. Harus ada [instruksi] yang menyuruh HP menggabungkannya.",
         display: points(6, 2), says: "Siapa yang menghitung?", complete: true,
       }) },
     ],

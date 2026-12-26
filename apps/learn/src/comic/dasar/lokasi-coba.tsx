@@ -25,10 +25,10 @@ const ram = (cells: number[], legend: string, ...look: number[]): Display => she
 const START = [5, 3, 8, 3, 1, 6];
 const numbered = (): Experiment => ({
   ask: "Koin dan nyawa kembali 3. Sekarang tiap kotak di [RAM] punya nomor tetap.",
-  task: "Nomor itu disebut alamat memori, atau alamat saja. Angka di dalam kotak disebut isi.",
+  more: "Nomor itu disebut alamat memori, atau alamat saja. Angka di dalam kotak disebut isi.",
   display: ram(START, ""), says: "Jadi punya nomor.",
   moves: [{ label: "Pergi ke alamat 43", next: () => ({
-    feedback: "seen", ask: "Koin Dini disimpan di alamat 43. Isinya 3.", task: "Alamat 41 juga berisi 3, tapi HP tidak tertukar lagi karena alamatnya lain.",
+    feedback: "seen", ask: "Koin Dini disimpan di alamat 43. Isinya 3.", more: "Alamat 41 juga berisi 3, tapi HP tidak tertukar lagi karena alamatnya lain.",
     display: ram(START, "", 43), says: "Ketemu!",
     moves: [{ label: "Cari data lain", next: () => quiz(reads, "Cari alamatnya di bawah kotak. Lalu baca angka di dalam kotak itu.", readRight) }],
   }) }],
@@ -41,16 +41,16 @@ const reads = [
   readAt("Sisa waktu", "Tinggal berapa detik?", 42, "Buruan!", [right("8 detik"), wrong("42 detik", "42 itu alamatnya. Sisa waktunya ada di dalam kotak.", mixed), wrong("3 detik", "Itu isi alamat 43, kotak di sebelahnya.", beside)]),
   readAt("Jumlah musuh", "Ada berapa musuh?", 44, "Awas, Moci!", [wrong("44 musuh", "44 itu alamatnya. Jumlahnya ada di dalam kotak.", mixed), wrong("3 musuh", "Itu isi alamat 43, kotak di sebelahnya.", beside), right("1 musuh")]),
 ];
-const readRight = (now: Round): Experiment => ({ ask: now.found, task: "RAM asli punya miliaran alamat. Tiap alamat menunjuk delapan bit, jadi satu foto memakai banyak alamat.", display: now.after, says: "Gampang dicari!", complete: true });
+const readRight = (now: Round): Experiment => ({ ask: now.found, more: "RAM asli punya miliaran alamat. Tiap alamat menunjuk delapan bit, jadi satu foto memakai banyak alamat.", display: now.after, says: "Gampang dicari!", complete: true });
 
 /* 2. Writing replaces one box and leaves the rest. */
 
 const PAID = put(START, 43, 4);
 const write = (): Experiment => ({
-  ask: "Koin Dini 3, di alamat 43. Dini dapat 1 koin.", task: "[CPU] akan menulis 4 ke alamat 43. Perhatikan apa yang berubah.",
+  ask: "Koin Dini 3, di alamat 43. Dini dapat 1 koin.", more: "[CPU] akan menulis 4 ke alamat 43.", task: "Perhatikan apa yang berubah.",
   display: ram(START, "", 43), says: "Kali ini harus benar.",
   moves: [{ label: "Tulis 4 ke alamat 43", next: () => ({
-    feedback: "seen", ask: "Isi alamat 43 berubah dari 3 jadi 4. Alamatnya tetap 43.", task: "Angka 4 mengganti angka 3. Isi yang lama tidak disimpan di mana pun.",
+    feedback: "seen", ask: "Isi alamat 43 berubah dari 3 jadi 4. Alamatnya tetap 43.", more: "Angka 4 mengganti angka 3. Isi yang lama tidak disimpan di mana pun.",
     display: ram(PAID, "", 43), says: "Koinku nambah!",
     moves: [{ label: "Tebak tulisan lain", next: () => quiz(writes, "Lihat alamat yang ditulis. Kalau yang ditanya alamat lain, isinya tetap.", writeRight) }],
   }) }],
@@ -66,7 +66,7 @@ const writes = [
   writing(second, 2, 42, 42, "Waktunya mepet.", [wrong("8", "8 itu isi lama. Sudah diganti.", old), wrong("10", "8 dan 2 tidak dijumlahkan. Isi lama diganti.", over), right("2")]),
   writing(third, 7, 41, 40, "Dapat nyawa!", [wrong("7", "Angka 7 ditulis ke alamat 41, bukan 40.", beside), right("5"), wrong("0", "Alamat 40 tidak disebut, jadi tidak dikosongkan.", beside)]),
 ];
-const writeRight = (now: Round): Experiment => ({ ask: now.found, task: "Cuma satu kotak yang berubah.", display: now.after, says: "Tepat!", moves: [{ label: "Cari sebabnya", next: () => why(now) }] });
+const writeRight = (now: Round): Experiment => ({ ask: now.found, more: "Cuma satu kotak yang berubah.", display: now.after, says: "Tepat!", moves: [{ label: "Cari sebabnya", next: () => why(now) }] });
 function why(now: Round, slip?: string): Experiment {
   const no = (label: string, miss: string) => ({ label, assessment: { thought: one[0], truth: one[1] }, next: () => why(now, miss) });
   return {
@@ -74,7 +74,7 @@ function why(now: Round, slip?: string): Experiment {
     moves: [
       no("Kotak lain sudah penuh", "Kotak yang sudah berisi tetap bisa ditulis lagi."),
       { label: "Hanya satu alamat disebut", assessment: "correct", next: () => ({
-        ask: "Instruksi menulis menyebut dua hal: angkanya dan alamatnya.", task: "Isi bisa berganti terus. Alamat tetap, jadi kotaknya selalu bisa ditemukan lagi.", display: now.after, says: "Tetangga aman.", complete: true,
+        ask: "Instruksi menulis menyebut dua hal: angkanya dan alamatnya.", more: "Isi bisa berganti terus. Alamat tetap, jadi kotaknya selalu bisa ditemukan lagi.", display: now.after, says: "Tetangga aman.", complete: true,
       }) },
       no("Angka barunya kecil", "Angka besar pun hanya mengubah kotak dengan alamat yang disebut."),
     ],
@@ -94,7 +94,7 @@ const time = order(won.cells, 42, 18, "Sisa waktu 8 detik, di alamat 42. Dini da
 const orders = [hurt, won, time];
 const command = () => quiz(orders.map(({ round }) => round), "Hitung dulu angka barunya. Lalu tulis angka itu ke alamat datanya.", orderRight);
 const orderRight = (now: Round): Experiment => ({
-  ask: now.found.replace("harus berisi", "sekarang berisi"), task: "CPU membaca isi lama, menghitung, lalu menulis hasilnya ke alamat yang sama.", display: now.after, says: "Beres!",
+  ask: now.found.replace("harus berisi", "sekarang berisi"), more: "CPU membaca isi lama, menghitung, lalu menulis hasilnya ke alamat yang sama.", display: now.after, says: "Beres!",
   moves: [{ label: "Coba menyalin", next: () => quiz(copies(orders.find(({ round }) => round.found === now.found)!.cells), "Membaca tidak mengubah isi. Yang berubah cuma alamat yang ditulis.", copyRight) }],
 });
 function copies(cells: number[]): Round[] {
@@ -108,24 +108,24 @@ function copies(cells: number[]): Round[] {
       choices: [wrong("9", "Yang ditulis cuma alamat 44. Salinannya berdiri sendiri.", twin), right("6"), wrong("0", "Alamat 45 tidak disebut, jadi tidak dikosongkan.", beside)] },
   ];
 }
-const copyRight = (now: Round): Experiment => ({ ask: now.found, task: "Membaca tidak menghapus. Data yang sama boleh ada di dua alamat, dan masing-masing berubah sendiri.", display: now.after, says: "Jadi ada dua.", complete: true });
+const copyRight = (now: Round): Experiment => ({ ask: now.found, more: "Membaca tidak menghapus. Data yang sama boleh ada di dua alamat, dan masing-masing berubah sendiri.", display: now.after, says: "Jadi ada dua.", complete: true });
 
 /* 4. A new case: the number is right, the address is not. */
 
 const MAP = "Volume di alamat 60, nomor lagu di 61, menit di 62.";
 const player = (cells: number[], legend: string, ...look: number[]) => shelf(cells, Array.of(legend), { first: 60, names: ["Volume", "Lagu", "Menit"], look: look.map(address => address-60) });
 const song = (): Experiment => ({
-  ask: `Kasus baru, pemutar lagu Raka. ${MAP}`, task: "Volumenya 5 dan yang diputar lagu nomor 3. Raka lalu memilih lagu nomor 12.",
+  ask: `Kasus baru, pemutar lagu Raka. ${MAP}`, more: "Volumenya 5 dan yang diputar lagu nomor 3. Raka lalu memilih lagu nomor 12.",
   display: player([5, 3, 2], "RAM pemutar lagu"), says: "Raka ganti lagu.",
   moves: [{ label: "Putar lagu 12", next: () => ({
-    feedback: "seen", mood: "Kaget", ask: "Volumenya jadi 12 dan suaranya keras sekali. Lagunya tetap nomor 3.", task: "Raka tidak menyentuh volume. Aplikasinya punya catatan instruksi yang tadi dijalankan.",
+    feedback: "seen", mood: "Kaget", ask: "Volumenya jadi 12 dan suaranya keras sekali. Lagunya tetap nomor 3.", more: "Raka tidak menyentuh volume. Aplikasinya punya catatan instruksi yang tadi dijalankan.",
     display: player([12, 3, 0], "Sesudah memilih lagu 12", 60), says: "Berisik!",
     moves: [{ label: "Buka catatannya", next: () => quiz(faults, "Volume di 60, lagu di 61, menit di 62. Cek tiap langkah: angka itu data apa, dan alamatnya punya siapa?", faultRight) }],
   }) }],
 });
 function fault(goal: string, steps: [string, string, string], spot: 0 | 1 | 2, told: string, fine: string[], says: string): Round {
   const rows = steps.map((step, i): [string, string] => [`Langkah ${i+1}`, step]);
-  return { ask: MAP, task: `Raka mau ${goal}. Langkah mana yang salah alamat?`, says, before: sheet(rows, [], ["Catatan instruksi"]), after: sheet(rows, Array.of(spot), ["Yang salah alamat"]), found: `Langkah ${spot+1} menulis ${told}.`,
+  return { ask: MAP, more: `Raka mau ${goal}.`, task: `Langkah mana yang salah alamat?`, says, before: sheet(rows, [], ["Catatan instruksi"]), after: sheet(rows, Array.of(spot), ["Yang salah alamat"]), found: `Langkah ${spot+1} menulis ${told}.`,
     choices: steps.map((_, i) => i === spot ? right(`Langkah ${i+1}`) : wrong(`Langkah ${i+1}`, `Langkah ${i+1} ${fine[i]}, dan alamatnya sudah betul.`, trace)) };
 }
 const faults = [
@@ -133,7 +133,7 @@ const faults = [
   fault("volume 4, lagu 8, menit 0", ["Tulis 8 ke 62", "Tulis 4 ke 60", "Tulis 0 ke 62"], 0, "nomor lagu ke alamat menit", ["", "menulis volume", "menulis menit"], "Besoknya salah lagi."),
   fault("volume 6, lagu 9, menit 0", ["Tulis 9 ke 61", "Tulis 0 ke 62", "Tulis 6 ke 61"], 2, "volume ke alamat nomor lagu", ["menulis nomor lagu", "menulis menit", ""], "Masih ada lagi?"),
 ];
-const faultRight = (now: Round): Experiment => ({ ask: now.found, task: "Angkanya betul. Yang keliru alamatnya, jadi data lain yang tertimpa.", display: now.after, says: "Ketahuan!",
+const faultRight = (now: Round): Experiment => ({ ask: now.found, more: "Angkanya betul. Yang keliru alamatnya, jadi data lain yang tertimpa.", display: now.after, says: "Ketahuan!",
   moves: [{ label: "Perbaiki langkahnya", next: () => quiz(repairs, "Lihat alamat yang ditulis. Alamat lain tidak ikut berubah, termasuk yang tadi keliru.", repairRight) }] });
 function repair(broken: string, before: number[], value: number, address: number, ask: string, choices: Round["choices"], found: string, says: string): Round {
   return { ask: `${broken} Langkahnya diperbaiki jadi “Tulis ${value} ke ${address}”, lalu dijalankan.`, task: ask, says, choices, found,
@@ -144,6 +144,6 @@ const repairs = [
   repair("Menit 2 tadi tertimpa jadi 8.", [4, 3, 8], 8, 61, "Berapa menitnya sekarang?", [right("8"), wrong("2", "Alamat 62 belum ditulis lagi, jadi tidak pulih sendiri.", undo), wrong("0", "Alamat 62 tidak disebut, jadi tidak dikosongkan.", beside)], "Lagu jadi 8. Menit masih 8.", "Menitnya gimana?"),
   repair("Lagu 9 tadi tertimpa jadi 6.", [5, 6, 0], 6, 60, "Nomor lagunya sekarang?", [wrong("9", "Alamat 61 belum ditulis lagi, jadi tidak pulih sendiri.", undo), right("6"), wrong("0", "Alamat 61 tidak disebut, jadi tidak dikosongkan.", beside)], "Volume jadi 6. Lagu masih 6.", "Lagunya balik?"),
 ];
-const repairRight = (now: Round): Experiment => ({ ask: now.found, task: "Memperbaiki alamat mencegah kesalahan berikutnya. Data yang sudah tertimpa harus ditulis lagi.", display: now.after, says: "Raka tinggal atur ulang.", complete: true });
+const repairRight = (now: Round): Experiment => ({ ask: now.found, more: "Memperbaiki alamat mencegah kesalahan berikutnya. Data yang sudah tertimpa harus ditulis lagi.", display: now.after, says: "Raka tinggal atur ulang.", complete: true });
 
 export const LokasiCoba = trials("coba", 1, numbered, write, command, song);

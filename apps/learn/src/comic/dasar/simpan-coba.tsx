@@ -14,7 +14,7 @@ function wait(): Experiment {
   const { moments } = timed("08.12", "08.10", "08.13");
   return {
     ask: "Simpan otomatis aktif, tiap 5 menit. Terakhir selesai 08.10.",
-    task: "Bintang ditempel 08.12. Pilih kapan HP mati.",
+    more: "Bintang ditempel 08.12.", task: "Pilih kapan HP mati.",
     display: history(moments.slice(0, 2)), says: "Otomatis, pasti aman?",
     moves: [["08.13", "08.10"], ["08.16", "08.15"]].map(([offAt, savedAt]) => ({ label: "Mati " + offAt, next: () => {
       const { kept, moments } = timed("08.12", savedAt!, offAt!);
@@ -35,7 +35,7 @@ const auto: Parameters<typeof quiz>[0] = {
     const { kept, moments } = timed(starAt, savedAt, offAt);
     return {
       ask: `Otomatis tiap ${every} menit, terakhir selesai ${savedAt}.`,
-      task: `Bintang ditempel ${starAt}, HP mati ${offAt}. Foto mana yang muncul?`,
+      more: `Bintang ditempel ${starAt}, HP mati ${offAt}.`, task: `Foto mana yang muncul?`,
       says: "Aman nggak, ya?", before: history(moments, false), after: history(moments),
       choices: kept ? [["Foto berbintang"], ["Foto asli", `Bintang sudah ada di foto saat aplikasi menyimpan ${savedAt}, jadi ikut tersimpan.`, "terlambat"]]
         : [["Foto berbintang", `Aktif berarti aplikasi akan menyimpan lagi ${nextAt}. HP sudah mati sebelum itu.`, "otomatis"], ["Foto asli"]],
@@ -45,16 +45,16 @@ const auto: Parameters<typeof quiz>[0] = {
   }),
   done: turn => ({
     ask: "“Aktif” artinya aplikasi akan menyimpan sendiri. “Selesai disimpan” artinya sudah.",
-    task: "Tiap aplikasi punya waktunya sendiri. Sebelum mematikan HP, cari tanda selesainya.",
+    more: "Tiap aplikasi punya waktunya sendiri. Sebelum mematikan HP, cari tanda selesainya.",
     display: auto.rounds[turn % auto.rounds.length]!.after, says: "Tunggu selesai dulu.", complete: true,
   }),
 };
 
 type Note = Round & { moments: Moment[]; reasons: Choice[]; proof: string };
-const asked = "Baterai habis. Besok, apa isinya?";
+const asked = { task: "Baterai habis, jadi besok apa isinya?" };
 const notes: Note[] = [
   {
-    ask: "Susu disimpan 19.00. Roti ditulis 19.05.", task: asked,
+    ask: "Susu disimpan 19.00. Roti ditulis 19.05.", ...asked,
     ...both([{ did: "Simpan", at: "19.00", screen: ["susu"], saved: ["susu"] }, { did: "Tulis", at: "19.05", screen: ["susu", "roti"], saved: ["susu"] }, { did: "Mati", at: "19.06", screen: "mati", saved: ["susu"] }]),
     choices: [["Susu dan roti", "Roti ditulis sesudah 19.00. Sampai baterai habis, Simpan tidak ditekan lagi.", "layar"], ["Susu saja"], ["Kosong", "Susu sudah selesai disimpan 19.00. Baterai habis tidak menghapusnya.", "mati"]],
     found: "Yang muncul susu saja.", why: "Sekarang cari buktinya di riwayat.",
@@ -62,7 +62,7 @@ const notes: Note[] = [
     proof: "Penyimpanan terakhir selesai 19.00, sebelum roti ditulis.",
   },
   {
-    ask: "Sikat ditulis 20.12. Simpan selesai 20.14.", task: asked,
+    ask: "Sikat ditulis 20.12. Simpan selesai 20.14.", ...asked,
     ...both([{ did: "Tulis", at: "20.12", screen: ["sabun", "sikat"], saved: "kosong" }, { did: "Simpan", at: "20.14", screen: ["sabun", "sikat"], saved: ["sabun", "sikat"] }, { did: "Mati", at: "20.15", screen: "mati", saved: ["sabun", "sikat"] }]),
     choices: [["Sabun dan sikat"], ["Sabun saja", "Sikat ditulis sebelum 20.14, jadi ikut tersimpan.", "pertama"], ["Kosong", "Simpan sudah selesai satu menit sebelum baterai habis.", "mati"]],
     found: "Yang muncul sabun dan sikat.", why: "Sekarang cari buktinya di riwayat.",
@@ -70,7 +70,7 @@ const notes: Note[] = [
     proof: "Penyimpanan terakhir selesai 20.14, sesudah kedua kata ditulis.",
   },
   {
-    ask: "Beras ditulis 21.30, telur 21.32.", task: asked,
+    ask: "Beras ditulis 21.30, telur 21.32.", ...asked,
     ...both([{ did: "Tulis", at: "21.30", screen: ["beras"], saved: "kosong" }, { did: "Tulis", at: "21.32", screen: ["beras", "telur"], saved: "kosong" }, { did: "Mati", at: "21.33", screen: "mati", saved: "kosong" }]),
     choices: [["Beras dan telur", "Keduanya baru tampil di layar. Saat baterai habis, layar tidak menyisakan apa pun.", "layar"], ["Beras saja", "Kata yang lebih dulu ditulis pun tidak tersimpan sendiri di aplikasi ini.", "pertama"], ["Kosong"]],
     found: "Catatannya kosong.", why: "Sekarang cari buktinya di riwayat.",
@@ -90,8 +90,8 @@ const list: Parameters<typeof quiz>[0] = {
       feedback: "guess", ask: note.found, task: "Apa yang menentukan isinya?", display: note.after, says: "Buktinya mana?",
       moves: note.reasons.map(([label, wrong, belief]) => ({
         label, assessment: judge(belief),
-        next: (): Experiment => wrong ? { ask: "Isinya tepat, sebabnya belum.", task: wrong, display: note.after, says: "Bukan itu.", moves: [{ label: "Coba catatan lain", next: () => quiz(list, turn+1, misses+1) }] }
-          : { ask: note.proof, task: "Penyimpanan mempertahankan pola [bit] walau tanpa listrik.", display: note.after, says: "Ketemu!", complete: true },
+        next: (): Experiment => wrong ? { ask: "Isinya tepat, sebabnya belum.", more: wrong, display: note.after, says: "Bukan itu.", moves: [{ label: "Coba catatan lain", next: () => quiz(list, turn+1, misses+1) }] }
+          : { ask: note.proof, more: "Penyimpanan mempertahankan pola [bit] walau tanpa listrik.", display: note.after, says: "Ketemu!", complete: true },
       })),
     };
   },

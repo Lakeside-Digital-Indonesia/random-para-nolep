@@ -29,7 +29,7 @@ export function predict(): Experiment {
   return {
     feedback: "guess",
     ask: "Game perlu 4 kotak RAM. Kata AI, cukup hentikan musik.",
-    task: "Hitung kotak M di baris atas. Kalau musik berhenti, berapa kotak yang kosong?",
+    more: "Hitung kotak M di baris atas.", task: "Kalau musik berhenti, berapa kotak yang kosong?",
     display: board(initial, "F"), says: "1 kotak RAM kosong.",
     moves: [
       ...[3, 4].map(n => ({
@@ -41,7 +41,7 @@ export function predict(): Experiment {
       })),
       { label: "Cek pemakaian", next: () => ({
         ask: "Di baris RAM, tiap huruf berarti satu kotak terpakai. Ada 3 K, 2 M dan 2 F.",
-        task: "F di baris Simpan adalah foto asli. Saat menghitung RAM, cukup lihat baris atas.",
+        more: "F di baris Simpan adalah foto asli. Saat menghitung RAM, cukup lihat baris atas.",
         display: board(initial, "F"), says: "Totalnya delapan.",
         moves: [{ label: "Buat dugaan", next: predict }],
       }) },
@@ -54,12 +54,12 @@ function testClaim(n: number): Experiment {
   return {
     feedback: "guess",
     ask: "Dugaanmu " + n + " kotak. Musik masih menyala.",
-    task: "Tekan “Hentikan musik”. Perhatikan dua kotak M di baris atas.",
+    task: "Tekan “Hentikan musik”, dan perhatikan dua kotak M di baris atas.",
     display: board(initial, "F"), says: "Kita buktikan.",
     moves: [{ label: "Hentikan musik", next: () => ({
       feedback: n === 3 ? "right" : "wrong",
       ask: "Dugaanmu " + n + " kotak. Sekarang tersisa 1 + 2 = 3 kotak RAM.",
-      task: "Dua kotak musik kini kosong. Coba buka game yang perlu 4 kotak.",
+      more: "Dua kotak musik kini kosong.", task: "Coba buka game yang perlu 4 kotak.",
       display: board("KKKFF", "F", 8, { freed: 2 }), says: "Musik berhenti.",
       moves: [{ label: "Buka game", next: () => launch(true, false) }],
     }) }],
@@ -71,7 +71,7 @@ function adjust(camera: boolean, music: boolean): Experiment {
   const work = (camera ? "KKK" : "") + (music ? "MM" : "") + "FF";
   return {
     ask: "Buka game sambil melihat foto. Game perlu 4 kotak RAM.",
-    task: "Atur kamera dan musik, lalu tekan “Buka game”. Sekarang ada " + (8-work.length) + " kotak kosong.",
+    more: "Sekarang ada " + (8-work.length) + " kotak kosong.", task: "Atur kamera dan musik, lalu tekan “Buka game”.",
     display: board(work, "F"), says: "Coba atur sendiri.",
     moves: [
       { label: camera ? "Tutup kamera" : "Buka kamera", next: () => adjust(!camera, music) },
@@ -85,7 +85,7 @@ function launch(camera: boolean, music: boolean): Experiment {
   if (camera) return {
     feedback: "seen", mood: "Kaget",
     ask: music ? "Game kurang 3 kotak. Hanya 1 yang kosong." : "Game kurang satu kotak. Tersedia 3 dari 4.",
-    task: music ? "Ubah aplikasi yang aktif lalu coba lagi." : "Musik sudah berhenti, tapi game belum muat. Coba atur aplikasi lain.",
+    ...(music ? { task: "Ubah aplikasi yang aktif lalu coba lagi." } : { more: "Musik sudah berhenti, tapi game belum muat.", task: "Coba atur aplikasi lain." }),
     display: withInside(board(music ? initial : "KKKFF", "F", 8, { waiting: "GGGG" })), says: "Belum muat.",
     moves: [
       { label: "Mulai dari awal", next: () => adjust(true, true) },
@@ -102,7 +102,7 @@ function evidence(music: boolean): Experiment {
   return {
     feedback: "seen",
     ask: "Kamera sudah ditutup. Sekarang game muat.",
-    task: "Sebelum game dibuka, cari buktinya. Apa yang berubah karena kamera ditutup?",
+    more: "Sebelum game dibuka, cari buktinya.", task: "Apa yang berubah karena kamera ditutup?",
     display, says: "Kok sekarang bisa?",
     moves: [
       { label: "Foto tersimpan hilang", assessment: {
@@ -110,7 +110,7 @@ function evidence(music: boolean): Experiment {
         truth: "Kamera melepas 3 kotak RAM. F di penyimpanan tetap ada.",
       }, next: () => ({
         ask: "Lihat baris Simpan. Foto (F) masih ada.",
-        task: "Kamera tidak memakai baris Simpan. Periksa baris satunya.",
+        more: "Kamera tidak memakai baris Simpan.", task: "Periksa baris satunya.",
         display: board(work, "F", 8, { lookSaved: true }), says: "Fotonya aman.", moves: again,
       }) },
       { label: "RAM jadi lebih besar", assessment: {
@@ -118,16 +118,16 @@ function evidence(music: boolean): Experiment {
         truth: "RAM tetap 8 kotak. Tiga kotak bekas kamera sekarang kosong.",
       }, next: () => ({
         ask: "Hitung semua kotak di baris RAM, termasuk yang kosong.",
-        task: "Jumlahnya tetap 8. Yang berubah adalah isinya.",
+        more: "Jumlahnya tetap 8. Yang berubah adalah isinya.",
         display, says: "Masih delapan.", moves: again,
       }) },
       { label: "3 kotak RAM jadi kosong", assessment: "correct", next: () => ({
         ask: music ? "Ada 1 kotak kosong ditambah 3 bekas kamera, jadi 4." : "Ada 1 kotak kosong, ditambah 2 bekas musik dan 3 bekas kamera, jadi 6.",
-        task: "Game perlu 4 kotak. Foto tersimpan tidak berubah.",
+        more: "Game perlu 4 kotak. Foto tersimpan tidak berubah.",
         display: board(work, "F", 8, { freed: music ? 3 : 5 }), says: "Sekarang cukup!", moves: [{ label: "Jalankan game", next: () => ({
           feedback: "seen", mood: "Senang",
           ask: music ? "Game (G) memakai 4 kotak. Foto dan musik tetap terbuka." : "Game (G) memakai 4 kotak. Foto tetap terbuka.",
-          task: "Menghentikan musik saja tadi masih kurang satu kotak. Sekarang coba situasi lain.",
+          more: "Menghentikan musik saja tadi masih kurang satu kotak.", task: "Sekarang coba situasi lain.",
           display: board(music ? "GGGGMMFF" : "GGGGFF", "F"), says: "Game jalan!",
           moves: [{ label: "Coba panggilan", next: () => call(0) }],
         }) }],
@@ -150,8 +150,8 @@ const otherOf = (page: Page): Page => page === "A" ? "B" : "A";
 function call(misses: number, marked = false): Experiment {
   const { work } = roundAt(misses);
   return {
-    ask: "Dini membuka peta dan jadwal. Lalu ada panggilan video yang perlu 6 kotak RAM.",
-    task: "Pilih peta atau jadwal untuk ditutup agar panggilan muat. Musik harus tetap menyala.",
+    ask: "Dini membuka peta dan jadwal. Panggilan video perlu 6 kotak RAM, dan musik harus tetap menyala.",
+    task: "Tutup peta atau jadwal supaya panggilan muat.",
     display: board(work, "F", ROOM, { look: marked ? "M" : "" }), says: marked ? "Musik harus hidup." : "Ada panggilan!",
     moves: [
       ...(["A", "B"] as const).map(page => ({ label: "Pilih " + nameOf(page) + " (" + page + ")", next: () => prove(misses, marked, page) })),
@@ -164,7 +164,7 @@ function hint(misses: number): Experiment {
   const { work, free } = roundAt(misses);
   return {
     ask: "Ada " + free + " kotak kosong. Panggilan perlu 6. Berapa yang masih kurang?",
-    task: "Tandai musik agar tetap menyala. Lalu bandingkan jumlah kotak peta dan jadwal.",
+    task: "Tandai musik agar tetap menyala, lalu bandingkan jumlah kotak peta dan jadwal.",
     display: board(work, "F", ROOM, { look: "AB" }), says: "Ingat tujuanmu.",
     moves: [{ label: "Tandai musik", next: () => call(misses, true) }],
   };
@@ -176,7 +176,7 @@ function prove(misses: number, marked: boolean, page: Page, slip?: string): Expe
   const again = (why: string) => () => prove(misses, marked, page, why);
   return {
     ask: slip ?? "Kamu memilih " + name + ". Belum ada yang ditutup.",
-    task: slip ? "Lihat baris RAM lagi. Bukti mana yang kamu pakai?" : "Bukti mana yang kamu pakai untuk mengecek ruangnya?",
+    task: slip ? "Lihat baris RAM lagi, bukti mana yang kamu pakai?" : "Bukti mana yang kamu pakai untuk mengecek ruangnya?",
     display: board(work, "F", ROOM, { look: page }), says: "Buktinya apa?",
     moves: [
       { label: "Yang dibuka " + order + " pasti berat", assessment: {
@@ -200,19 +200,19 @@ function decide(misses: number, marked: boolean, page: Page): Experiment {
   return {
     feedback: "guess",
     ask: "Ada " + free + " kotak kosong dan " + name + " memakai " + use[page] + ". Panggilan perlu 6.",
-    task: "Cukup atau belum? Tutup " + name + ", atau pilih yang lain.",
+    more: "Cukup atau belum?", task: "Tutup " + name + ", atau pilih yang lain.",
     display: board(work, "F", ROOM, { look: page }), says: "Hitung dulu.",
     moves: [
       room >= CALL ? { label: "Tutup " + name, assessment: "correct", next: () => ({
         ask: free + " + " + use[page] + " = " + room + ". Panggilan video (P) muat. Musik dan " + nameOf(other) + " tetap terbuka.",
-        task: "Ukuran tiap aplikasi bisa berubah. Periksa pemakaian RAM sebelum memilih yang ditutup.",
+        more: "Ukuran tiap aplikasi bisa berubah. Periksa pemakaian RAM sebelum memilih yang ditutup.",
         display: board(rest + "P".repeat(CALL), "F", ROOM), says: "Halo, Moci!", complete: true,
       }) } : { label: "Tutup " + name, assessment: {
         thought: "Menutup " + name + " yang memakai " + use[page] + " kotak cukup untuk panggilan video.",
         truth: "Dari " + free + " kotak kosong, " + name + " hanya menambah " + use[page] + ". Panggilan perlu 6.",
       }, next: () => ({
         ask: names[page] + " ditutup. RAM kosong " + free + " + " + use[page] + " = " + room + " kotak.",
-        task: "Panggilan perlu 6. Coba lagi dengan pemakaian yang berbeda.",
+        more: "Panggilan perlu 6.", task: "Coba lagi dengan pemakaian yang berbeda.",
         display: board(rest, "F", ROOM, { waiting: "P".repeat(CALL) }), says: "Masih kurang.",
         moves: [{ label: "Coba lagi", next: () => call(misses+1, marked) }],
       }) },
@@ -238,7 +238,7 @@ function photo(): Experiment {
 
 function copied(ask: string): Experiment {
   return {
-    ask, task: "Fotonya sama, tapi memakai 1 kotak di Simpan dan 2 kotak di RAM. Kenapa bisa beda?",
+    ask, more: "Fotonya sama, tapi memakai 1 kotak di Simpan dan 2 kotak di RAM.", task: "Kenapa bisa beda?",
     display: board("KKKMMFF", "F"), says: "Kok jadi dua?",
     moves: [{ label: "Lihat satu baris foto", next: row }],
   };
@@ -266,7 +266,7 @@ function row(): Experiment {
   return {
     feedback: "guess",
     ask: "Baris ini disimpan singkat sebagai 5 hitam lalu 3 putih.",
-    task: "Layar perlu setiap titiknya di RAM. Berapa titik yang ditulis?",
+    more: "Layar perlu setiap titiknya di RAM.", task: "Berapa titik yang ditulis?",
     display: line(false), says: "Titiknya kecil banget.",
     moves: [2, BLACK, DOTS].map(n => ({
       label: n + " titik", next: () => unpacked(n),
@@ -281,7 +281,7 @@ function row(): Experiment {
 function unpacked(n: number): Experiment {
   return {
     ask: "Dugaanmu " + n + ". Di RAM ada 5 + 3 = 8 titik, dari dua catatan yang tersimpan.",
-    task: "Karena itu foto bisa perlu ruang lebih besar saat dibuka. Selisihnya berbeda untuk tiap foto.",
+    more: "Karena itu foto bisa perlu ruang lebih besar saat dibuka. Selisihnya berbeda untuk tiap foto.",
     display: line(true), says: "Oh, dijabarkan!", complete: true,
   };
 }
@@ -315,7 +315,7 @@ function edit(misses = 0): Experiment {
   const { saved, work, ask } = edits[misses % edits.length]!;
   const options: Look[] = misses % 2 ? [saved, work] : [work, saved];
   return {
-    ask, task: "Tidak ada simpan otomatis. Kalau HP mati sekarang, foto mana yang terbuka nanti?",
+    ask, more: "Tidak ada simpan otomatis.", task: "Kalau HP mati sekarang, foto mana yang terbuka nanti?",
     display: copies(work, saved), says: "Lucu, kan?",
     moves: options.map(look => ({ label: "Foto " + looks[look], next: () => restart(misses, look) })),
   };
@@ -326,14 +326,14 @@ function restart(misses: number, look: Look): Experiment {
   return {
     feedback: "guess",
     ask: "HP mati, lalu dinyalakan lagi. Dugaanmu foto " + looks[look] + ".",
-    task: "RAM kehilangan isinya karena tidak ada listrik. Buka fotonya untuk mengecek.",
+    more: "RAM kehilangan isinya karena tidak ada listrik.", task: "Buka fotonya untuk mengecek.",
     display: copies(null, saved), says: "Semoga masih ada.",
     moves: [{ label: "Buka foto", assessment: right ? "correct" : {
       thought: "Sesudah HP mati, foto " + looks[work] + " yang belum disimpan masih ada.",
       truth: "Edit itu hanya ada di RAM. Yang terbuka adalah foto " + looks[saved] + " dari penyimpanan.",
     }, next: () => ({
       ask: "Yang terbuka foto " + looks[saved] + ". " + lost + " hilang karena hanya ada di RAM.",
-      task: "Penyimpanan menjaga datanya tanpa listrik. Galeri menyalin foto itu lagi ke RAM.",
+      more: "Penyimpanan menjaga datanya tanpa listrik. Galeri menyalin foto itu lagi ke RAM.",
       display: copies(saved, saved), says: right ? "Untung ada aslinya." : "Lupa kusimpan.",
       moves: [right ? { label: "Bandingkan dengan HP asli", next: real } : { label: "Coba foto lain", next: () => edit(misses+1) }],
     }) }],
@@ -342,8 +342,8 @@ function restart(misses: number, look: Look): Experiment {
 
 function real(): Experiment {
   return {
-    ask: "Delapan kotak tadi cuma gambaran. RAM di HP asli jauh lebih besar, dan ukurannya berbeda-beda.",
-    task: "HP juga bisa menutup aplikasi lama sendiri saat perlu ruang. Kalau HP lambat, penyebabnya belum tentu RAM.",
+    ask: "Delapan kotak tadi cuma gambaran. RAM di HP asli jauh lebih besar.",
+    more: "HP juga bisa menutup aplikasi lama sendiri saat perlu ruang. Kalau HP lambat, penyebabnya belum tentu RAM.",
     display: withInside(board("GGGGMMFF", "F")), says: "Cek dulu, baru tutup.", complete: true,
   };
 }

@@ -43,10 +43,10 @@ export function plot(wave: number[], { per = 0, bits = 4, played, marks = [], nu
 }
 
 const meow = (): Experiment => ({
-  ask: "Moci adalah kucing Dini. Moci mengeong, dan Dini merekamnya dengan HP.", task: "Materi ini tanpa suara. Suaranya digambar sebagai gelombang.",
+  ask: "Moci adalah kucing Dini. Moci mengeong, dan Dini merekamnya dengan HP.", more: "Materi ini tanpa suara. Suaranya digambar sebagai gelombang.",
   display: plot(MEOW, { legend: ["Suara Moci selama 1 detik"] }), says: "Suaranya lucu!",
   moves: [{ label: "Simpan di HP", next: () => ({
-    feedback: "seen", mood: "Bingung", ask: "Gelombangnya naik turun tanpa putus. HP cuma bisa menyimpan bilangan.", task: "Jadi HP harus mencatat gelombang itu sebagai deretan bilangan.",
+    feedback: "seen", mood: "Bingung", ask: "Gelombangnya naik turun tanpa putus. HP cuma bisa menyimpan bilangan.", more: "Jadi HP harus mencatat gelombang itu sebagai deretan bilangan.",
     display: plot(MEOW, { legend: ["Suara Moci selama 1 detik"] }), says: "Bilangan yang mana?", complete: true, go: "Ukur tingginya",
   }) }],
 });

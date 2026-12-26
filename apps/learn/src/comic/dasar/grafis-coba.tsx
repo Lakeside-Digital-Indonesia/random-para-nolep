@@ -20,13 +20,13 @@ const cause = ["GPU yang lebih besar selalu mengurangi giliran.", "Lihat apakah 
 /* 1. Who prepares, who works out the pixels. */
 
 const helper = (): Experiment => ({
-  ask: "Di HP ada [GPU]. Di simulasi ini ia mengerjakan 8 piksel tiap giliran.", task: "[CPU] menyiapkan instruksinya dulu. Itu perlu 2 giliran.",
+  ask: "Di HP ada [GPU]. Di simulasi ini ia mengerjakan 8 piksel tiap giliran.", more: "[CPU] menyiapkan instruksinya dulu. Itu perlu 2 giliran.",
   display: field(0, 0, 0, "Belum dikerjakan"), says: "Ada yang bantu!",
   moves: [{ label: "Siapkan instruksi", next: () => ({
-    feedback: "seen", ask: "CPU menyiapkan instruksi: semua piksel, tambah 50. Sudah 2 giliran.", task: "Belum ada piksel yang berubah. Sekarang GPU bisa mulai.",
+    feedback: "seen", ask: "CPU menyiapkan instruksi: semua piksel, tambah 50. Sudah 2 giliran.", more: "Belum ada piksel yang berubah. Sekarang GPU bisa mulai.",
     display: field(0, SETUP, 0, "Instruksi siap"), says: "Kok belum berubah?",
     moves: [{ label: "Jalankan GPU", next: () => ({
-      feedback: "seen", ask: `GPU menyelesaikan ${ALL} piksel dalam 4 giliran. Dengan persiapannya, totalnya ${shared(ALL)}.`, task: "CPU asli juga bisa mengerjakan beberapa sekaligus, tapi GPU dibuat untuk jauh lebih banyak.",
+      feedback: "seen", ask: `GPU menyelesaikan ${ALL} piksel dalam 4 giliran. Dengan persiapannya, totalnya ${shared(ALL)}.`, more: "CPU asli juga bisa mengerjakan beberapa sekaligus, tapi GPU dibuat untuk jauh lebih banyak.",
       display: field(ALL, shared(ALL), MANY, "Semua selesai"), says: "Terang semua!",
       moves: [{ label: "Bagi tugasnya", next: () => quiz(jobs, "CPU menyiapkan instruksi, GPU menghitung banyak piksel, layar menampilkan hasilnya.", jobRight) }],
     }) }],
@@ -42,7 +42,7 @@ const jobs = [
   job("Dini menekan tombol lompat. Harus ditentukan dulu apa yang akan digambar.", 0, ["", "GPU baru bekerja sesudah instruksinya siap.", "Layar cuma menampilkan. Ia tidak menentukan gambarnya."], "CPU menyiapkan apa yang akan digambar.", "Lompat, Moci!"),
   job("Semua bilangan piksel sudah dihitung. Sekarang gambarnya harus terlihat.", 2, ["Tugas CPU sudah selesai sejak instruksinya siap.", "Tugas GPU sudah selesai, pikselnya sudah dihitung.", ""], "Layar menampilkan bilangan itu sebagai warna.", "Mana gambarnya?"),
 ];
-const jobRight = (now: Round): Experiment => ({ ask: now.found, task: "Urutannya: CPU menyiapkan, GPU menghitung, layar menampilkan.", display: sheet([["CPU", "menyiapkan"], ["GPU", "menghitung piksel"], ["Layar", "menampilkan"]], [], ["Bagian HP"]), says: "Kerja bareng.", complete: true });
+const jobRight = (now: Round): Experiment => ({ ask: now.found, more: "Urutannya: CPU menyiapkan, GPU menghitung, layar menampilkan.", display: sheet([["CPU", "menyiapkan"], ["GPU", "menghitung piksel"], ["Layar", "menampilkan"]], [], ["Bagian HP"]), says: "Kerja bareng.", complete: true });
 
 /* 2. Count the turns, and why they can be shared. */
 
@@ -53,7 +53,7 @@ function tally(pixels: number, says: string, spot: 0 | 1 | 2): Round {
     found: `${pixels} ÷ 8 = ${sum-SETUP} giliran, ditambah 2 jadi ${sum}.`, choices: [...others.slice(0, spot), right(`${sum} giliran`), ...others.slice(spot)] };
 }
 const tallies = () => quiz([tally(48, "Lebih besar, nih.", 1), tally(16, "Yang ini kecil.", 0), tally(24, "Kalau segini?", 2)], "Bagi jumlah piksel dengan 8. Lalu tambahkan 2 giliran untuk menyiapkan.", tallyRight);
-const tallyRight = (now: Round): Experiment => ({ ask: now.found, task: "Delapan piksel selesai dalam giliran yang sama.", display: now.after, says: "Pas!", moves: [{ label: "Cari sebabnya", next: () => why(now) }] });
+const tallyRight = (now: Round): Experiment => ({ ask: now.found, more: "Delapan piksel selesai dalam giliran yang sama.", display: now.after, says: "Pas!", moves: [{ label: "Cari sebabnya", next: () => why(now) }] });
 function why(now: Round, slip?: string): Experiment {
   const no = (label: string, miss: string) => ({ label, assessment: { thought: free[0], truth: free[1] }, next: () => why(now, miss) });
   return {
@@ -61,7 +61,7 @@ function why(now: Round, slip?: string): Experiment {
     moves: [
       no("Bilangannya sama semua", "Bilangannya berbeda-beda. Yang sama cuma instruksinya: tambah 50."),
       { label: "Tidak saling menunggu", assessment: "correct", next: () => ({
-        ask: "Tiap piksel cukup memakai bilangannya sendiri. Tidak perlu hasil dari piksel lain.", task: "Karena itu urutannya bebas, dan boleh dikerjakan bersamaan.", display: now.after, says: "Bebas urutan.", complete: true,
+        ask: "Tiap piksel cukup memakai bilangannya sendiri. Tidak perlu hasil dari piksel lain.", more: "Karena itu urutannya bebas, dan boleh dikerjakan bersamaan.", display: now.after, says: "Bebas urutan.", complete: true,
       }) },
       no("GPU tidak menghitung", "GPU tetap menghitung, delapan piksel tiap giliran."),
     ],
@@ -81,7 +81,7 @@ const picks = () => quiz([
   choose(40, "Latar game berganti jadi siang.", "Ganti latar!", ["CPU perlu satu giliran untuk tiap piksel, jadi 40.", "", "Hitung dua-duanya. CPU 40 giliran, GPU 2 + 5."]),
   choose(3, "Kumis Moci bergerak.", "Kumisnya goyang.", ["CPU 3 giliran, dan GPU juga 2 + 1.", "GPU 2 + 1 giliran, dan CPU juga 3.", ""]),
 ], "Untuk CPU, hitung satu giliran tiap piksel. Untuk GPU, bagi dengan 8, bulatkan ke atas, lalu tambah 2.", pickRight);
-const pickRight = (now: Round): Experiment => ({ ask: now.found, task: "GPU tidak selalu lebih singkat. Untuk pekerjaan kecil, menyiapkannya bisa lebih lama dari mengerjakannya.", display: now.after, says: "Tergantung, ya.",
+const pickRight = (now: Round): Experiment => ({ ask: now.found, more: "GPU tidak selalu lebih singkat. Untuk pekerjaan kecil, menyiapkannya bisa lebih lama dari mengerjakannya.", display: now.after, says: "Tergantung, ya.",
   moves: [{ label: "Hitung pantulan bola", next: () => quiz(balls, "Cari yang bahannya sudah ada. Pantulan kedua baru bisa dihitung sesudah pantulan pertama ketahuan.", ballRight) }] });
 const HOPS = 4;
 /** Heights of balls after each hop, half of the one before. What is not known yet is a question. */
@@ -104,12 +104,12 @@ const balls = [
   ball(3, "Tiga bola!", [[12, "Pantulan kedua tiap bola perlu hasil pantulan pertamanya."], [3], [8, "Tempatnya memang 8, tapi bahannya baru ada untuk 3."]]),
   ball(4, "Tambah lagi.", [[8, "Tempatnya memang 8, tapi bahannya baru ada untuk 4."], [1, "Tiap bola punya urutannya sendiri, jadi empat bola tidak saling menunggu."], [4]]),
 ];
-const ballRight = (now: Round): Experiment => ({ ask: now.found, task: `Untuk satu bola, ${HOPS} pantulan tetap ${HOPS} giliran, ditambah 2 untuk menyiapkan GPU. CPU sendiri cukup ${HOPS} giliran.`, display: now.after, says: "Harus satu-satu.", complete: true });
+const ballRight = (now: Round): Experiment => ({ ask: now.found, more: `Untuk satu bola, ${HOPS} pantulan tetap ${HOPS} giliran, ditambah 2 untuk menyiapkan GPU. CPU sendiri cukup ${HOPS} giliran.`, display: now.after, says: "Harus satu-satu.", complete: true });
 
 /* 4. A new case: which rule has to go in order, and what a larger GPU changes. */
 
 const effects = (): Experiment => ({
-  ask: "Kasus baru, aplikasi foto Raka. Tiap efek punya aturan untuk menghitung bilangan baru sebuah piksel.", task: "Ada aturan yang memakai hasil di kiri, yaitu bilangan baru piksel di sebelah kirinya.",
+  ask: "Kasus baru, aplikasi foto Raka. Tiap efek punya aturan untuk menghitung bilangan baru.", more: "Hasil di kiri berarti bilangan baru piksel di sebelah kirinya.",
   display: sheet([["Efek terang", "bilangan + 20"], ["Efek seret", "hasil di kiri + 20"]], [], ["Aturan tiap piksel"]), says: "Efeknya banyak.",
   moves: [{ label: "Buka daftar efek", next: () => quiz(rules, "Cari aturan yang memerlukan hasil piksel lain. Aturan yang cuma memakai bilangannya sendiri tidak perlu menunggu.", ruleRight) }],
 });
@@ -119,7 +119,7 @@ function rule(list: [string, string, string], says: string): Round {
     choices: rows.map(([name, text], i) => i === spot ? right(name) : wrong(name, `Aturannya “${text}”. Itu tidak memerlukan hasil piksel lain.`, chain)) };
 }
 const rules = [rule(["bilangan + 20", "hasil di kiri + 10", "255 − bilangan"], "Yang mana, ya?"), rule(["hasil di kiri ÷ 2", "bilangan × 2", "selalu 0"], "Efek lain lagi."), rule(["255 − bilangan", "bilangan ÷ 2", "hasil di kiri + 5"], "Coba yang ini.")];
-const ruleRight = (now: Round): Experiment => ({ ask: now.found, task: "Dua efek lainnya bisa dikerjakan di delapan piksel sekaligus.", display: now.after, says: "Ketemu!",
+const ruleRight = (now: Round): Experiment => ({ ask: now.found, more: "Dua efek lainnya bisa dikerjakan di delapan piksel sekaligus.", display: now.after, says: "Ketemu!",
   moves: [{ label: "Coba GPU lebih besar", next: () => quiz(causes, "Bandingkan gilirannya. Kalau tetap, lihat apakah pikselnya sudah muat atau harus menunggu.", causeRight) }] });
 const LABELS = ["Tidak saling menunggu", "Sudah muat sekaligus", "Harus berurutan"];
 function reason(what: string, pixels: number, chained: boolean, ask: string, misses: string[], spot: 0 | 1 | 2, found: string, says: string): Round {
@@ -132,6 +132,6 @@ const causes = [
   reason("Efek terang", 64, false, "Efek terang memakai bilangan piksel itu sendiri.", ["", "64 piksel belum muat sekaligus, bahkan di GPU 16 piksel.", "Tidak ada piksel yang memerlukan hasil piksel lain."], 0, "Pikselnya banyak dan tidak saling menunggu, jadi tempat tambahan terpakai.", "Yang ini berkurang!"),
   reason("Efek terang", 8, false, "Efek terang memakai bilangan piksel itu sendiri.", ["Benar tidak saling menunggu, tapi itu tidak menjelaskan kenapa gilirannya tetap.", "", "Tidak ada piksel yang memerlukan hasil piksel lain."], 1, "Delapan piksel sudah selesai dalam satu giliran, jadi tidak bisa lebih singkat.", "Gambarnya kecil."),
 ];
-const causeRight = (now: Round): Experiment => ({ ask: now.found, task: "Sebelum bilang GPU membantu, cek dua hal: pikselnya banyak, dan tidak saling menunggu.", display: now.after, says: "Jadi tahu bedanya.", complete: true });
+const causeRight = (now: Round): Experiment => ({ ask: now.found, more: "Sebelum bilang GPU membantu, cek dua hal: pikselnya banyak, dan tidak saling menunggu.", display: now.after, says: "Jadi tahu bedanya.", complete: true });
 
 export const GrafisCoba = trials("coba", 1, helper, tallies, picks, effects);

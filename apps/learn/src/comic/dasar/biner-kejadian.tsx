@@ -27,11 +27,11 @@ export function lamps(value: number, { size = 4, of = "kue", line, plain, legend
 /** One lamp for one cake runs out at four, which is why the lamps get a meaning of their own next. */
 const three = (): Experiment => ({
   ask: "Dini membuat kue di dapur. Raka menjualnya di toko. Papan dengan empat lampu memberi tahu Raka jumlah kuenya.",
-  task: "Satu lampu nyala berarti 1 kue. Sekarang ada 3 kue.",
+  more: "Satu lampu nyala berarti 1 kue. Sekarang ada 3 kue.",
   display: lamps(7, { plain: true, line: "3 kue" }), says: "Kuenya baru matang.",
   moves: [{ label: "Tambah 2 kue", next: () => ({
     feedback: "seen", mood: "Kaget", ask: "Sekarang ada 5 kue. Lampunya cuma empat, jadi Raka mengira ada 4 kue.",
-    task: "Papannya tetap empat lampu. Supaya bisa menulis 5, arti tiap lampunya yang diganti.",
+    more: "Papannya tetap empat lampu. Supaya bisa menulis 5, arti tiap lampunya yang diganti.",
     display: lamps(15, { plain: true, line: "Ada 5, terbaca 4" }), says: "Yang satu nggak kelihatan.", complete: true, go: "Ganti arti lampunya",
   }) }],
 });

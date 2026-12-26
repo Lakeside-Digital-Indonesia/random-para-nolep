@@ -17,13 +17,13 @@ export function field(done: number, turns: number, last: number, legend: string)
 }
 
 const night = (): Experiment => ({
-  ask: `Latar game Dini terlalu gelap. Latarnya ${ALL} piksel, dan tiap bilangan harus ditambah ${MORE}.`, task: "[CPU] mengerjakannya satu piksel tiap giliran.",
+  ask: `Latar game Dini terlalu gelap. Latarnya ${ALL} piksel, dan tiap bilangan harus ditambah ${MORE}.`, more: "[CPU] mengerjakannya satu piksel tiap giliran.",
   display: field(0, 0, 0, "Belum dikerjakan"), says: "Gelap banget.",
   moves: [{ label: "Kerjakan 1 piksel", next: () => ({
-    feedback: "seen", ask: `Piksel pertama dari ${before(0)} jadi ${before(0) + MORE}. Itu satu giliran.`, task: "Piksel lain belum berubah.",
+    feedback: "seen", ask: `Piksel pertama dari ${before(0)} jadi ${before(0) + MORE}. Itu satu giliran.`, more: "Piksel lain belum berubah.",
     display: field(1, 1, 1, "1 piksel selesai"), says: "Baru satu.",
     moves: [{ label: "Kerjakan 7 lagi", next: () => ({
-      feedback: "seen", mood: "Kaget", ask: "Sudah 8 giliran, dan baru 8 piksel yang selesai.", task: `Masih ada ${ALL-8} piksel. Kalau satu per satu, semuanya perlu ${ALL} giliran.`,
+      feedback: "seen", mood: "Kaget", ask: "Sudah 8 giliran, dan baru 8 piksel yang selesai.", more: `Masih ada ${ALL-8} piksel. Kalau satu per satu, semuanya perlu ${ALL} giliran.`,
       display: field(8, 8, 7, "8 piksel selesai"), says: "Lama, dong.", complete: true, go: "Cari bantuan",
     }) }],
   }) }],

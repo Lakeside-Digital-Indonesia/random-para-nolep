@@ -1,4 +1,5 @@
 import { trials } from "../../lessons/dasar";
+import type { Told } from "../../lessons/Experiment";
 import type { Display, Experiment } from "../../lessons/Experiment";
 import { path } from "./io-kejadian";
 
@@ -59,17 +60,17 @@ export function wire(flow: Flow, asked = false): Display {
 
 const tried = (app: string, does: string) => path([{ name: "Layar sentuh", found: "terasa", live: true }, { name: app, found: does, live: true }, { name: "Speaker", found: "senyap" }]);
 
-const scenes: [Display, boolean, string, string, string, string][] = [
-  [tried("Piano", "bunyikan do"), false, "HP Dini tidak dibisukan. Ia menyentuh tuts piano: tuts menyala, tapi senyap.", "Buka aplikasi lagu, lalu coba di sana.", "Padahal nggak bisu.", "Buka aplikasi lagu"],
-  [tried("Lagu", "putar lagu"), true, "Aplikasi lagu memutar lagunya. Tetap senyap.", "Coba satu lagi: buka aplikasi video.", "Lagunya jalan, lho.", "Buka aplikasi video"],
-  [tried("Video", "putar video"), true, "Videonya jalan dan gambarnya bergerak. Tetap senyap.", "Tiga aplikasi sudah dicoba, semuanya senyap. Lanjut untuk melihat ke dalam HP.", "Semuanya sepi.", ""],
+const scenes: [Display, boolean, string, Told, string, string][] = [
+  [tried("Piano", "bunyikan do"), false, "HP Dini tidak dibisukan. Ia menyentuh tuts piano: tuts menyala, tapi senyap.", { task: "Buka aplikasi lagu, lalu coba di sana." }, "Padahal nggak bisu.", "Buka aplikasi lagu"],
+  [tried("Lagu", "putar lagu"), true, "Aplikasi lagu memutar lagunya. Tetap senyap.", { task: "Coba satu lagi: buka aplikasi video." }, "Lagunya jalan, lho.", "Buka aplikasi video"],
+  [tried("Video", "putar video"), true, "Videonya jalan dan gambarnya bergerak. Tetap senyap.", { more: "Tiga aplikasi sudah dicoba, semuanya senyap.", task: "Lanjut untuk melihat ke dalam HP." }, "Semuanya sepi.", ""],
 ];
 
 /** Three apps that do their part, and one silence. Nothing is asked yet. */
 function scene(i: number): Experiment {
-  const [display, seen, ask, task, says, label] = scenes[i]!, last = i === scenes.length - 1;
+  const [display, seen, ask, told, says, label] = scenes[i]!, last = i === scenes.length - 1;
   return {
-    feedback: seen ? "seen" : null, mood: last ? "Bingung" : "Biasa", ask, task, says, display,
+    feedback: seen ? "seen" : null, mood: last ? "Bingung" : "Biasa", ask, ...told, says, display,
     ...(last ? { complete: true } : { moves: [{ label, next: () => scene(i + 1) }] }),
   };
 }

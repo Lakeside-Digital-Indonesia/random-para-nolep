@@ -12,15 +12,16 @@ require("./main-dasar.cjs")(process.env.DASAR_PORT, "byte", ["biner"], [async (t
   assert.match(await drawn(), /10 terbaca Dini 2\. 111 terbaca Raka 7/);
   await tap("Buat aturan panjangnya");
 
-  // 1/4. Sixteen bits without a mark between them. The drawing may not say where the second byte starts.
+  // 1/4. The rule is shown with a line for each byte. After that they lie in one row, and a bracket says which byte is which.
+  assert.equal(await drawn(), "Bit 00000101, 00000011.");
   await tap("Baca per delapan bit");
   await tap("Baca deretan lain");
-  assert.equal(await drawn(), "Deretan bit 0000011000001001.");
+  assert.equal(await drawn(), "Byte 1: 00000110. Byte 2: 00001001.");
   await tap("15 stiker");
   await tap("Coba yang lain");
   await tap("10 stiker");
   await tap("Minta petunjuk");
-  assert.match(await status(), /Hitung delapan bit dari kiri/);
+  assert.match(await status(), /mulai dari kanan: 1, 2, 4, 8/);
   await tap("Coba yang lain");
   await tap("12 stiker");
   await tap("Lanjut");

@@ -1,5 +1,6 @@
 import { type ReactNode, useLayoutEffect, useRef } from "react";
 import { trials } from "../../lessons/dasar";
+import type { Told } from "../../lessons/Experiment";
 import type { Display, Experiment } from "../../lessons/Experiment";
 import { motionLoop } from "../../lib/motion";
 import { type Palette, usePalette } from "../../lib/palette";
@@ -135,29 +136,29 @@ const BONUS = { store: 6, extra: 2, screen: 6 };
 
 /** One press, one step. The words say the value and the instruction of the moment, so nothing depends on the dots. */
 function walk(at: number): Experiment {
-  const read = { a: 6, b: 2 }, steps: [ask: string, task: string, says: string, go: string, display: Display][] = [
+  const read = { a: 6, b: 2 }, steps: [ask: string, told: Told, says: string, go: string, display: Display][] = [
     ["Bagian HP yang menjalankan [instruksi] disebut [CPU].",
-      "Tekan “Baca nilai”. Titik tadi mewakili nilai, jadi enam titik kini ditulis 6.", "Pelan-pelan, ya.", "Baca nilai",
+      { more: "Titik tadi mewakili nilai, jadi enam titik kini ditulis 6.", task: "Tekan “Baca nilai”." }, "Pelan-pelan, ya.", "Baca nilai",
       trace(BONUS)],
     ["CPU membaca dua nilai: catatan poin 6 dan poin baru 2. Belum ada yang dihitung.",
-      "Tekan “Ambil instruksi”. Lihat tanda yang muncul di antara 6 dan 2.", "Baru dibaca.", "Ambil instruksi",
+      { task: "Tekan “Ambil instruksi”, dan lihat tanda yang muncul di antara 6 dan 2." }, "Baru dibaca.", "Ambil instruksi",
       trace({ ...BONUS, cpu: read }, "Baru", { fresh: "cpu", fly: [{ from: "store", to: "cpu", count: 6, tone: "--accent" }, { from: "extra", to: "cpu", count: 2, tone: "--signal" }] })],
     ["Game memberi instruksi tambah. Nilainya masih 6 dan 2.",
-      "Tekan “Hitung” supaya CPU menjalankan instruksi itu.", "Tambah, ya.", "Hitung",
+      { task: "Tekan “Hitung” supaya CPU menjalankan instruksi itu." }, "Tambah, ya.", "Hitung",
       trace({ ...BONUS, cpu: { ...read, op: "+" } }, "Baru", { fresh: "cpu" })],
     ["CPU menghitung 6 + 2 = 8. Hasil itu baru ada di CPU. Catatan dan layar masih 6.",
-      "Tekan “Catat hasil” supaya game mengingatnya.", "Layarku masih enam.", "Catat hasil",
+      { task: "Tekan “Catat hasil” supaya game mengingatnya." }, "Layarku masih enam.", "Catat hasil",
       trace({ ...BONUS, cpu: { ...read, op: "+", result: 8 } }, "Baru", { fresh: "cpu" })],
     ["Catatan poin diganti jadi 8. Layar belum ikut, masih 6.",
-      "Tekan “Tampilkan” supaya layar membaca catatan.", "Sedikit lagi.", "Tampilkan",
+      { task: "Tekan “Tampilkan” supaya layar membaca catatan." }, "Sedikit lagi.", "Tampilkan",
       trace({ ...BONUS, store: 8, cpu: { ...read, op: "+", result: 8 } }, "Baru", { fresh: "store", fly: [{ from: "cpu", to: "store", count: 8, tone: "--accent" }] })],
     ["Layar membaca catatan dan menampilkan 8. Urutannya: baca, ambil instruksi, hitung, catat, tampilkan.",
-      "Tekan “Ronde baru” untuk mencoba instruksi lain.", "Delapan!", "Ronde baru",
+      { task: "Tekan “Ronde baru” untuk mencoba instruksi lain." }, "Delapan!", "Ronde baru",
       trace({ store: 8, extra: 2, cpu: { ...read, op: "+", result: 8 }, screen: 8 }, "Baru", { fresh: "screen", fly: [{ from: "store", to: "screen", count: 8, tone: "--accent" }] })],
   ];
-  const [ask, task, says, go, display] = steps[at]!;
+  const [ask, told, says, go, display] = steps[at]!;
   return {
-    feedback: at ? "seen" : null, mood: at === 5 ? "Senang" : "Biasa", ask, task, says, display,
+    feedback: at ? "seen" : null, mood: at === 5 ? "Senang" : "Biasa", ask, ...told, says, display,
     moves: [{ label: go, next: () => at === 5 ? predict() : walk(at + 1) }],
   };
 }
@@ -175,7 +176,7 @@ function predict(): Experiment {
     display: trace({ ...BONUS, cpu: { a: 6, b: 2, op: "−" } }), says: "Sekarang kurang.",
     moves: [8, 4, 6].map(n => ({ label: "Hasil " + n, assessment: wrong[n] ?? "correct" as const, next: (): Experiment => ({
       ask: "CPU menghitung 6 − 2 = 4. Catatan dan layar masih 6.",
-      task: "Tekan “Bandingkan”. Ronde tadi, dengan 6 dan 2 juga, hasilnya 8.",
+      more: "Ronde tadi, dengan 6 dan 2 juga, hasilnya 8.", task: "Tekan “Bandingkan”.",
       display: trace({ ...BONUS, cpu: { a: 6, b: 2, op: "−", result: 4 } }, "Baru", { fresh: "cpu" }), says: n === 4 ? "Tepat empat." : "Ternyata empat.",
       moves: [{ label: "Bandingkan", next: () => why("Apa bedanya?") }],
     }) })),
@@ -187,7 +188,7 @@ function why(says: string, slip?: string): Experiment {
   const again = (text: string) => () => why("Bukan itu.", text);
   return {
     ask: slip ?? "Dua ronde membaca 6 dan 2. Tadi hasilnya 8, sekarang 4.",
-    task: slip ? "Bandingkan isi CPU dengan ronde tadi: 6 + 2 = 8." : "Pilih bagian yang membuat hasilnya berbeda.",
+    more: slip && "Di ronde tadi isinya 6 + 2 = 8.", task: "Pilih bagian yang membuat hasilnya berbeda.",
     display: trace({ ...BONUS, cpu: { a: 6, b: 2, op: "−", result: 4 } }), says,
     moves: [
       { label: "Nilai yang dibaca", assessment: {
@@ -200,7 +201,7 @@ function why(says: string, slip?: string): Experiment {
       }, next: again("CPU tidak menebak. Ia hanya menjalankan apa yang diberikan game.") },
       { label: "Instruksi yang diambil", assessment: "correct", next: () => ({
         ask: "Instruksinya yang berbeda. Dengan 6 dan 2, tambah menghasilkan 8 dan kurang menghasilkan 4.",
-        task: "CPU tidak memilih sendiri. Game menentukan instruksinya, lalu CPU menjalankannya.",
+        more: "CPU tidak memilih sendiri. Game menentukan instruksinya, lalu CPU menjalankannya.",
         display: trace({ ...BONUS, cpu: { a: 6, b: 2, op: "−", result: 4 } }), says: "CPU nurut saja.", complete: true,
       }) },
     ],
@@ -231,7 +232,7 @@ function choose(misses: number, hinted = false): Experiment {
       })),
       ...(misses >= 2 && !hinted ? [{ label: "Minta petunjuk", assessment: "hint" as const, next: () => ({
         ask: "Lihat kejadiannya dulu. Sesudah ini, poin Dini harusnya naik atau turun?",
-        task: "Kembali ke ronde ini. Tambah menaikkan nilai, kurang menurunkannya.",
+        more: "Kembali ke ronde ini. Tambah menaikkan nilai, kurang menurunkannya.",
         display: trace({ store, extra, screen: store }, name, { look: "extra" }), says: "Hmm, yang mana?",
         moves: [{ label: "Kembali ke ronde", next: () => choose(misses, true) }],
       }) }] : []),
@@ -245,12 +246,12 @@ function ran(misses: number, picked: Op, hinted: boolean): Experiment {
   const done = "CPU menjalankan instruksi " + opName[picked] + ": " + store + " " + picked + " " + extra + " = " + result + ". ";
   if (picked === op) return {
     ask: done + "Catatan dan layar ikut jadi " + result + ".",
-    task: op === "+" ? "Poinnya bertambah, jadi instruksinya tambah. Game yang memilih, CPU yang menjalankan." : "Belanja mengurangi poin, jadi instruksinya kurang. Game yang memilih, CPU yang menjalankan.",
+    more: op === "+" ? "Poinnya bertambah, jadi instruksinya tambah. Game yang memilih, CPU yang menjalankan." : "Belanja mengurangi poin, jadi instruksinya kurang. Game yang memilih, CPU yang menjalankan.",
     display, says: op === "+" ? "Naik!" : "Sisa " + result + ".", complete: true,
   };
   return {
     ask: done + what + ", tapi poinnya malah " + (picked === "+" ? "naik." : "turun."),
-    task: "Coba ronde lain. CPU tidak tahu kejadiannya, jadi pilih dari apa yang dialami Dini.",
+    more: "CPU tidak tahu kejadiannya, jadi pilih dari apa yang dialami Dini.", task: "Coba ronde lain.",
     display, says: picked === "+" ? "Kok malah naik?" : "Kok malah turun?",
     moves: [{ label: "Ronde lain", next: () => choose(misses + 1, hinted) }],
   };
@@ -284,7 +285,8 @@ function inspect(round: Round, seen: Part[] = [], slip?: string): Experiment {
   return {
     feedback: slip ? undefined : last ? "seen" : null,
     ask: slip ?? (last ? found : start),
-    task: slip ? "Urutkan dari CPU ke layar. Pilih bagian pertama yang angkanya bukan 8."
+    more: slip && "Urutkan dari CPU ke layar.",
+    task: slip ? "Pilih bagian pertama yang angkanya bukan 8."
       : open.length === 2 ? "Periksa isi CPU dan catatan poin sebelum menyimpulkan."
       : open.length ? "Periksa juga " + (open[0] === "cpu" ? "isi CPU." : "catatan poin.")
       : "Pilih bagian pertama yang angkanya tidak cocok dengan 8.",
@@ -302,18 +304,18 @@ function located(round: Round): Experiment {
   const { now } = rounds[round];
   if (round === "B") return {
     ask: "Game memberi instruksi kurang, padahal Dini mendapat poin. CPU menjalankannya: 7 − 1 = 6.",
-    task: "Buka kasus toko. Layar dua ronde tadi sama-sama 6, tapi salahnya di tempat berbeda.",
+    more: "Layar dua ronde tadi sama-sama 6, tapi salahnya di tempat berbeda.", task: "Buka kasus toko.",
     display: trace(now, "Baru", { fresh: "cpu" }), says: "Layarnya sama, lho.",
     moves: [{ label: "Buka kasus toko", next: () => stock(0) }],
   };
   return {
     ask: "Hitungan dan catatan sudah 8. Hanya layar yang masih menampilkan angka lama.",
-    task: "Tekan “Tampilkan ulang”. Jangan hitung lagi, karena 2 poin itu sudah tercatat.",
+    more: "Jangan hitung lagi, karena 2 poin itu sudah tercatat.", task: "Tekan “Tampilkan ulang”.",
     display: trace(now, "Baru", { fresh: "screen" }), says: "Layarnya telat.",
     moves: [{ label: "Tampilkan ulang", next: () => ({
       feedback: "seen", mood: "Senang",
       ask: "Layar membaca catatan dan menampilkan 8. Tidak ada yang dihitung ulang, jadi 2 poin itu tidak masuk dua kali.",
-      task: "Buka ronde B. Layarnya juga pernah menampilkan 6.",
+      more: "Layarnya juga pernah menampilkan 6.", task: "Buka ronde B.",
       display: trace({ ...now, screen: 8 }, "Baru", { fresh: "screen", fly: [{ from: "store", to: "screen", count: 8, tone: "--accent" }] }), says: "Nah, delapan.",
       moves: [{ label: "Buka ronde B", next: () => inspect("B") }],
     }) }],
@@ -334,11 +336,11 @@ const fixes: [Fix, string][] = [["show", "Tampilkan ulang catatan"], ["again", "
 function limits(display: Display): Experiment {
   return {
     ask: "Angka dan titik di gambar hanya mewakili nilai, bukan sinyal satu per satu.",
-    task: "Di HP sungguhan, satu kejadian begini dikerjakan lewat banyak instruksi kecil.",
+    more: "Di HP sungguhan, satu kejadian begini dikerjakan lewat banyak instruksi kecil.",
     display, says: "Oh, begitu.", complete: true,
   };
 }
-const CLOSE = "Tekan “Tutup kasus”. Ada satu catatan soal gambarnya.";
+const CLOSE = { more: "Ada satu catatan soal gambarnya.", task: "Tekan “Tutup kasus”." };
 
 function stock(misses: number): Experiment {
   const { said, old, extra, name, fault } = cases[misses % cases.length]!, kept = old + extra;
@@ -360,7 +362,7 @@ function repair(misses: number, fix: Fix): Pick<Move, "assessment" | "next"> {
       { fresh: "screen", fly: [{ from: "store", to: "screen", count: kept, tone: "--accent" }] });
     if (fault === "screen") return { assessment: "correct", next: () => ({
       ask: "Penghitung membaca catatan dan menampilkan " + kept + ". Tidak ada yang dihitung lagi, jadi " + extra + " buku itu tidak masuk dua kali.",
-      task: CLOSE, display, says: "Stoknya pas.",
+      ...CLOSE, display, says: "Stoknya pas.",
       moves: [{ label: "Tutup kasus", next: () => limits(trace({ store: kept, extra, cpu: { a: old, b: extra, op: "+", result: kept }, screen: kept }, name)) }],
     }) };
     return { assessment: {
@@ -368,7 +370,7 @@ function repair(misses: number, fix: Fix): Pick<Move, "assessment" | "next"> {
       truth: "Layar sudah sama dengan catatan, yaitu " + kept + ". Yang salah hitungannya: tambah dipakai saat buku terjual.",
     }, next: () => ({
       ask: "Penghitung membaca catatan lagi dan tetap menampilkan " + kept + ". Catatannya sendiri yang keliru.",
-      task: "Coba kasus lain. Cari angka pertama yang tidak cocok, mulai dari CPU.",
+      task: "Coba kasus lain, dan cari angka pertama yang tidak cocok, mulai dari CPU.",
       display, says: "Masih sama.", moves: [other],
     }) };
   }
@@ -383,7 +385,7 @@ function repair(misses: number, fix: Fix): Pick<Move, "assessment" | "next"> {
     }, next: () => ({
       ask: "Instruksi tambah jalan lagi dari catatan: " + kept + " + " + extra + " = " + twice + ". " +
         (fault === "screen" ? "Buku yang datang hanya " + extra + ", tapi stok naik " + 2*extra + "." : "Makin jauh dari " + right + "."),
-      task: fault === "screen" ? "Coba kasus lain. Sebelum menghitung lagi, cek dulu apakah catatannya sudah benar." : "Coba kasus lain. Lihat dulu apakah instruksinya cocok dengan kejadiannya.",
+      task: fault === "screen" ? "Coba kasus lain, dan cek dulu apakah catatannya sudah benar." : "Coba kasus lain, dan lihat dulu apakah instruksinya cocok dengan kejadiannya.",
       display: trace({ store: twice, extra, cpu: { a: kept, b: extra, op: "+", result: twice }, screen: twice }, name, { fresh: "cpu" }),
       says: "Kebanyakan!", moves: [other],
     }) };
@@ -392,7 +394,7 @@ function repair(misses: number, fix: Fix): Pick<Move, "assessment" | "next"> {
   const redone = "Instruksi diganti kurang dan dihitung dari stok awal: " + old + " − " + extra + " = " + swapped + ". ";
   if (fault === "cpu") return { assessment: "correct", next: () => ({
     ask: redone + "Catatan dan penghitung ikut jadi " + swapped + ".",
-    task: CLOSE, display, says: "Stoknya pas.",
+    ...CLOSE, display, says: "Stoknya pas.",
     moves: [{ label: "Tutup kasus", next: () => limits(trace({ store: swapped, extra, cpu: { a: old, b: extra, op: "−", result: swapped }, screen: swapped }, name)) }],
   }) };
   return { assessment: {
@@ -400,7 +402,7 @@ function repair(misses: number, fix: Fix): Pick<Move, "assessment" | "next"> {
     truth: "Tambah sudah cocok untuk buku yang datang, dan hasilnya " + kept + " sudah tercatat. Yang tertinggal hanya layar.",
   }, next: () => ({
     ask: redone + "Bukunya datang, tapi stok malah turun.",
-    task: "Coba kasus lain. Lihat dulu apakah hitungan di CPU sudah cocok dengan kejadiannya.",
+    task: "Coba kasus lain, dan lihat dulu apakah hitungan di CPU sudah cocok.",
     display, says: "Lho, berkurang?", moves: [other],
   }) };
 }

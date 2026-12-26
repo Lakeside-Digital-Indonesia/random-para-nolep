@@ -10,7 +10,7 @@ const exact = ["Tinggi yang tercatat selalu tepat.", "Tingginya dibulatkan ke ti
 const WHISTLE = [2, 4, 6, 6, 5, 3, 1, 1, 2, 4, 6, 7, 6, 4, 2, 1, 2];
 function whistle(now: [per: number, bits: number, long: number], says: string, own: Pick<Variant, "choices" | "found" | "why" | "reasons">, row: number): Variant {
   const [per, bits, long] = now;
-  return { ask: "Peluit wasit yang sama direkam dua kali. Rekaman pertama 8 sampel per detik, 4 bit per sampel, 1 detik.", task: "Lihat rekaman kedua. Apa yang diganti?", says,
+  return { ask: "Peluit wasit yang sama direkam dua kali. Rekaman pertama 8 sampel per detik, 4 bit per sampel, 1 detik.", more: "Lihat rekaman kedua.", task: "Apa yang diganti?", says,
     before: plot(long > 1 ? [...WHISTLE, ...WHISTLE.slice(1)] : WHISTLE, { per: per*long, bits, played: true, legend: ["Rekaman kedua", `${long} detik`] }),
     after: sheet([["Sampel per detik", `8, lalu ${per}`], ["Bit per sampel", `4, lalu ${bits}`], ["Lama", `1, lalu ${long} detik`]], [row], ["Rekaman 1 dan 2"]), ...own };
 }
@@ -26,7 +26,7 @@ function clock(at: number, height: number, bits: number, says: string, own: Pick
 export const audioCases: Cases = [
   {
     hint: "Hitung titiknya dan lihat angka detiknya. Kalau titiknya tetap delapan, lihat apakah tingginya masih menempel di gelombang asli.",
-    same: { ask: "Suara Moci dan peluit diatur oleh hal yang sama.", task: "Sampel per detik, bit per sampel, dan lama rekaman bisa diganti sendiri-sendiri.", lesson: ["Suara Moci", "4, 8, 16", "sampel"], today: ["Peluit", "cari yang", "diganti"] },
+    same: { ask: "Suara Moci dan peluit diatur oleh hal yang sama.", more: "Sampel per detik, bit per sampel, dan lama rekaman bisa diganti sendiri-sendiri.", lesson: ["Suara Moci", "4, 8, 16", "sampel"], today: ["Peluit", "cari yang", "diganti"] },
     variants: [
       whistle([4, 4, 1], "Yang kedua lebih kasar.", {
         choices: [right("Sampel per detik"), wrong("Bit per sampel", "Tinggi titiknya masih tepat. Titiknya yang berkurang.", mixed), wrong("Lama rekaman", "Lamanya tetap 1 detik.", longer)],
@@ -44,7 +44,7 @@ export const audioCases: Cases = [
   },
   {
     hint: "Lihat apakah ada titik tepat di puncaknya. Kalau ada, lihat apakah tingginya ada di tingkat yang tersedia.",
-    same: { ask: "Puncak suara Moci dan detak jam bisa hilang dengan cara yang sama.", task: "HP hanya tahu tinggi pada waktu sampel, dibulatkan ke tingkat yang ada.", lesson: ["Suara Moci", "4 sampel:", "puncak hilang"], today: ["Detak jam", "ada titik di", "puncaknya?"] },
+    same: { ask: "Puncak suara Moci dan detak jam bisa hilang dengan cara yang sama.", more: "HP hanya tahu tinggi pada waktu sampel, dibulatkan ke tingkat yang ada.", lesson: ["Suara Moci", "4 sampel:", "puncak hilang"], today: ["Detak jam", "ada titik di", "puncaknya?"] },
     variants: [
       clock(3, 6, 4, "Tik!", {
         choices: [right("Tidak tercatat"), wrong("Tercatat tepat", "Tidak ada titik di puncaknya.", between), wrong("Tercatat, tapi bergeser", "Semua titiknya di 0. Detaknya sama sekali tidak ada.", exact)],

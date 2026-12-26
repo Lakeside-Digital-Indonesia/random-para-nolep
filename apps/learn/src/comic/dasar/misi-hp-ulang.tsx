@@ -27,7 +27,7 @@ function poster(work: string, disk: string, says: string, own: Pick<Variant, "ch
 export const misiHpCases: Cases = [
   {
     hint: "Hitung kotak kosong di tiap baris. Baris mana yang kurang untuk langkah yang gagal?",
-    same: { ask: "Gejalanya mirip, sebabnya bisa berbeda.", task: "Cari dulu ruang yang kurang. Kalau video harus dipindah, periksa salinannya sebelum menghapus.",
+    same: { ask: "Gejalanya mirip, sebabnya bisa berbeda.", more: "Cari dulu ruang yang kurang. Kalau video harus dipindah, periksa salinannya sebelum menghapus.",
       lesson: ["Foto gagal:", "simpanan", "penuh"], today: ["Rekam gagal:", "cek dua", "ruangnya"] },
     variants: [
       { ask: "Perekam (P) sudah terbuka. Rekaman perlu 3 kotak penyimpanan. Video (V) jangan sampai hilang.", task: "Apa yang kamu lakukan?", says: "Nggak mau tersimpan.", before: phone("PPPMM", "VVFFFFF"), after: phone("PPPMM", "FFFFFRRR"),
@@ -46,7 +46,7 @@ export const misiHpCases: Cases = [
   },
   {
     hint: "Bandingkan kotak kosong di baris atas dengan 4, dan di baris bawah dengan 2.",
-    same: { ask: "Tiap ruang dihitung sendiri.", task: "Atur hanya yang kurang, lalu cek lagi semua syaratnya.",
+    same: { ask: "Tiap ruang dihitung sendiri.", more: "Atur hanya yang kurang, lalu cek lagi semua syaratnya.",
       lesson: ["Rekam Moci:", "dua ruang", "kurang"], today: ["Buat poster:", "hitung dua", "ruangnya"] },
     variants: [
       poster("GGGMMFF", "UFFFFFF", "Mau bikin poster.", {

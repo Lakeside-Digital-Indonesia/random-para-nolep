@@ -62,7 +62,7 @@ const small = (): Experiment => ({
     feedback: "seen", ask: "Gambarnya tersusun dari petak. Satu petak cuma punya satu warna.", task: "Gambar ini lebarnya 5 petak dan tingginya 4 petak.",
     display: { ...picture(<Pixels rows={MOCI.map(line => line.map(grey))} x={105} y={6} size={42} />, "Wajah Moci dari 5 kali 4 petak."), legend: ["Diperbesar"] }, says: "Kotak-kotak semua!",
     moves: [{ label: "Lihat yang disimpan", next: () => ({
-      feedback: "seen", mood: "Kaget", ask: "HP menyimpan bilangan, satu untuk tiap petak.", task: "Petak di kolom 1, baris 1 berwarna hitam. Bilangannya 0.",
+      feedback: "seen", mood: "Kaget", ask: "HP menyimpan bilangan, satu untuk tiap petak.", more: "Petak di kolom 1, baris 1 berwarna hitam. Bilangannya 0.",
       display: both(MOCI, undefined, [1, 1]), says: "Moci jadi bilangan?", complete: true, go: "Ubah bilangannya",
     }) }],
   }) }],

@@ -23,7 +23,7 @@ const room = (ask: string, says: string, state: State, to: State, look: Part[], 
 export const aplikasiCases: Cases = [
   {
     hint: "Lihat kolom File dulu. Kalau tidak ada, pasang ulang. Kalau ada, lihat kolom Ikon.",
-    same: { ask: "Arisan dan Catur diperiksa dengan cara yang sama.", task: "Cek file-nya dulu, baru ikonnya. Pilih langkah yang paling sedikit.", lesson: ["Arisan", "file ada,", "ikon hilang"], today: ["Catur", "cek file,", "lalu ikon"] },
+    same: { ask: "Arisan dan Catur diperiksa dengan cara yang sama.", more: "Cek file-nya dulu, baru ikonnya. Pilih langkah yang paling sedikit.", lesson: ["Arisan", "file ada,", "ikon hilang"], today: ["Catur", "cek file,", "lalu ikon"] },
     variants: [
       chess("Catur ke mana?", on({ icon: false }), on({ icon: false, open: true }), ["open"], { found: "Catur dibuka dari daftar aplikasi.",
         choices: [wrong("Pasang ulang", "File-nya masih ada, jadi tidak perlu mengunduh lagi.", heavy), right("Buka dari daftar aplikasi"), wrong("Ketuk ikonnya", "Ikonnya tidak ada di layar utama.", icon)],
@@ -38,7 +38,7 @@ export const aplikasiCases: Cases = [
   },
   {
     hint: "Ruang penyimpanan dipakai file aplikasi. Lihat apakah file-nya bertambah, terhapus atau tetap.",
-    same: { ask: "Piano dan Karaoke memakai ruang penyimpanan lewat file-nya.", task: "Ruang kosong berubah kalau ada file yang disimpan atau dihapus.", lesson: ["Piano", "dicopot,", "ruang kosong"], today: ["Karaoke", "cek apakah", "file berubah"] },
+    same: { ask: "Piano dan Karaoke memakai ruang penyimpanan lewat file-nya.", more: "Ruang kosong berubah kalau ada file yang disimpan atau dihapus.", lesson: ["Piano", "dicopot,", "ruang kosong"], today: ["Karaoke", "cek apakah", "file berubah"] },
     variants: [
       room("Karaoke terpasang di HP Raka. Raka menghapus ikonnya dari layar utama.", "Hemat, dong?", on({}), on({ icon: false }), ["file"], { found: "Ruang kosongnya tetap.",
         choices: [wrong("Bertambah", "File Karaoke masih ada dan tetap memakai ruang.", tidy), right("Tetap"), wrong("Berkurang", "Tidak ada file baru yang disimpan.", icon)],

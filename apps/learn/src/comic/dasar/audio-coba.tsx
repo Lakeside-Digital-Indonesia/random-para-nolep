@@ -22,9 +22,9 @@ const wave = (...at: [number, number, number, number]) => at.flatMap((height, i)
 const measure = (): Experiment => {
   const four = wave(2, 6, 1, 5);
   return {
-    ask: "HP mengukur tinggi gelombang pada jarak waktu yang tetap.", task: "Di gambar ini HP mengukur empat kali.", display: plot(four, { marks: ALL, legend: ["Awal suara Moci"] }), says: "Kayak pakai penggaris.",
+    ask: "HP mengukur tinggi gelombang pada jarak waktu yang tetap.", more: "Di gambar ini HP mengukur empat kali.", display: plot(four, { marks: ALL, legend: ["Awal suara Moci"] }), says: "Kayak pakai penggaris.",
     moves: [{ label: "Ukur 4 kali", next: () => ({
-      feedback: "seen", ask: `Yang tercatat: ${samplesOf(four, 4).join(", ")}.`, task: "Satu tinggi yang dicatat pada satu waktu disebut [sampel].", display: plot(four, { per: 4, marks: ALL, numbered: true, legend: ["Sampel ke-1 sampai ke-4"] }), says: "Jadi empat bilangan.",
+      feedback: "seen", ask: `Yang tercatat: ${samplesOf(four, 4).join(", ")}.`, more: "Satu tinggi yang dicatat pada satu waktu disebut [sampel].", display: plot(four, { per: 4, marks: ALL, numbered: true, legend: ["Sampel ke-1 sampai ke-4"] }), says: "Jadi empat bilangan.",
       moves: [{ label: "Baca sampel lain", next: () => quiz(reads, "Cari nomornya di bawah. Naik ke titiknya, lalu ke kiri untuk membaca tingginya.", readRight) }],
     }) }],
   };
@@ -38,7 +38,7 @@ const reads = [
   read([5, 3, 2, 7], 2, "Yang kedua.", [wrong("2", "Dua itu nomor waktunya. Baca tinggi titiknya.", time), right("3"), wrong("5", "Itu sampel ke-1.", other)]),
   read([1, 6, 5, 3], 1, "Yang pertama.", [right("1"), wrong("3", "Itu sampel ke-4.", other), wrong("6", "Itu sampel ke-2.", other)]),
 ];
-const readRight = (now: Round): Experiment => ({ ask: now.found, task: "Rekaman suara di HP adalah deretan sampel seperti ini.", display: now.after, says: "Terbaca!", complete: true });
+const readRight = (now: Round): Experiment => ({ ask: now.found, more: "Rekaman suara di HP adalah deretan sampel seperti ini.", display: now.after, says: "Terbaca!", complete: true });
 
 /* 2. How often: only the samples in a second change here. */
 
@@ -46,15 +46,15 @@ const often = (per: number): Display => plot(MEOW, { per, played: true, legend: 
 function gap(slip?: string): Experiment {
   const no = (label: string, miss: string) => ({ label, assessment: { thought: quiet[0], truth: quiet[1] }, next: () => gap(miss) });
   return {
-    feedback: slip ? "wrong" : "guess", ask: slip ?? "Dicatat 4 sampel per detik. Saat diputar, titiknya disambung jadi garis tebal.", task: "Puncak dan lembahnya hilang. Kenapa?", display: often(4), says: slip ? "Bukan itu." : "Kok jadi datar?",
+    feedback: slip ? "wrong" : "guess", ask: slip ?? "Dicatat 4 sampel per detik. Saat diputar, titiknya disambung jadi garis tebal.", more: "Puncak dan lembahnya hilang.", task: "Kenapa?", display: often(4), says: slip ? "Bukan itu." : "Kok jadi datar?",
     moves: [
       no("Suaranya terlalu pelan", "Puncaknya justru bagian yang paling tinggi."),
       { label: "Tidak kena sampel", assessment: "correct", next: () => ({
         ask: "Keempat sampel kebetulan jatuh di tinggi yang sama. Yang terjadi di antaranya tidak tercatat.", task: "Sekarang ubah satu hal saja, yaitu sampel per detiknya.", display: often(4), says: "Pantas datar.",
         moves: [{ label: "Pakai 8 sampel per detik", next: () => ({
-          feedback: "seen", ask: "Dengan 8 sampel per detik, puncak dan lembahnya mulai kelihatan.", task: "Lama rekamannya tetap 1 detik. Yang bertambah cuma catatannya.", display: often(8), says: "Mulai mirip.",
+          feedback: "seen", ask: "Dengan 8 sampel per detik, puncak dan lembahnya mulai kelihatan.", more: "Lama rekamannya tetap 1 detik. Yang bertambah cuma catatannya.", display: often(8), says: "Mulai mirip.",
           moves: [{ label: "Pakai 16 sampel per detik", next: () => ({
-            feedback: "seen", mood: "Senang", ask: "Dengan 16 sampel per detik, bentuknya lebih mirip lagi.", task: "Rekaman sungguhan memakai puluhan ribu sampel per detik. Gambar ini cuma sampai 16 supaya titiknya kelihatan.", display: often(16), says: "Hampir sama!", complete: true,
+            feedback: "seen", mood: "Senang", ask: "Dengan 16 sampel per detik, bentuknya lebih mirip lagi.", more: "Rekaman sungguhan memakai puluhan ribu sampel per detik. Gambar ini cuma sampai 16 supaya titiknya kelihatan.", display: often(16), says: "Hampir sama!", complete: true,
           }) }],
         }) }],
       }) },
@@ -76,11 +76,11 @@ const precisions = [
   precise(4, "Kalau empat?", [wrong("4 tingkat", "Empat itu banyaknya bit.", bitCount), wrong("8 tingkat", "Bukan 4 + 4. Tiap bit menggandakan: 2, 4, 8, 16.", adding), right("16 tingkat")]),
 ];
 const preciseRight = (now: Round): Experiment => ({
-  ask: now.found, task: "Tinggi yang tidak pas dibulatkan ke tingkat terdekat. Coba kurangi bitnya, sampelnya tetap 8.", display: now.after, says: "Tepat!",
+  ask: now.found, more: "Tinggi yang tidak pas dibulatkan ke tingkat terdekat.", task: "Coba kurangi bitnya, sampelnya tetap 8.", display: now.after, says: "Tepat!",
   moves: [{ label: "Pakai 2 bit per sampel", next: () => ({
-    feedback: "seen", ask: "Dengan 2 bit cuma ada tingkat 0, 2, 5 dan 7. Tinggi 3 dicatat jadi 2.", task: "Titiknya tetap delapan, tapi banyak yang bergeser.", display: fine(2), says: "Kasar, ya.",
+    feedback: "seen", ask: "Dengan 2 bit cuma ada tingkat 0, 2, 5 dan 7. Tinggi 3 dicatat jadi 2.", more: "Titiknya tetap delapan, tapi banyak yang bergeser.", display: fine(2), says: "Kasar, ya.",
     moves: [{ label: "Pakai 4 bit per sampel", next: () => ({
-      feedback: "seen", mood: "Senang", ask: "Dengan 4 bit ada 16 tingkat. Titiknya kembali dekat ke gelombang asli.", task: "Sampel per detik mengatur seberapa sering. Bit per sampel mengatur seberapa teliti.", display: fine(4), says: "Lebih pas.", complete: true,
+      feedback: "seen", mood: "Senang", ask: "Dengan 4 bit ada 16 tingkat. Titiknya kembali dekat ke gelombang asli.", more: "Sampel per detik mengatur seberapa sering. Bit per sampel mengatur seberapa teliti.", display: fine(4), says: "Lebih pas.", complete: true,
     }) }],
   }) }],
 });
@@ -98,7 +98,7 @@ const checks = [
   check("ketukan drum", DRUM, 4, 4, "Drumnya hilang.", [right(often4), wrong(exact, "Tinggi yang tercatat sudah tepat. Ketukannya yang terlewat.", mixed), wrong(enough, "Semua ketukannya hilang dari garis tebal.", always)], "Keempat sampel jatuh di antara ketukan, jadi semuanya 0."),
   check("dengung kulkas", HUM, 8, 4, "Coba yang ini.", [wrong(often4, "Gelombangnya naik pelan. Delapan sampel sudah mengikutinya.", mixed), wrong(exact, "Titiknya sudah menempel di gelombang asli.", mixed), right(enough)], "Garis tebal sudah mengikuti gelombang aslinya."),
 ];
-const checkRight = (now: Round): Experiment => ({ ask: now.found, task: "Rekaman dengung kulkas Raka sekarang mirip aslinya. Raka masih mau menaikkannya jadi 16 sampel per detik.", display: plot(HUM, { per: 8, played: true, legend: ["8 sampel/detik", "4 bit/sampel"] }), says: "Ketahuan!", moves: [{ label: "Tebak akibatnya", next: () => raise() }] });
+const checkRight = (now: Round): Experiment => ({ ask: now.found, more: "Rekaman dengung kulkas Raka sekarang mirip aslinya. Raka masih mau menaikkannya jadi 16 sampel per detik.", display: plot(HUM, { per: 8, played: true, legend: ["8 sampel/detik", "4 bit/sampel"] }), says: "Ketahuan!", moves: [{ label: "Tebak akibatnya", next: () => raise() }] });
 function raise(slip?: string): Experiment {
   const no = (label: string, miss: string, belief: readonly [string, string]) => ({ label, assessment: { thought: belief[0], truth: belief[1] }, next: () => raise(miss) });
   return {
@@ -107,7 +107,7 @@ function raise(slip?: string): Experiment {
       no("Suaranya lebih bagus", "Garisnya sudah mirip sejak 8 sampel. Bedanya belum tentu terdengar.", better),
       no("Rekamannya lebih lama", "Lamanya tetap 1 detik.", longer),
       { label: "Catatannya dua kali lipat", assessment: "correct", next: () => ({
-        ask: "Dari 8 jadi 16 sampel untuk detik yang sama.", task: "Jadi pilih angka yang cukup untuk suaranya. Yang lebih tinggi pasti lebih banyak catatannya, tapi telinga manusia punya batas.", display: plot(HUM, { per: 16, played: true, legend: ["16 sampel/detik", "4 bit/sampel"] }), says: "Secukupnya saja.", complete: true,
+        ask: "Dari 8 jadi 16 sampel untuk detik yang sama.", more: "Jadi pilih angka yang cukup untuk suaranya. Yang lebih tinggi pasti lebih banyak catatannya, tapi telinga manusia punya batas.", display: plot(HUM, { per: 16, played: true, legend: ["16 sampel/detik", "4 bit/sampel"] }), says: "Secukupnya saja.", complete: true,
       }) },
     ],
   };

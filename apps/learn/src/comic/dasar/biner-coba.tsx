@@ -19,13 +19,13 @@ const less = ["Satu lampu tambahan selalu cukup.", "Hitung dulu bilangan terbesa
 
 const meaning = (): Experiment => ({
   ask: "Papan Raka masih empat lampu. Sekarang lampunya berarti 8, 4, 2 dan 1 kue.",
-  task: "Lampu yang nyala dijumlahkan. Lampu yang mati tidak dihitung.",
+  more: "Lampu yang nyala dijumlahkan. Lampu yang mati tidak dihitung.",
   display: lamps(0), says: "Artinya beda-beda.", moves: [{ label: "Coba lampunya", next: () => five(0) }],
 });
 /** Trying is free. The board adds up as the lamps change, and five is there when it is there. */
 const five = (value: number): Experiment => value === 5 ? {
   feedback: "seen", mood: "Senang", ask: "Lampu 4 dan lampu 1 nyala. 4 + 1 = 5 kue.",
-  task: "Papannya menulis 0101. Menulis bilangan hanya dengan 0 dan 1 disebut [biner].",
+  more: "Papannya menulis 0101. Menulis bilangan hanya dengan 0 dan 1 disebut [biner].",
   display: lamps(5), says: "Lima kue, pas!", moves: [{ label: "Baca papan lain", next: () => quiz(reads, "Lihat angka di bawah tiap lampu. Jumlahkan hanya yang lampunya nyala.", readRight) }],
 } : {
   feedback: null, ask: "Di dapur ada 5 kue.", task: "Nyalakan lampu sampai jumlahnya 5.", display: lamps(value), says: "Yang mana, ya?",
@@ -40,7 +40,7 @@ const reads = [
   read(7, "Banyak yang nyala.", [wrong("3 kue", "Lampu yang nyala memang 3, tapi artinya bukan 1 kue lagi.", lit), wrong("4 kue", "Lampu 4 memang nyala. Lampu 2 dan lampu 1 juga.", front), right("7 kue")]),
 ];
 const readRight = (now: Round): Experiment => ({
-  ask: now.found, task: "Kamu menjumlahkan arti lampu yang nyala saja.", display: now.after, says: "Raka jadi tahu.", complete: true,
+  ask: now.found, more: "Kamu menjumlahkan arti lampu yang nyala saja.", display: now.after, says: "Raka jadi tahu.", complete: true,
 });
 
 /* 2. Why the place of a lamp matters. */
@@ -76,7 +76,7 @@ const compares = [
   compare(7, 8, "Tiga lawan satu.", ["Pagi tiga lampu, jumlahnya 4 + 2 + 1 = 7.", "Pagi 7, sore 8. Bedanya satu."]),
 ];
 const compareRight = (now: Round): Experiment => ({
-  ask: now.found, task: "Jumlah lampu yang nyala saja belum cukup untuk tahu mana yang lebih banyak.", display: now.after, says: "Tepat!",
+  ask: now.found, more: "Jumlah lampu yang nyala saja belum cukup untuk tahu mana yang lebih banyak.", display: now.after, says: "Tepat!",
   moves: [{ label: "Cari sebabnya", next: () => why(now) }],
 });
 function why(now: Round, slip?: string): Experiment {
@@ -86,7 +86,7 @@ function why(now: Round, slip?: string): Experiment {
     moves: [
       again("Banyaknya lampu", "0011 dan 1100 punya lampu nyala yang sama banyak, tapi jumlah kuenya 3 dan 12.", lit),
       { label: "Letak lampunya", assessment: "correct", next: () => ({
-        ask: "Tiap letak berarti dua kali letak di sebelah kanannya: 1, 2, 4, 8.", task: "Jadi 0011 dan 1100 tidak sama. Lampu yang lebih kiri berarti lebih banyak kue.",
+        ask: "Tiap letak berarti dua kali letak di sebelah kanannya: 1, 2, 4, 8.", more: "Jadi 0011 dan 1100 tidak sama. Lampu yang lebih kiri berarti lebih banyak kue.",
         display: two(3, 12, true), says: "Letaknya penting!", complete: true,
       }) },
       again("Pagi atau sorenya", "Waktu tidak mengubah arti lampu. Papan yang sama selalu berarti jumlah yang sama.", order),
@@ -108,7 +108,7 @@ function flip(from: number, bit: number, says: string, others: [number, number])
 }
 const flips = [flip(6, 8, "Kepencet!", [7, 8]), flip(13, 4, "Yang ini mati.", [12, 4]), flip(12, 8, "Yang paling kiri.", [11, 8])];
 const flipRight = (now: Round): Experiment => ({
-  ask: now.found, task: "Satu lampu yang terbalik bisa mengubah jumlahnya banyak, tergantung letaknya.", display: now.after, says: "Untung ketahuan.",
+  ask: now.found, more: "Satu lampu yang terbalik bisa mengubah jumlahnya banyak, tergantung letaknya.", display: now.after, says: "Untung ketahuan.",
   moves: [{ label: "Tulis jumlah baru", next: () => quiz(writes, "Mulai dari lampu 8. Kalau masih kurang, tambah lampu yang lebih kecil.", writeRight) }],
 });
 const write = (value: number, says: string, choices: Round["choices"]): Round => ({
@@ -124,14 +124,14 @@ const writes = [
   write(9, "Dua gosong.", [right("1001"), other(10), other(12)]),
 ];
 const writeRight = (now: Round): Experiment => ({
-  ask: now.found, task: "Raka membaca papan yang sama dan mendapat jumlah yang sama.", display: now.after, says: "Sampai ke Raka!", complete: true,
+  ask: now.found, more: "Raka membaca papan yang sama dan mendapat jumlah yang sama.", display: now.after, says: "Sampai ke Raka!", complete: true,
 });
 
 /* 4. A new case: a counter that runs out of lamps. */
 
 const people = (value: number, line?: string, size = 3) => lamps(value, { size, of: "pengunjung", line, legend: [`Penghitung ${codeOf(value, size)}`] });
 const door = (): Experiment => ({
-  ask: "Kasus baru. Pintu perpustakaan punya penghitung pengunjung dengan tiga lampu: 4, 2 dan 1.", task: "Sudah 7 pengunjung masuk. Semua lampunya nyala.",
+  ask: "Kasus baru. Pintu perpustakaan punya penghitung pengunjung dengan tiga lampu: 4, 2 dan 1.", more: "Sudah 7 pengunjung masuk. Semua lampunya nyala.",
   display: people(7), says: "Ramai hari ini.", moves: [{ label: "Satu pengunjung masuk", next: () => full() }],
 });
 function full(slip?: string): Experiment {
@@ -142,7 +142,7 @@ function full(slip?: string): Experiment {
     moves: [
       again("Semua orang pulang", "Tidak ada yang keluar. Pengunjungnya sekarang 8."),
       { label: "Lampu 8 tidak ada", assessment: "correct", next: () => ({
-        ask: "8 ditulis 1000, dan itu perlu empat lampu. Penghitung ini cuma punya tiga, jadi angka 1 paling kiri tidak muat.", task: "Tiga lampu punya 8 pola, dari 0 sampai 7. Pola terakhirnya 7, bukan 8.",
+        ask: "8 ditulis 1000, dan itu perlu empat lampu. Penghitung ini cuma punya tiga, jadi angka 1 paling kiri tidak muat.", more: "Tiga lampu punya 8 pola, dari 0 sampai 7.",
         display: people(7, "Terbesar: 7"), says: "Tempatnya habis!", moves: [{ label: "Tambah lampu", next: () => quiz(grows, "Tiap lampu baru berarti dua kali lampu terbesar yang ada. Jumlahkan semuanya.", growRight) }],
       }) },
       again("Penghitungnya rusak", "Lampunya masih berfungsi semua. Coba tulis 8 dengan lampu 4, 2 dan 1."),
@@ -161,7 +161,7 @@ function grow(goal: number, need: number, says: string): Round {
 }
 const grows = [grow(12, 1, "Butuh berapa lagi?"), grow(25, 2, "Lebih ramai."), grow(50, 3, "Ada acara besar.")];
 const growRight = (now: Round): Experiment => ({
-  ask: now.found, task: "Bilangan terbesarnya selalu satu di bawah banyaknya pola, karena 0 juga memakai satu pola.", display: now.after, says: "Sekarang cukup.", complete: true,
+  ask: now.found, more: "Bilangan terbesarnya selalu satu di bawah banyaknya pola, karena 0 juga memakai satu pola.", display: now.after, says: "Sekarang cukup.", complete: true,
 });
 
 export const BinerCoba = trials("coba", 1, meaning, () => quiz(compares, "Tulis jumlah tiap papan dulu, baru bandingkan.", compareRight),

@@ -20,7 +20,7 @@ function room(text: string, says: string, own: Pick<Variant, "choices" | "reason
 export const teksCases: Cases = [
   {
     hint: "Cocokkan dulu byte yang dikirim dengan tabel Dini. Lalu bandingkan dengan byte yang diterima.",
-    same: { ask: "Café dan MATA sama-sama harus dicek byte-nya dulu.", task: "Kalau byte-nya sama tapi tulisannya lain, yang berbeda aturan bacanya.", lesson: ["Café", "byte sama,", "aturan lain"], today: ["MATA", "cek kiriman,", "lalu tabel"] },
+    same: { ask: "Café dan MATA sama-sama harus dicek byte-nya dulu.", more: "Kalau byte-nya sama tapi tulisannya lain, yang berbeda aturan bacanya.", lesson: ["Café", "byte sama,", "aturan lain"], today: ["MATA", "cek kiriman,", "lalu tabel"] },
     variants: [
       trace("MATA", "1 2 3 2", "1 2 3 2", "MITI", "Kok MITI?", {
         choices: [wrong("Dini salah kirim", "1 2 3 2 memang MATA di tabel Dini.", typed), right("Tabel Raka beda"), wrong("Byte-nya berubah", "Yang dikirim dan diterima sama persis.", changed)],
@@ -38,7 +38,7 @@ export const teksCases: Cases = [
   },
   {
     hint: "Emoji kucing 4 byte, é 2 byte, huruf biasa dan spasi 1 byte. Jumlahkan satu per satu.",
-    same: { ask: "Status dan nama grup dihitung dengan cara yang sama.", task: "Hitung byte tiap isinya. Panjang di layar saja belum cukup.", lesson: ["HAI! 4 byte", `HAI${CAT} 7 byte`], today: ["Nama grup", "hitung tiap", "isinya"] },
+    same: { ask: "Status dan nama grup dihitung dengan cara yang sama.", more: "Hitung byte tiap isinya. Panjang di layar saja belum cukup.", lesson: ["HAI! 4 byte", `HAI${CAT} 7 byte`], today: ["Nama grup", "hitung tiap", "isinya"] },
     variants: [
       room("Ibu " + CAT, "Nama grup keluarga.", {
         choices: [wrong("5 byte", "Lima itu panjangnya di layar.", seen), right("8 byte"), wrong("20 byte", "Tidak semuanya 4 byte. Huruf biasa cukup 1.", four)],

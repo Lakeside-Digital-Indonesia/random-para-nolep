@@ -29,6 +29,8 @@ type FrameProps = {
   turn?:number;
   /** Colours the page and names what the last press was. Leave it out while the learner is free to try. */
   feedback?:Feedback;
+  /** Which of the challenges this is. It sits in the edge of the box, because it is not part of the sentence. */
+  count?:string;
   /** More buttons than one, so a phone held sideways puts them next to the picture. */
   tools?:boolean;
   /** Opens the screen before this one. Leave it out when there is none. */
@@ -37,7 +39,7 @@ type FrameProps = {
   reading?:boolean;
 };
 /** The page of a comic: panels, then the boxed instruction and what can be pressed. */
-export function Frame({part,shot,stage,children,status,actions,focus,turn,feedback,tools,back,reading}:FrameProps) {
+export function Frame({part,shot,stage,children,status,actions,focus,turn,feedback,count,tools,back,reading}:FrameProps) {
   const buttons=useRef<HTMLDivElement>(null), page=useRef<HTMLElement>(null);
   useLayoutEffect(()=>{
     if(focus!==null && !document.querySelector("dialog[open]")) buttons.current?.querySelector("button")?.focus({preventScroll:true});
@@ -53,10 +55,10 @@ export function Frame({part,shot,stage,children,status,actions,focus,turn,feedba
     void panels.offsetWidth;
     panels.style.animation="";
   },[focus,turn]);
-  return <article ref={page} className={`${css.comic} ${tones.tones}`} data-comic={part} data-feedback={feedback} data-tools={tools || undefined} data-reading={reading || undefined} data-back={back ? true : undefined}>
+  return <article ref={page} className={`${css.comic} ${tones.tones}`} data-comic={part} data-feedback={feedback} data-tools={tools || undefined} data-reading={reading || undefined} data-back={back || count ? true : undefined}>
     <div ref={stage} className={css.panels} data-shot={shot}>{children}</div>
     <div className={css.dock}>
-      <div role="status">{feedback && <Tag key={turn ?? focus} of={feedback}/>}{status}
+      <div role="status">{(count || feedback) && <><span className={css.edge}>{count && <b>{count}</b>}{feedback && <Tag key={turn ?? focus} of={feedback}/>}</span>{" "}</>}{status}
         {back && <button type="button" className={css.back} aria-label="Tadi, lihat layar sebelumnya" onClick={back}><span>‹ Tadi</span></button>}</div>
       <div ref={buttons} className={css.actions}>{actions}</div>
     </div>

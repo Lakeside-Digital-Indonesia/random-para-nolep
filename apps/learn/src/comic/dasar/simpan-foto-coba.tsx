@@ -24,7 +24,7 @@ const GOAL: Spot = [4, 3], WINK = put(MOCI, GOAL, 0);
 const same = (a: number[][], b: number[][]) => a.join() === b.join();
 function edit(rows: number[][], spot: Spot, changed: boolean): Experiment {
   if (changed && same(rows, WINK)) return {
-    feedback: "right", ask: `Bilangan di ${place(GOAL)} jadi 0. Cuma piksel itu yang jadi hitam.`, task: "Bilangan lain tidak berubah, jadi bagian gambar lainnya tetap.",
+    feedback: "right", ask: `Bilangan di ${place(GOAL)} jadi 0. Cuma piksel itu yang jadi hitam.`, more: "Bilangan lain tidak berubah, jadi bagian gambar lainnya tetap.",
     display: both(rows, undefined, GOAL), says: "Moci berkedip!", moves: [{ label: "Ganti piksel lain", next: () => quiz(marks, "Baca angka kolom di atas gambar, lalu angka baris di kirinya. 0 hitam, 180 abu-abu, 255 putih.", markRight) }],
   };
   const value = at(rows, spot), next = value === 0 ? 255 : 0;
@@ -57,7 +57,7 @@ const marks = [
   mark(CHIN, 180, "Dagunya, deh.", [[CHIN, 180], [[4, 3], 180], [CHIN, 0]]),
   mark(CORNER, 0, "Yang di pojok.", [[[4, 1], 0], [CORNER, 255], [CORNER, 0]]),
 ];
-const markRight = (now: Round): Experiment => ({ ask: now.found, task: "Dengan kolom dan baris, tiap piksel bisa ditunjuk tanpa menyebut warnanya.", display: now.after, says: "Kena!", complete: true });
+const markRight = (now: Round): Experiment => ({ ask: now.found, more: "Dengan kolom dan baris, tiap piksel bisa ditunjuk tanpa menyebut warnanya.", display: now.after, says: "Kena!", complete: true });
 
 /* 2. Three numbers make a colour. */
 
@@ -74,17 +74,17 @@ function pixel(colour: Colour, name: string): Display {
   </>, `Satu piksel ${name}: merah ${colour[0]}, hijau ${colour[1]}, biru ${colour[2]}.`), legend: [`Terlihat ${name}`] };
 }
 const colours = (): Experiment => ({
-  ask: "Satu bilangan cuma mencatat gelap terang. Supaya berwarna, tiap piksel menyimpan tiga bilangan.", task: "Urutannya merah, hijau, biru. 0 berarti tidak menyala, 255 menyala penuh.",
+  ask: "Satu bilangan cuma mencatat gelap terang. Supaya berwarna, tiap piksel menyimpan tiga bilangan.", more: "Urutannya merah, hijau, biru. 0 berarti tidak menyala, 255 menyala penuh.",
   display: pixel([255, 0, 0], "merah"), says: "Ini merah.",
   moves: [{ label: "Nyalakan hijau juga", next: () => ({
-    feedback: "seen", ask: "Bilangannya jadi 255, 255, 0. Cahaya merah dan hijau yang bercampur terlihat kuning.", task: "Di layar yang bercampur adalah cahaya, jadi hasilnya lain dengan mencampur cat.",
+    feedback: "seen", ask: "Bilangannya jadi 255, 255, 0. Cahaya merah dan hijau yang bercampur terlihat kuning.", more: "Di layar yang bercampur adalah cahaya, jadi hasilnya lain dengan mencampur cat.",
     display: pixel([255, 255, 0], "kuning"), says: "Lho, jadi kuning!",
     moves: [{ label: "Buat warna lain", next: () => quiz(ribbons, "Lihat warna apa saja yang harus menyala. Isi 255 di urutannya: merah, hijau, biru. Sisanya 0.", ribbonRight) }],
   }) }],
 });
 function ribbon(wish: string, says: string, options: [Colour, string, string?, (readonly [string, string])?][]): Round {
   const [colour, name] = options.find(([, , miss]) => !miss)!;
-  return { ask: `Satu piksel pita Moci masih hitam: 0, 0, 0. Dini mau piksel itu ${wish}.`, task: "Tiga bilangan mana yang dipakai? Urutannya merah, hijau, biru.", says, before: pixel([0, 0, 0], "hitam"), after: pixel(colour, name), found: `Untuk ${name}, bilangannya ${numbers(colour)}.`,
+  return { ask: `Satu piksel pita Moci masih hitam: 0, 0, 0. Dini mau piksel itu ${wish}.`, more: "Urutannya merah, hijau, biru.", task: "Tiga bilangan mana yang dipakai?", says, before: pixel([0, 0, 0], "hitam"), after: pixel(colour, name), found: `Untuk ${name}, bilangannya ${numbers(colour)}.`,
     choices: options.map(([value, seen, miss, belief]) => miss && belief ? wrong(numbers(value), miss, belief, { after: pixel(value, seen) }) : right(numbers(value))) };
 }
 const ribbons = [
@@ -92,7 +92,7 @@ const ribbons = [
   ribbon("putih, yaitu ketiga warnanya menyala penuh", "Kalau putih?", [[[255, 255, 255], "putih"], [[0, 0, 0], "hitam", "Tidak ada yang menyala, jadi tetap hitam.", light], [[255, 0, 0], "merah", "Baru merah yang menyala.", mix]]),
   ribbon("ungu, campuran merah dan biru", "Ungu cantik juga.", [[[0, 0, 255], "biru", "Baru biru yang menyala.", mix], [[255, 255, 0], "kuning", "Yang menyala merah dan hijau, jadi kuning.", order], [[255, 0, 255], "ungu"]]),
 ];
-const ribbonRight = (now: Round): Experiment => ({ ask: now.found, task: "Tiga bilangan sudah cukup untuk warna satu piksel.", display: now.after, says: "Cantik!", moves: [{ label: "Bandingkan dua warna", next: () => why() }] });
+const ribbonRight = (now: Round): Experiment => ({ ask: now.found, more: "Tiga bilangan sudah cukup untuk warna satu piksel.", display: now.after, says: "Cantik!", moves: [{ label: "Bandingkan dua warna", next: () => why() }] });
 function why(slip?: string): Experiment {
   const no = (label: string, miss: string) => ({ label, assessment: { thought: order[0], truth: order[1] }, next: () => why(miss) }), rows = sheet([["255, 0, 0", "merah"], ["0, 0, 255", "biru"]], [], ["Dua piksel"]);
   return {
@@ -100,7 +100,7 @@ function why(slip?: string): Experiment {
     moves: [
       no("Jumlahnya berbeda", "Dua-duanya berjumlah 255."), no("Yang terakhir lebih terang", "255 di urutan mana pun sama-sama menyala penuh."),
       { label: "Letak 255-nya berbeda", assessment: "correct", next: () => ({
-        ask: "Bilangan pertama selalu untuk merah, kedua hijau, ketiga biru.", task: "Tiap bilangan memakai satu byte, jadi satu piksel berwarna di sini memakai tiga byte.", display: rows, says: "Urutannya penting.", complete: true,
+        ask: "Bilangan pertama selalu untuk merah, kedua hijau, ketiga biru.", more: "Tiap bilangan memakai satu byte, jadi satu piksel berwarna di sini memakai tiga byte.", display: rows, says: "Urutannya penting.", complete: true,
       }) },
     ],
   };
@@ -133,7 +133,7 @@ const bigger = () => quiz([grow(5, 4, "Biar lebih halus.", [2, 4, 8]), grow(3, 2
 const growRight = (now: Round): Experiment => ({ ask: now.found, task: "Hitung sendiri di kisi baru: ada empat bagian, dan tiap bagian sebanyak gambar lama.", display: now.after, says: "Pas empat!", moves: [{ label: "Hitung byte-nya", next: () => quiz(sizes, "Kalikan jumlah piksel dengan banyaknya bilangan tiap piksel. Satu bilangan satu byte.", sizeRight) }] });
 function size(wide: number, high: number, each: 1 | 3, says: string, options: [number, string?, (readonly [string, string])?][]): Round {
   const count = wide*high, rows: [string, string][] = [["Jumlah piksel", String(count)], ["Bilangan tiap piksel", String(each)]];
-  return { ask: `Gambar ${each === 3 ? "berwarna" : "abu-abu"} ${wide} × ${high} punya ${count} piksel. Tiap piksel menyimpan ${each === 3 ? "tiga bilangan" : "satu bilangan"}.`, task: "Satu bilangan satu byte. Berapa byte semuanya?", says,
+  return { ask: `Gambar ${each === 3 ? "berwarna" : "abu-abu"} ${wide} × ${high} punya ${count} piksel. Tiap piksel menyimpan ${each === 3 ? "tiga bilangan" : "satu bilangan"}.`, more: "Satu bilangan satu byte.", task: "Berapa byte semuanya?", says,
     before: sheet(rows, [], ["Belum dikalikan"]), after: sheet([...rows, ["Semuanya", `${count*each} byte`]], [2], ["Sudah dikalikan"]), found: `${count} × ${each} = ${count*each} byte.`,
     choices: options.map(([value, miss, belief]) => miss && belief ? wrong(`${value} byte`, miss, belief) : right(`${value} byte`)) };
 }
@@ -142,7 +142,7 @@ const sizes = [
   size(10, 8, 1, "Yang ini abu-abu.", [[80], [240, "Gambar abu-abu cuma menyimpan satu bilangan tiap piksel.", three], [81, "Satu byte itu untuk tiap piksel, bukan sekali saja.", add]]),
   size(6, 4, 3, "Kecil, tapi berwarna.", [[24, "Itu kalau satu piksel cuma satu bilangan.", three], [27, "Tiga byte itu untuk tiap piksel, bukan sekali saja.", add], [72]]),
 ];
-const sizeRight = (now: Round): Experiment => ({ ask: `${now.found} Ini ukuran data mentahnya, yaitu semua bilangan ditulis satu per satu.`, task: "File foto di HP biasanya lebih kecil dari data mentahnya.", display: now.after, says: "Kok bisa lebih kecil?", complete: true });
+const sizeRight = (now: Round): Experiment => ({ ask: `${now.found} Ini ukuran data mentahnya, yaitu semua bilangan ditulis satu per satu.`, more: "File foto di HP biasanya lebih kecil dari data mentahnya.", display: now.after, says: "Kok bisa lebih kecil?", complete: true });
 
 /* 4. A new case: the raw size is the same, the file is not. */
 
@@ -153,10 +153,10 @@ const STONES: Colour[][] = Array.from({ length: 8 }, (_, y) => Array.from({ leng
   return [value, Math.round(value*.86), Math.round(value*.7)];
 }));
 const photos = (): Experiment => ({
-  ask: "Kasus baru. Raka punya foto langit dan foto kerikil, sama-sama berwarna dan 10 × 8 piksel.", task: "Data mentahnya sama, 240 byte. Tapi file foto langit lebih kecil dari file foto kerikil.",
+  ask: "Kasus baru. Foto langit dan foto kerikil Raka sama-sama berwarna dan 10 × 8 piksel.", more: "Data mentahnya sama, 240 byte. Tapi file foto langit lebih kecil.",
   display: { ...picture(<><Pixels rows={SKY} x={10} y={12} size={19} /><Pixels rows={STONES} x={220} y={12} size={19} /></>, "Foto langit satu warna. Foto kerikil banyak warna."), legend: ["Foto langit", "Foto kerikil"] }, says: "Padahal sama besar.",
   moves: [{ label: "Lihat cara menulisnya", next: () => ({
-    feedback: "seen", ask: "Di foto langit, bilangan merah satu baris sama semua. HP bisa menulis “10 kali 110”.", task: "Semua piksel tetap bisa dibangun lagi. Ada juga cara yang membuang sedikit rincian.",
+    feedback: "seen", ask: "Di foto langit, bilangan merah satu baris sama semua. HP bisa menulis “10 kali 110”.", more: "Semua piksel tetap bisa dibangun lagi. Ada juga cara yang membuang sedikit rincian.",
     display: lines([Array(10).fill(110)], ["Ditulis: 10 kali 110"]), says: "Hemat tulisan.",
     moves: [{ label: "Cek baris lain", next: () => quiz(shorts, "Cari bilangan yang sama dan berurutan. Makin panjang urutannya, makin ringkas tulisannya.", shortRight) }],
   }) }],
@@ -188,7 +188,7 @@ const shorts = [
   short([[40, 40, 40, 40, 90, 90, 90, 90], [40, 90, 40, 90, 40, 90, 40, 90], [5, 6, 7, 8, 9, 10, 11, 12]], "Yang ini agak beda."),
   short([[255, 0, 255, 0, 255, 0, 255, 0], [10, 20, 30, 40, 50, 60, 70, 80], Array(8).fill(90)], "Sekali lagi."),
 ];
-const shortRight = (now: Round): Experiment => ({ ask: now.found, task: "Banyaknya piksel tidak berkurang. Yang lebih pendek cuma tulisannya di file.", display: now.after, says: "Ringkas!", moves: [{ label: "Bandingkan file lain", next: () => quiz(causes, "Bandingkan jumlah pikselnya dulu, lalu bilangan tiap piksel. Kalau keduanya sama, lihat apakah bilangannya banyak yang berulang.", causeRight) }] });
+const shortRight = (now: Round): Experiment => ({ ask: now.found, more: "Banyaknya piksel tidak berkurang. Yang lebih pendek cuma tulisannya di file.", display: now.after, says: "Ringkas!", moves: [{ label: "Bandingkan file lain", next: () => quiz(causes, "Bandingkan jumlah pikselnya dulu, lalu bilangan tiap piksel. Kalau keduanya sama, lihat apakah bilangannya banyak yang berulang.", causeRight) }] });
 const LABELS = ["Jumlah piksel", "Bilangan tiap piksel", "Bilangan yang berulang"];
 type Photo = [name: string, size: string, kind: string, look: string];
 function compare(ask: string, photos: [Photo, Photo], spot: 0 | 1 | 2, misses: string[], found: string, says: string): Round {
@@ -204,6 +204,6 @@ const causes = [
   compare("Raka memotret kerikil yang sama dua kali, dengan ukuran berbeda.", [["Foto A", "10 × 8", "3 bilangan", "warna beragam"], ["Foto B", "20 × 16", "3 bilangan", "warna beragam"]], 0, ["", "Dua-duanya berwarna, jadi tiga bilangan tiap piksel.", "Dua-duanya foto kerikil, sama-sama jarang berulang."], "Foto B punya empat kali lebih banyak piksel.", "Kerikil lagi."),
   compare("Foto kerikil 10 × 8 disimpan dua kali, abu-abu dan berwarna.", [["Abu-abu", "10 × 8", "1 bilangan", "terang beragam"], ["Berwarna", "10 × 8", "3 bilangan", "warna beragam"]], 1, ["Dua-duanya 10 × 8, jadi sama-sama 80 piksel.", "", "Dua-duanya foto kerikil, sama-sama jarang berulang."], "Yang berwarna menyimpan tiga bilangan tiap piksel, yang abu-abu satu.", "Warnanya dihapus."),
 ];
-const causeRight = (now: Round): Experiment => ({ ask: now.found, task: "Saat foto dibuka, semua piksel dibangun lagi. Jadi data mentahnya tetap utuh besarnya, walau file-nya lebih kecil.", display: now.after, says: "Oh, dua ukuran!", complete: true });
+const causeRight = (now: Round): Experiment => ({ ask: now.found, more: "Saat foto dibuka, semua piksel dibangun lagi. Jadi data mentahnya tetap sebesar semula.", display: now.after, says: "Oh, dua ukuran!", complete: true });
 
 export const SimpanFotoCoba = trials("coba", 1, paint, colours, bigger, photos);

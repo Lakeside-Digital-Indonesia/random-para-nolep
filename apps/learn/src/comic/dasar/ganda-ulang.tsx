@@ -24,7 +24,7 @@ const causes = ["Menunggu data", "RAM kurang", "Menunggu giliran"];
 export const gandaCases: Cases = [
   {
     hint: "Satu inti bergantian, jadi gilirannya dijumlahkan. Di dua inti, tiap proses mendapat inti sendiri.",
-    same: { ask: "Foto, Video, Terjemah dan Rapikan sama-sama perlu giliran.", task: "Lihat dulu berapa intinya, lalu berapa proses yang siap.", lesson: ["1 inti", "3 + 3", "giliran 6"], today: ["Tablet Kakek", "cek inti,", "cek proses"] },
+    same: { ask: "Foto, Video, Terjemah dan Rapikan sama-sama perlu giliran.", more: "Lihat dulu berapa intinya, lalu berapa proses yang siap.", lesson: ["1 inti", "3 + 3", "giliran 6"], today: ["Tablet Kakek", "cek inti,", "cek proses"] },
     variants: [
       tablet("Tablet Kakek punya satu inti. Terjemah perlu 3 giliran, Rapikan perlu 2 giliran.", "Tablet Kakek.", single(""), single("TRTRT", [5]), { found: "Semuanya selesai di giliran 5.",
         choices: [wrong("Giliran 3", "Itu baru cukup untuk Terjemah.", together), right("Giliran 5"), wrong("Giliran 6", "Rapikan cuma perlu 2 giliran, bukan 3.", together)],
@@ -39,7 +39,7 @@ export const gandaCases: Cases = [
   },
   {
     hint: "Cek tiga hal: datanya sudah datang, sisa [RAM] cukup, dan [CPU] sedang mengerjakan apa.",
-    same: { ask: "Video dan Berita sama-sama diam, dan sebabnya bisa berbeda.", task: "Cocokkan CPU, RAM dan datanya sebelum menutup aplikasi lain.", lesson: ["Video Ibu", "CPU kosong,", "data belum"], today: ["Berita", "cek CPU, RAM", "dan data"] },
+    same: { ask: "Video dan Berita sama-sama diam, dan sebabnya bisa berbeda.", more: "Cocokkan CPU, RAM dan datanya sebelum menutup aplikasi lain.", lesson: ["Video Ibu", "CPU kosong,", "data belum"], today: ["Berita", "cek CPU, RAM", "dan data"] },
     variants: [
       news("Paman membuka Berita. Halamannya kosong terus.", "Lama banget.", ["menganggur", "sisa 5, perlu 2", "belum datang"], 2, { found: "Berita menunggu datanya datang.",
         choices: [right(causes[0]!), wrong(causes[1]!, "Perlu 2 dan sisa 5, jadi RAM-nya cukup.", full), wrong(causes[2]!, "CPU sedang menganggur, jadi giliran selalu tersedia.", busy)],

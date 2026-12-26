@@ -17,7 +17,7 @@ const far = ["Semua gejala datang dari bagian yang paling terlihat.", "Cari bagi
 const tour: [Piece, string, string, string][] = [
   ["L", "Layar sentuh merasakan jari Dini, lalu mengirim sinyal listrik ke chip.", "Ikuti sinyalnya ke chip.", "Terus ke chip"],
   ["C", "Chip menjalankan instruksi aplikasi piano. Aplikasinya sendiri tidak ada di gambar, karena ia tidak bisa dipegang.", "Ikuti listriknya ke speaker.", "Terus ke speaker"],
-  ["S", "Chip mengirim listrik ke speaker. Speaker bergetar, dan getaran itu yang terdengar sebagai bunyi.", "Tiga bagian lain belum disebut. Kenali dari apa yang dikerjakannya.", "Kenali yang lain"],
+  ["S", "Chip mengirim listrik ke speaker. Speaker bergetar, dan getaran itu yang terdengar sebagai bunyi.", "Kenali tiga bagian lain dari apa yang dikerjakannya.", "Kenali yang lain"],
 ];
 const does = (ask: string, says: string, lit: Piece, choices: Round["choices"], found: string): Round =>
   ({ ask, task: "Pilih bagiannya.", says, before: inside(), after: inside([lit]), choices, found });
@@ -29,7 +29,7 @@ const others = [
 function walk(at: number): Experiment {
   if (at < 0) return {
     ask: "Ini gambar potongan HP: layar sentuh (L), kamera (K), chip (C), baterai (B), speaker (S) dan mikrofon (M).",
-    task: "Telusuri sentuhan Dini. Letak bagian berbeda di tiap HP, jadi HP-mu tidak perlu dibongkar.",
+    more: "HP-mu tidak perlu dibongkar.", task: "Telusuri sentuhan Dini.",
     display: inside(), says: "Isinya begini, ya.", moves: [{ label: "Telusuri sentuhan", next: () => walk(0) }],
   };
   const [piece, ask, task, label] = tour[at]!;
@@ -37,7 +37,7 @@ function walk(at: number): Experiment {
     feedback: null, ask, task, display: inside([piece]), says: names[piece] + ".",
     moves: [{ label, next: () => at < tour.length - 1 ? walk(at + 1)
       : quiz(others, "Tanya dulu: bagian ini menangkap sesuatu dari luar, mengeluarkan sesuatu, atau menyimpan listrik?", now => ({
-        ask: now.found, task: "Keenam bagian ini bisa dipegang. Semuanya disebut [hardware]. Aplikasi tidak bisa dipegang.",
+        ask: now.found, more: "Keenam bagian ini bisa dipegang. Semuanya disebut [hardware]. Aplikasi tidak bisa dipegang.",
         display: now.after, says: "Yang bisa dipegang.", complete: true,
       })) }],
   };
@@ -64,7 +64,7 @@ function flip(at: number): Experiment {
     feedback: at ? "seen" : null, ask, task, says, display: wire(flow),
     moves: [{ label, next: () => at < flows.length - 1 ? flip(at + 1)
       : quiz(patterns, "Corong maju saat jalurnya 1 dan kembali saat 0. Bunyi hanya ada kalau corong terus bergerak.", now => ({
-        ask: now.found, task: "Ini penyederhanaan. Di HP sungguhan listriknya juga naik turun dengan halus, dan jalurnya sangat banyak.",
+        ask: now.found, more: "Ini penyederhanaan. Di HP sungguhan listriknya juga naik turun dengan halus.",
         display: now.after, says: "Bunyi itu getaran.", complete: true,
       })) }],
   };
@@ -90,8 +90,8 @@ const symptoms = [
 /** In the second round the app is at fault, so it ends on the other half of the rule. */
 const sorted = (now: Round): Experiment => ({
   ask: now.found, display: now.after, complete: true,
-  ...(now === symptoms[1] ? { task: "Gejala di satu aplikasi saja menunjuk ke aplikasi itu. Kalau semua aplikasi sama, baru periksa hardware.", says: "Speakernya baik-baik saja." }
-    : { task: "Gejala yang sama di semua aplikasi menunjuk ke hardware. Mengganti aplikasi tidak akan membetulkannya.", says: "Bukan salah aplikasinya." }),
+  ...(now === symptoms[1] ? { more: "Gejala di satu aplikasi saja menunjuk ke aplikasi itu, bukan ke hardware.", says: "Speakernya baik-baik saja." }
+    : { more: "Gejala yang sama di semua aplikasi menunjuk ke hardware, bukan ke aplikasinya.", says: "Bukan salah aplikasinya." }),
 });
 
 /* 4/4. Two tries that need no screwdriver tell the app, the speaker and the chip apart. */
@@ -104,9 +104,9 @@ const plug = (fault: Fault) => fault === "speaker" ? "berbunyi" : "senyap";
 const board = (fault: Fault, tried: string[], look: number[] = []) => sheet([["Piano di speaker", "senyap"],
   ["Lagu di speaker", tried.includes("lagu") ? song(fault) : "?"], ["Piano di earphone", tried.includes("earphone") ? plug(fault) : "?"]], look, ["Hasil percobaan"]);
 const verdicts: Record<Fault, [found: string, fix: string]> = {
-  speaker: ["Di earphone piano berbunyi, jadi aplikasi dan chip bekerja. Yang rusak speaker HP.", "Speaker adalah hardware, jadi perlu dibetulkan tukang servis. Aplikasi baru tidak menolong."],
-  app: ["Lagu berbunyi lewat speaker, jadi speaker dan chip bekerja. Yang bermasalah aplikasi piano.", "Aplikasi tidak perlu tukang servis. Cukup diperbarui atau dipasang ulang."],
-  chip: ["Senyap di speaker dan di earphone, untuk piano dan lagu. Yang rusak ada sebelum keduanya: chip.", "Chip adalah hardware, jadi perlu dibetulkan tukang servis. Aplikasi baru tidak menolong."],
+  speaker: ["Di earphone piano berbunyi, jadi aplikasi dan chip bekerja. Yang rusak speaker HP.", "Speaker adalah hardware, jadi perlu dibetulkan tukang servis."],
+  app: ["Lagu berbunyi lewat speaker, jadi speaker dan chip bekerja. Yang bermasalah aplikasi piano.", "Aplikasi cukup diperbarui atau dipasang ulang."],
+  chip: ["Senyap di speaker dan di earphone, untuk piano dan lagu. Yang rusak ada sebelum keduanya: chip.", "Chip adalah hardware, jadi perlu dibetulkan tukang servis."],
 };
 const slips: Record<Fault, Partial<Record<Fault, [miss: string, belief: readonly [string, string]]>>> = {
   speaker: { app: ["Lagu juga senyap. Mengganti aplikasi piano tidak mengubah itu.", fresh], chip: ["Di earphone piano berbunyi. Chip masih mengirim listriknya.", far] },
@@ -129,18 +129,18 @@ function probe(misses: number, tried: string[] = [], hinted = false): Experiment
       ...open.map(([name, label]) => test(name!, label!)),
       ...(misses >= 2 && !hinted && !tried.length ? [{ label: "Minta petunjuk", assessment: "hint" as const, next: (): Experiment => ({
         ask: "Lagu memakai speaker yang sama dengan piano. Earphone memakai chip yang sama, tapi bukan speaker HP.",
-        task: "Kembali ke percobaan. Cari bagian yang dipakai di semua baris yang senyap.",
+        task: "Cari bagian yang dipakai di semua baris yang senyap.",
         display: board(fault, tried, [0]), says: "Yang dipakai bersama.", moves: [{ label: "Kembali ke percobaan", next: () => probe(misses, tried, true) }],
       }) }] : []),
     ] : (["app", "speaker", "chip"] as const).map(claim => {
       const miss = slips[fault][claim];
       if (!miss) return { label: claims[claim], assessment: "correct" as const, next: (): Experiment => ({
-        ask: verdicts[fault][0], task: "Tekan “Kasus lain”. " + verdicts[fault][1],
+        ask: verdicts[fault][0], more: verdicts[fault][1], task: "Tekan “Kasus lain”.",
         display: board(fault, tried, fault === "app" ? [1] : fault === "speaker" ? [2] : [1, 2]), says: "Ketemu!",
         moves: [{ label: "Kasus lain", next: () => quiz(calls, "Cari bagian yang dipakai di semua kejadian yang bermasalah.", called) }],
       }) };
       return { label: claims[claim], assessment: { thought: miss[1][0], truth: miss[1][1] }, next: (): Experiment => ({
-        ask: miss[0], task: "Coba keadaan lain. Baca ketiga baris hasilnya sebelum memilih.",
+        ask: miss[0], task: "Coba keadaan lain, lalu baca ketiga baris hasilnya sebelum memilih.",
         display: board(fault, tried), says: "Oh, bukan itu.", moves: [{ label: "Coba keadaan lain", next: () => probe(misses + 1, [], hinted) }],
       }) };
     }),
@@ -164,7 +164,7 @@ const calls = [
     "Telepon dan lagu sama-sama mengeluarkan bunyi lewat speaker, dan keduanya senyap."),
 ];
 const called = (now: Round): Experiment => ({
-  ask: now.found, task: "Caranya sama untuk bagian mana pun: bandingkan beberapa aplikasi, lalu cari bagian yang dipakai semua yang bermasalah.",
+  ask: now.found, more: "Caranya selalu sama: cari bagian yang dipakai semua yang bermasalah.",
   display: now.after, says: "Tanpa obeng.", complete: true,
 });
 

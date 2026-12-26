@@ -28,7 +28,7 @@ function pair(hats?: string): Display {
 export const simpanCases: Cases = [
   {
     hint: "Cari jam terakhir Simpan selesai. Judul mana yang sudah ditulis pada jam itu?",
-    same: { ask: "Foto dan judul mengikuti aturan yang sama.", task: "Yang muncul lagi adalah versi terakhir yang selesai disimpan.",
+    same: { ask: "Foto dan judul mengikuti aturan yang sama.", more: "Yang muncul lagi adalah versi terakhir yang selesai disimpan.",
       lesson: ["Foto Moci", "bintang ikut", "kalau disimpan"], today: ["Judul gambar", "ikut kalau", "disimpan"] },
     variants: [
       { ask: "Judul Pagi diganti Sore, lalu tersimpan otomatis 16.10. Senja ditulis 16.12, lalu HP mati.", task: "Judul mana yang muncul lagi?", says: "Ganti judul terus.",
@@ -50,7 +50,7 @@ export const simpanCases: Cases = [
   },
   {
     hint: "Ikuti urutannya. Saat salinan B dibuat, apakah topinya sudah ada? Lalu apakah A disimpan?",
-    same: { ask: "Simpan menimpa. Simpan salinan membuat gambar baru.", task: "Yang tersimpan mengikuti urutan tindakannya, bukan gambar yang terakhir terlihat.",
+    same: { ask: "Simpan menimpa. Simpan salinan membuat gambar baru.", more: "Yang tersimpan mengikuti urutan tindakannya, bukan gambar yang terakhir terlihat.",
       lesson: ["Simpan edit:", "foto asli", "tertimpa"], today: ["Salin ke B:", "gambar A", "tetap ada"] },
     variants: [
       { ask: "Dini membuka gambar A dan menambah topi. Ia memilih Simpan salinan dengan nama B.", task: "Gambar mana yang bertopi?", says: "Topinya lucu.", before: pair(), after: pair("B"),

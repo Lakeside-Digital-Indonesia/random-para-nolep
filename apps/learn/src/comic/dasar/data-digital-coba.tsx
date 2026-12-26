@@ -20,7 +20,7 @@ function game(lamps: number, sent: number | null, run: number): Display {
 
 const meetBits = (): Experiment => ({
   ask: "Satu lampu mewakili satu [bit]. Nilainya 0 saat mati, 1 saat nyala.",
-  task: "Sekarang ada dua lampu. Baca dari kiri ke kanan. Keduanya mati, jadi polanya 00.",
+  more: "Sekarang ada dua lampu. Baca dari kiri ke kanan. Keduanya mati, jadi polanya 00.",
   display: game(0, null, 0), says: "Lampunya jadi dua.",
   moves: [{ label: "Coba lampunya", next: () => play(0, []) }],
 });
@@ -28,9 +28,10 @@ const meetBits = (): Experiment => ({
 function play(value: number, sent: number[]): Experiment {
   const last = sent.at(-1) ?? null;
   return {
-    ask: "Atur lampu, lalu tekan Kirim. Coba kirim 01 dan 10.",
-    task: last === null ? value ? "Lampunya sudah berubah, tapi Moci belum bergerak. Game menunggu kiriman." : "Pola 00 juga boleh dikirim."
-      : value === last ? "Ubah salah satu lampu, lalu kirim lagi." : `Lampunya sekarang ${codeOf(value)}. Moci masih mengikuti kiriman ${codeOf(last)}.`,
+    ask: "Atur lampu, lalu tekan Kirim.",
+    ...(value === last ? { task: "Ubah salah satu lampu, lalu kirim lagi." }
+      : { more: last !== null ? `Lampunya sekarang ${codeOf(value)}. Moci masih mengikuti kiriman ${codeOf(last)}.`
+        : value ? "Lampunya sudah berubah, tapi Moci belum bergerak. Game menunggu kiriman." : "Pola 00 juga boleh dikirim.", task: "Coba kirim 01 dan 10." }),
     display: game(value, last, sent.length), says: "Moci menunggu.",
     moves: [...switches(value, next => play(next, sent)),
       { label: "Kirim " + codeOf(value), next: () => arrived(value, [...sent, value]) }],
@@ -42,10 +43,10 @@ function arrived(value: number, sent: number[]): Experiment {
   return {
     feedback: "seen", mood: value ? "Senang" : "Biasa",
     ask: `${codeOf(value)} terkirim. Moci ${moves.at(value)}.`,
-    task: value === 0 ? "Kedua lampu mati, tapi pesannya tetap sampai. Di game Dini, 00 berarti diam."
-      : value === 3 ? "Di game Dini, dua lampu nyala berarti lompat."
-      : compared ? "01 dan 10 sama-sama punya satu lampu nyala. Arah Moci berbeda."
-      : `Sekarang coba ${codeOf(3-value)}. Lampu yang nyala juga satu.`,
+    ...(value === 0 ? { more: "Kedua lampu mati, tapi pesannya tetap sampai. Di game Dini, 00 berarti diam." }
+      : value === 3 ? { more: "Di game Dini, dua lampu nyala berarti lompat." }
+      : compared ? { more: "01 dan 10 sama-sama punya satu lampu nyala. Arah Moci berbeda." }
+      : { more: "Lampu yang nyala cuma satu.", task: `Sekarang coba ${codeOf(3-value)}, yang nyalanya juga satu.` }),
     display: game(value, value, sent.length), says: value ? "Pesannya sampai!" : "Dia memang diam.",
     moves: [
       ...(compared ? [{ label: "Baca pola baru", next: () => read(0) }] : []),
@@ -60,18 +61,18 @@ function read(misses: number): Experiment {
   const covered: Display = { canvas: true, art: <MovingSignal lamps={value} sent={null} run={0} digits={false} />,
     label: lampsOf(value) + " Angkanya ditutup.", legend: ["Lampu kiri", "Lampu kanan"] };
   const wrong = (thought: string, truth: string) => ({ assessment: { thought, truth: told + " " + truth }, next: (): Experiment => ({
-    ask: told, task: truth, display: game(value, null, 0), says: "Mulai dari kiri.",
+    ask: told, more: truth, display: game(value, null, 0), says: "Mulai dari kiri.",
     moves: [{ label: "Baca pola lain", next: () => read(misses+1) }],
   }) });
   return {
-    ask: "Angka di lampu sekarang ditutup.", task: "Baca lampunya. Pola mana yang siap dikirim?",
+    ask: "Angka di lampu sekarang ditutup.", more: "Baca lampunya.", task: "Pola mana yang siap dikirim?",
     display: covered, says: "Yang ini apa?",
     moves: [
       ...[1, 2].map(n => ({ label: codeOf(n), ...(n === value ? { assessment: "correct" as const, next: (): Experiment => ({
         ask: told, task: "Kirim polanya dan lihat ke mana Moci bergerak.", display: game(value, null, 0), says: "Coba kirim!",
         moves: [{ label: "Kirim " + code, next: () => ({
           feedback: "seen", mood: "Senang", ask: `${code} terkirim. Moci ${moves.at(value)}.`,
-          task: "Jumlah lampu nyala saja belum cukup untuk tahu pesannya. Lihat juga letaknya.",
+          more: "Jumlah lampu nyala saja belum cukup untuk tahu pesannya. Lihat juga letaknya.",
           display: game(value, value, 1), says: "Pas!", complete: true,
         }) }],
       }) } : wrong(`${lampsOf(value)} Polanya dibaca ${codeOf(n)}.`, `${codeOf(n)} terbaca kalau mulai dari kanan.`)) })),
@@ -98,12 +99,12 @@ function compare(names: [string, string], mine: readonly string[], theirs: reado
 
 const lend = (): Experiment => ({
   ask: "Raka punya game yang sama, dengan Moci juga. Dini mau Moci di HP Raka bergerak ke kiri.",
-  task: "Di game Dini, 10 berarti ke kiri. Kirim 10 ke HP Raka.",
+  more: "Di game Dini, 10 berarti ke kiri.", task: "Kirim 10 ke HP Raka.",
   display: game(SENT, null, 0), says: "Kirim ke Raka, ya!",
   moves: [{ label: "Kirim 10", next: () => ({
     feedback: "seen", mood: "Kaget",
     ask: "10 sampai di HP Raka. Moci di sana malah ke kanan.",
-    task: "Tiap HP punya tabel arti pola. Bandingkan tabel Dini dan Raka.",
+    more: "Tiap HP punya tabel arti pola.", task: "Bandingkan tabel Dini dan Raka.",
     display: raka(1), says: "Kok ke kanan?",
     moves: [{ label: "Buka kedua tabel", next: () => mismatch(0) }],
   }) }],
@@ -123,18 +124,18 @@ function mismatch(misses: number, hinted = false): Experiment {
   const again = [{ label: "Coba tabel lain", next: () => mismatch(misses+1) }];
   return {
     ask: `${misses ? "Raka mengubah tabelnya. " : ""}Dini mengirim 10 ke HP Raka untuk ke kiri. Moci di sana malah ${moves.at(row)}.`,
-    task: "Cocokkan tiap baris. Kenapa pesannya meleset?",
+    more: "Cocokkan tiap baris.", task: "Kenapa pesannya meleset?",
     display: show(), says: "Apa yang beda?",
     moves: [
       ...[row, other].sort().map(n => n === row ? { label: pair(n), assessment: "correct" as const, next: (): Experiment => ({
-        ask: found, task: "Pola yang dikirim dan diterima sama. Aturan membacanya yang berbeda.",
+        ask: found, more: "Pola yang dikirim dan diterima sama. Aturan membacanya yang berbeda.",
         display: show(SENT, row), says: "Tabelnya beda!",
         moves: [{ label: "Samakan tabel", next: () => ({
-          ask: "Dini dan Raka sepakat memakai tabel yang sama.", task: "Kirim 10 sekali lagi. Lampunya tidak perlu diubah.",
+          ask: "Dini dan Raka sepakat memakai tabel yang sama.", more: "Lampunya tidak perlu diubah.", task: "Kirim 10 sekali lagi.",
           display: compare(["HP Dini", "HP Raka"], gameTable, gameTable, ["Tabel sudah sama"]), says: "Coba lagi.",
           moves: [{ label: "Kirim 10 lagi", next: () => ({
             feedback: "seen", mood: "Senang", ask: "10 sampai lagi. Sekarang Moci di HP Raka ke kiri.",
-            task: "Pengirim dan penerima perlu memakai aturan yang sama supaya artinya tetap.",
+            more: "Pengirim dan penerima perlu memakai aturan yang sama supaya artinya tetap.",
             display: raka(SENT), says: "Nah, ke kiri!", complete: true,
           }) }],
         }) }],
@@ -143,10 +144,10 @@ function mismatch(misses: number, hinted = false): Experiment {
         display: show(n), says: "Yang ini cocok.", moves: again,
       }) }),
       misses >= 2 && !hinted ? { label: "Minta petunjuk", assessment: "hint" as const, next: () => ({
-        ask: "Mulai dari baris 10 di tabel Raka.", task: "Baca artinya. Lalu cari baris di tabel Dini yang artinya sama.",
+        ask: "Mulai dari baris 10 di tabel Raka.", task: "Baca artinya, lalu cari baris di tabel Dini yang artinya sama.",
         display: show(SENT), says: "Satu baris dulu.", moves: [{ label: "Kembali mencocokkan", next: () => mismatch(misses, true) }],
       }) } : { label: "Yang sampai bukan 10", assessment: { thought: `Dini mengirim 10, tapi Moci di HP Raka ${moves.at(row)} karena yang sampai bukan 10.`, truth: `Yang sampai tetap 10. ${found}` }, next: () => ({
-        ask: "Lampu di HP Raka juga 10. Kirimannya sampai utuh.", task: "Yang belum diperiksa adalah arti 10 di tiap tabel.",
+        ask: "Lampu di HP Raka juga 10. Kirimannya sampai utuh.", more: "Yang belum diperiksa adalah arti 10 di tiap tabel.",
         display: raka(row), says: "Lampunya benar.", moves: again,
       }) },
     ],
@@ -169,7 +170,7 @@ function fivePlans(): Experiment {
   return {
     feedback: "guess",
     ask: "Dini memasang papan lampu di kamar Raka. Belnya berbunyi tiap ada pesan.",
-    task: "Lima pesan perlu lima pola berbeda. Apakah dua lampu cukup?",
+    more: "Lima pesan perlu lima pola berbeda.", task: "Apakah dua lampu cukup?",
     display: boardLabel(board(0, []), "Dua lampu", "Lima pesan"), says: "Biar Raka tidak lupa.",
     moves: [
       { label: "Cukup", next: start("cukup"), assessment: { thought: "Dua lampu cukup untuk lima pesan yang berbeda.", truth: "Dua lampu hanya punya empat pola. Pesan kelima tidak kebagian." } },
@@ -192,7 +193,7 @@ function assign(value: number, used: number[], guess: Guess): Experiment {
       return {
         feedback: "seen", mood: "Bingung",
         ask: `${code} sudah berarti ${messages.at(taken)}.`,
-        task: full ? "Cek daftarnya. Masih ada pola dua lampu yang belum dipakai?" : `Kalau dipakai juga untuk ${word}, Raka tidak tahu pesan mana yang dimaksud.`,
+        ...(full ? { more: "Cek daftarnya.", task: "Masih ada pola dua lampu yang belum dipakai?" } : { more: `Kalau dipakai juga untuk ${word}, Raka tidak tahu pesan mana yang dimaksud.` }),
         display, says: "Raka bisa bingung.",
         moves: [{ label: "Cari pola lain", next: () => assign(value, used, guess) },
           ...(full ? [{ label: "Sudah habis", next: () => twoTimesTwo(guess, used) }] : [])],
@@ -204,7 +205,7 @@ function assign(value: number, used: number[], guess: Guess): Experiment {
 const twoTimesTwo = (guess: Guess, used: number[]): Experiment => ({
   feedback: guess === "kurang" ? "right" : "wrong",
   ask: `Kamu menduga dua lampu ${guess}. Polanya hanya empat, pesannya lima.`,
-  task: "Lampu kiri bisa 0 atau 1. Untuk masing-masing, lampu kanan juga bisa 0 atau 1. Jadi 2 × 2 = 4.",
+  more: "Lampu kiri bisa 0 atau 1. Untuk masing-masing, lampu kanan juga bisa 0 atau 1. Jadi 2 × 2 = 4.",
   display: boardLabel(picture(<Patterns size={2} x={94} />, "Kiri 0, 00 dan 01. Kiri 1, 10 dan 11."), "Kiri 0 atau 1", "Kanan 0 atau 1"), says: "Tidur belum kebagian.",
   moves: [{ label: "Pasang lampu ketiga", next: () => third(0, used.map(value => value*2)) }],
 });
@@ -216,7 +217,7 @@ function third(value: number, used: number[]): Experiment {
     task: "Atur lampu ketiga sampai tidur punya pola sendiri.",
     display, says: "Tambah satu lagi!",
     moves: [{ label: `Ketiga · ${light(value)}`, next: () => third(value ^ 1, used) }, { label: "Pakai " + code, next: () => value ? count([...used, value]) : {
-      feedback: "seen", ask: "000 sudah berarti makan.", task: "Dengan lampu ketiga mati, polanya masih sama seperti yang lama.",
+      feedback: "seen", ask: "000 sudah berarti makan.", more: "Dengan lampu ketiga mati, polanya masih sama seperti yang lama.",
       display, says: "Itu pola makan.", moves: [{ label: "Atur lagi", next: () => third(value, used) }],
     } }],
   };
@@ -225,7 +226,7 @@ function third(value: number, used: number[]): Experiment {
 function count(used: number[]): Experiment {
   const all = (n: number) => (): Experiment => ({
     ask: n === 8 ? "Tiga lampu punya delapan pola." : `Kamu memilih ${n}. Tiga lampu punya delapan pola.`,
-    task: "Tiap pola dua lampu bisa diberi 0 atau 1 di ujungnya. Jadi 4 × 2 = 8. Lima dipakai, tiga masih kosong.",
+    more: "Tiap pola dua lampu bisa diberi 0 atau 1 di ujungnya. Jadi 4 × 2 = 8. Lima dipakai, tiga masih kosong.",
     display: boardLabel(picture(<Patterns size={3} x={16} />, "000, 001, 010, 011, 100, 101, 110, 111."), "Ujung 0 atau 1", "8 pola"), says: "Sisanya tiga!",
     moves: [{ label: "Bandingkan dengan HP", next: inside }],
   });
@@ -243,7 +244,7 @@ function count(used: number[]): Experiment {
 /** A bit in a chip, beside the lamp that stood for it. The dots are charge. */
 const inside = (): Experiment => ({
   ask: "Papan lampu ini cuma model. Di dalam HP, bit tidak berupa lampu.",
-  task: "HP memakai dua keadaan listrik yang bisa dibedakan, misalnya muatan sedikit dan banyak. Artinya tetap mengikuti aturan.",
+  more: "HP memakai dua keadaan listrik, misalnya muatan sedikit dan banyak. Artinya tetap mengikuti aturan.",
   display: boardLabel(picture(<>{[0, 1].map(on => <g key={on} transform={`translate(${on ? 222 : 18} 8)`}>
     <rect width="180" height="156" rx="8" strokeWidth="3" fill={on ? "var(--accent)" : "var(--text)"} />
     <text x="38" y="98" fontSize="60" fontWeight="bold" stroke="none" textAnchor="middle">{on}</text>
@@ -275,7 +276,7 @@ function sign(sent: number, shown: number | null): Display {
 
 const signpost = (): Experiment => ({
   ask: "Dini membuat penunjuk arah dengan tabel baru. Dini mau panahnya ke kanan.",
-  task: "Dini memilih 01. Kirim, lalu lihat panahnya.",
+  more: "Dini memilih 01.", task: "Kirim, lalu lihat panahnya.",
   display: sign(1, null), says: "Pakai tabel baru.",
   moves: [{ label: "Kirim 01", next: () => ({
     feedback: "seen", mood: "Kaget", ask: "01 sampai. Panahnya malah ke kiri.", task: "Buka tabel Dini dan tabel penunjuk arah, lalu cari sebabnya.",
@@ -289,20 +290,20 @@ function diagnose(misses: number, hinted = false): Experiment {
   const show = (...look: number[]) => compare(["Dini", "Penunjuk"], signTable, theirs, [`Mau ${toward(goal)}`, `Kirim ${code}`], look);
   const fact = swap === undefined ? `Di kedua tabel ${code} berarti ${toward(sent)}, padahal Dini mau ${toward(goal)}.`
     : `Di tabel Dini ${code} berarti ${toward(sent)}, di tabel penunjuk ${toward(shown)}.`;
-  const miss = (label: string, thought: string, task: string) => ({ label, assessment: { thought: `Dini mau ${toward(goal)} dan mengirim ${code}. ${thought}`, truth: fact }, next: (): Experiment => ({
-    ask: fact, task, display: show(sent), says: "Cek baris itu.", moves: [{ label: "Coba kasus lain", next: () => diagnose(misses+1) }],
+  const miss = (label: string, thought: string, more: string) => ({ label, assessment: { thought: `Dini mau ${toward(goal)} dan mengirim ${code}. ${thought}`, truth: fact }, next: (): Experiment => ({
+    ask: fact, more, display: show(sent), says: "Cek baris itu.", moves: [{ label: "Coba kasus lain", next: () => diagnose(misses+1) }],
   }) });
   const pattern = "Dini salah pilih pola", table = "Tabelnya berbeda";
   return {
     ask: `Dini mau ${toward(goal)}, lalu mengirim ${code}. Panahnya ${toward(shown)}.`,
-    task: "Cocokkan dengan kedua tabel. Apa sebabnya?",
+    more: "Cocokkan dengan kedua tabel.", task: "Apa sebabnya?",
     display: show(), says: "Salahnya di mana?",
     moves: [
       swap === undefined ? { label: pattern, assessment: "correct", next: () => resend(goal, sent) }
         : miss(pattern, "Pola itu salah pilih.", "Menurut tabel Dini polanya sudah tepat. Yang berbeda aturan di penunjuk."),
       swap === undefined ? miss(table, "Tabel penunjuk berbeda dari tabel Dini.", "Semua baris di kedua tabel sama. Periksa pola yang dipilih Dini.")
         : { label: table, assessment: "correct", next: () => ({
-          ask: fact, task: "Polanya sudah tepat menurut tabel Dini. Samakan aturan di penunjuk.", display: show(sent, swap), says: "Tabelnya beda!",
+          ask: fact, more: "Polanya sudah tepat menurut tabel Dini.", task: "Samakan aturan di penunjuk.", display: show(sent, swap), says: "Tabelnya beda!",
           moves: [{ label: "Samakan tabel", next: () => ({
             ask: "Sekarang kedua tabel sama.", task: `Kirim ${code} sekali lagi.`,
             display: compare(["Dini", "Penunjuk"], signTable, signTable, [`Mau ${toward(goal)}`, "Tabel sudah sama"]), says: "Coba lagi.",
@@ -311,7 +312,7 @@ function diagnose(misses: number, hinted = false): Experiment {
         }) },
       misses >= 2 && !hinted ? { label: "Minta petunjuk", assessment: "hint", next: () => ({
         ask: `Dini mau ${toward(goal)}. Cari dulu pola untuk itu di tabel Dini.`,
-        task: `Kalau polanya bukan ${code}, periksa pilihan Dini. Kalau sama, bandingkan baris itu di tabel penunjuk.`,
+        more: `Kalau polanya bukan ${code}, periksa pilihan Dini. Kalau sama, bandingkan baris itu di tabel penunjuk.`,
         display: show(goal), says: "Tujuannya dulu.", moves: [{ label: "Kembali ke kasus", next: () => diagnose(misses, true) }],
       }) } : miss("Penunjuknya rusak", "Penunjuk arahnya rusak.", `Penunjuk mengikuti tabelnya sendiri. Di sana ${code} memang berarti ${toward(shown)}.`),
     ],
@@ -330,7 +331,7 @@ function tuned(goal: number, value: number) {
     display: boardLabel(picture(<Bench lamps={value} list={signTable.map((word, i) => ({ word, code: codeOf(i) }))} />,
       `${lampsOf(value)} Tabel. ${signTable.map((word, i) => codeOf(i) + " " + word).join(", ")}.`), `Mau ${toward(goal)}`, `Lampu ${codeOf(value)}`),
     moves: [...switches(value, next => retune(goal, next)), { label: "Kirim " + codeOf(value), next: (): Experiment => value === goal ? solved(goal) : {
-      feedback: "seen", ask: `${codeOf(value)} terkirim. Panahnya ${toward(value)}.`, task: `Dini mau ${toward(goal)}. Cari barisnya di tabel, lalu atur lampu lagi.`,
+      feedback: "seen", ask: `${codeOf(value)} terkirim. Panahnya ${toward(value)}.`, more: `Dini mau ${toward(goal)}.`, task: `Cari barisnya di tabel, lalu atur lampu lagi.`,
       display: sign(value, value), says: "Belum ke sana.", moves: [{ label: "Atur lampu", next: () => retune(goal, value) }],
     } }],
   };
@@ -340,7 +341,7 @@ const retune = (goal: number, value: number): Experiment => ({
 });
 const solved = (goal: number): Experiment => ({
   feedback: "seen", mood: "Senang", ask: `${codeOf(goal)} terkirim. Panahnya ${toward(goal)}, sesuai tujuan Dini.`,
-  task: "Kalau pesan meleset, periksa dua hal, yaitu pola yang terkirim dan tabel yang dipakai penerima.",
+  more: "Kalau pesan meleset, periksa dua hal, yaitu pola yang terkirim dan tabel yang dipakai penerima.",
   display: sign(goal, goal), says: "Sampai tujuan!", complete: true,
 });
 

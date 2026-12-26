@@ -6,11 +6,15 @@ import type { Palette } from "./palette";
  * into a sprite; a frame only copies thin slices of it, shifted a little. That
  * is far cheaper than moving elements, so there can be many small tears.
  */
-export type Torn = { key: string; x: number; y: number; size: number; look: string; /** 0 whole to 1 shattered. */ harm: number; picked: boolean; /** Seconds to wait before healing shows. */ wait: number };
+export type Torn = { key: string; x: number; y: number; size: number; look: string; /** 0 whole to 1 shattered. */ harm: number; picked: boolean; /** Seconds to wait before healing shows. */ wait: number; /** Nothing torn about it. The page draws it, and the canvas only once it is a dot. */ whole?: boolean };
+
+/** Narrower than this on screen, a hexagon is one plain picture, and the letters and marks on it are left out. */
+export const DOT = 14;
 
 const looksOf = (c: Palette): Record<string, [edge: string, fill: string]> => ({
   none: [c["--skill-none"], c["--skill-none-fill"]], locked: [c["--skill-locked"], c["--skill-locked-fill"]],
   open: [c["--skill-open"], c["--skill-open-fill"]], now: [c["--skill-open"], c["--skill-open-fill"]], chosen: [c["--signal"], c["--bright"]],
+  done: [c["--accent"], c["--accent"]], firm: [c["--bright"], c["--accent"]], whole: [c["--bright"], c["--accent"]], again: [c["--signal"], c["--ink-strong"]], proven: [c["--accent"], c["--ink-strong"]],
   raw: [c["--skill-open"], c["--panel"]], part: [c["--accent"], c["--skill-open-fill"]], ready: [c["--bright"], c["--skill-open-fill"]],
 });
 const specksOf = (c: Palette) => [c["--accent"], c["--signal"], c["--text"], c["--accent-deep"]];
@@ -58,11 +62,12 @@ export function mountGlitch(canvas: HTMLCanvasElement, isCalm: () => boolean, co
     const harm = state.harm, size = node.size * view.k * (node.picked && node.look === "now" ? 1.12 : 1), high = size * TALL;
     const cx = w / 2 + (node.x - view.x) * view.k, cy = h / 2 + (node.y - view.y) * view.k;
     if (cx + size < 0 || cx - size > w || cy + size < 0 || cy - size > h) return;
+    if (node.whole && size >= DOT) return;
     const look = node.picked && node.look === "now" ? "chosen" : node.look;
     const wide = widths.find(width => width >= size * dpr) ?? 648;
     const from = sprite(look, wide), ratio = from.height / high;
     const left = cx - size / 2, top = cy - high / 2;
-    if (size < 14) return void pen.drawImage(from, left, top, size, high);
+    if (size < DOT) return void pen.drawImage(from, left, top, size, high);
     const cyan = sprite(look, wide, "--accent"), pink = sprite(look, wide, "--signal");
     // Each has its own rhythm: mostly a light tremble, now and then a hard burst.
     const beat = (tick + Math.floor(roll(seed, 1, 1) * 40)) % 44, burst = beat < 5 ? 2.1 : beat > 23 && beat < 26 ? 1.5 : 1;
@@ -101,7 +106,7 @@ export function mountGlitch(canvas: HTMLCanvasElement, isCalm: () => boolean, co
       pen.fillRect(Math.round(x), Math.round(y), Math.max(1, (3 + roll(seed, i, 75) * 15) * view.k), Math.max(1, (2 + roll(seed, i, 76) * 5) * view.k));
     }
   }
-  const clock = motionLoop(FRAME, () => torn.length > 0 && !isCalm(), advance => {
+  const clock = motionLoop(FRAME, () => torn.some(node => !node.whole) && !isCalm(), advance => {
     if (advance) tick++;
     const now = performance.now();
     pen.setTransform(dpr, 0, 0, dpr, 0, 0);

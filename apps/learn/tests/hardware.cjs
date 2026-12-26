@@ -85,12 +85,12 @@ require("./main-dasar.cjs")(process.env.DASAR_PORT, "hardware", ["nurut", "io"],
     assert.match(await status(), /speaker HP: berbunyi/);
     await tap("Aplikasi piano");
     await says("right");
-    assert.match(await status(), /tidak perlu tukang servis/);
+    assert.match(await status(), /cukup diperbarui/);
     await tap("Kasus lain");
     assert.ok(!(await entries()).some(event => event.kind === "solved"));
     await tap("Mikrofon");
     await says("right");
-    assert.match(await status(), /bandingkan beberapa aplikasi/);
+    assert.match(await status(), /cari bagian yang dipakai semua/);
     assert.ok((await entries()).filter(event => event.ok === false).every(event => event.thought && event.truth));
     await tap("Lanjut");
   },

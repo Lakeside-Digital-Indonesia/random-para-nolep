@@ -21,7 +21,7 @@ function table(rule: string, total: number, says: string, found: string, own: Ow
 export const grafisCases: Cases = [
   {
     hint: "CPU: satu giliran tiap piksel. GPU: bagi dengan 8, bulatkan ke atas, lalu tambah 2.",
-    same: { ask: "Game Moci dan layar jam sama-sama mengubah piksel.", task: "GPU membantu kalau pikselnya cukup banyak untuk menutup giliran persiapannya.", lesson: ["Mata Moci", "2 piksel", "CPU cukup"], today: ["Layar jam", "hitung", "gilirannya"] },
+    same: { ask: "Game Moci dan layar jam sama-sama mengubah piksel.", more: "GPU membantu kalau pikselnya cukup banyak untuk menutup giliran persiapannya.", lesson: ["Mata Moci", "2 piksel", "CPU cukup"], today: ["Layar jam", "hitung", "gilirannya"] },
     variants: [
       clock("titik detik berkedip", 2, "Kedip, kedip.", {
         choices: [wrong("Dibantu GPU", "Menyiapkannya saja sudah 2 giliran, ditambah 1 untuk menghitung.", always), right("CPU sendiri"), wrong("Sama saja", "CPU 2 giliran, GPU 2 + 1.", count)],
@@ -36,7 +36,7 @@ export const grafisCases: Cases = [
   },
   {
     hint: "Lihat baris mana yang memerlukan hasil baris lain. Yang tidak menunggu bisa bersamaan. Lalu tambah 2 giliran.",
-    same: { ask: "Pantulan bola dan tabungan sama-sama memerlukan hasil sebelumnya.", task: "Yang menentukan bukan banyaknya tempat di GPU, tapi apa yang harus ditunggu.", lesson: ["Bola", "pantulan", "berurutan"], today: ["Tabel", "cari yang", "menunggu"] },
+    same: { ask: "Pantulan bola dan tabungan sama-sama memerlukan hasil sebelumnya.", more: "Yang menentukan bukan banyaknya tempat di GPU, tapi apa yang harus ditunggu.", lesson: ["Bola", "pantulan", "berurutan"], today: ["Tabel", "cari yang", "menunggu"] },
     variants: [
       table("saldo kemarin + 5", 10, "Tabel Dini berisi tabungan 8 hari. Tiap saldo dihitung dari saldo kemarin.", "Delapan baris berurutan, jadi 2 + 8 = 10 giliran.", {
         choices: [wrong("3 giliran", "Saldo hari kedua belum bisa dihitung sebelum hari pertama selesai.", chain), wrong("8 giliran", "2 giliran persiapannya belum dihitung.", setup), right("10 giliran")],

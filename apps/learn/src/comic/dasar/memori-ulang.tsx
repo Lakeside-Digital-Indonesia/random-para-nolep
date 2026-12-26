@@ -45,7 +45,7 @@ function image(need: number, free: number, music: number, says: string, own: Pic
 export const memoriCases: Cases = [
   {
     hint: "Hitung kotak yang kosong. Berapa yang masih kurang untuk rapat? Lalu ingat halaman yang tidak boleh ditutup.",
-    same: { ask: "Kamera dan halaman sama-sama melepas RAM saat ditutup.", task: "Hitung sisa awal ditambah yang dilepas, lalu cek syarat lainnya.",
+    same: { ask: "Kamera dan halaman sama-sama melepas RAM saat ditutup.", more: "Hitung sisa awal ditambah yang dilepas, lalu cek syarat lainnya.",
       lesson: ["Tutup kamera:", "1 + 3 = 4", "game muat"], today: ["Tutup halaman:", "sisa + dilepas", "tugas tetap"] },
     variants: [
       meeting(9, { C: 2, Q: 2, T: 3 }, 4, "Rapatnya mau mulai.", [wrong("Dibuka paling dulu", "Urutan membuka tidak menentukan ukurannya.", order), right("2 kosong + 2 dilepas"), wrong("Semua halaman sama besar", "Tugas memakai 3 kotak, dua lainnya 2.", equal)]),
@@ -55,7 +55,7 @@ export const memoriCases: Cases = [
   },
   {
     hint: "Gambar yang dibuka memakai baris atas. Bandingkan kotak kosong di baris itu dengan kebutuhannya.",
-    same: { ask: "Foto Moci juga lebih kecil saat tersimpan daripada saat dibuka.", task: "Untuk membuka sesuatu, yang dihitung adalah sisa RAM, bukan sisa penyimpanan.",
+    same: { ask: "Foto Moci juga lebih kecil saat tersimpan daripada saat dibuka.", more: "Untuk membuka sesuatu, yang dihitung adalah sisa RAM, bukan sisa penyimpanan.",
       lesson: ["Foto Moci", "simpan: 1", "dibuka: 2"], today: ["Gambar", "simpan: 2", "dibuka: lebih"] },
     variants: [
       image(5, 4, 1, "Gambarnya kecil, kok.", { found: "Musik melepas 1 kotak. Kosong 5, gambar terbuka.", why: "Kenapa menutup musik cukup?",

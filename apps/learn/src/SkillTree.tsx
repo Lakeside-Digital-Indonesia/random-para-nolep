@@ -4,7 +4,7 @@ import { journal } from "./lib/journal";
 import { knownIn, type Next, passedIn, progressOf, resumeAt } from "./lib/progress";
 import { connections, lookOf, type Skill, type Sub, treeOf, type Trunk } from "./lib/tree";
 import { useJournal } from "./lib/useJournal";
-import { mountGlitch, type Torn } from "./lib/glitch";
+import { DOT, mountGlitch, type Torn } from "./lib/glitch";
 import { isCalm, useSettings } from "./lib/settings";
 import { usePalette } from "./lib/palette";
 import { About } from "./Panel";
@@ -57,6 +57,7 @@ function routeBetween(from: Skill, to: Skill) {
 
 const labelScale = (zoom: number) => String(Math.max(1, Math.min(3.6, 0.85 / zoom)));
 const [FARTHEST, CLOSEST] = [0.03, 1.7];
+const SIZE = { trunk: 190, sub: 104, skill: 64 };
 type View = { x: number; y: number; k: number };
 const chevrons = "M-23 -14H-12L-1 0L-12 14H-23L-12 0ZM-5 -14H6L18 0L6 14H-5L7 0Z";
 
@@ -179,6 +180,9 @@ function Tree({ onStale }: { onStale: () => void }) {
     sheet.querySelectorAll<HTMLElement>(".trunk .name, .guide-cat span, .node:focus").forEach(node => node.style.setProperty("--up", up));
     sheet.toggleAttribute("data-far", k < 0.5);
     sheet.toggleAttribute("data-overview", k < 0.31);
+    // First the skills shrink to dots, then the parts as well.
+    sheet.toggleAttribute("data-dots", k * SIZE.skill < DOT);
+    sheet.toggleAttribute("data-bare", k * SIZE.sub < DOT);
     // Points at the cat when it is out of view.
     const sign = pointer.current, to_ = target.current;
     if (!sign) return;
@@ -234,7 +238,7 @@ function Tree({ onStale }: { onStale: () => void }) {
   };
   /** How far a spot reaches from its middle, with its name and with the cat when that stands there. */
   const reachOf = (one: Trunk | Sub | Skill, k: number) => {
-    const cat = one.key === guide?.key, side = cat ? sideOf(one, trunks) : undefined, hex = { trunk: 190, sub: 104, skill: 64 }[one.kind];
+    const cat = one.key === guide?.key, side = cat ? sideOf(one, trunks) : undefined, hex = SIZE[one.kind];
     const name = world.current!.querySelector<HTMLElement>(`[data-key="${one.key}"] .name`)!;
     // Only a parent's name changes size with the zoom.
     const grown = one.kind === "trunk" ? Number(labelScale(k)) : 1, half = Math.max(hex, name.offsetWidth * grown) / 2;
@@ -267,10 +271,13 @@ function Tree({ onStale }: { onStale: () => void }) {
   /** The links followed in the panel, each with where the map stood, and what gets the focus once the next panel is there. */
   const trail = useRef<{ from: string; to: string; view: View }[]>([]), land = useRef<string | null>(null);
 
-  const torn = spots.map((one): Torn => {
+  const cells = spots.map((one): Torn => {
     const wide = one.kind !== "skill", look = wide ? lookOf(one) : lookAt(one, trunks);
-    return { key: one.key, x: one.x, y: one.y, size: { trunk: 190, sub: 104, skill: 64 }[one.kind], look, picked: picked === one.key, wait: one.kind === "trunk" ? 1.6 : 1, harm: look === "none" ? 0 : wide ? brokenOf(one) : { locked: 1, open: 0.75, now: 0.75 }[look as string] ?? 0 };
-  }).filter((one) => !["whole", "done", "again", "firm", "proven"].includes(one.look) || one.harm > 0);
+    return { key: one.key, x: one.x, y: one.y, size: SIZE[one.kind], look, picked: picked === one.key, wait: one.kind === "trunk" ? 1.6 : 1, harm: look === "none" ? 0 : wide ? brokenOf(one) : { locked: 1, open: 0.75, now: 0.75 }[look as string] ?? 0 };
+  });
+  const whole = (one: Torn) => ["whole", "done", "again", "firm", "proven"].includes(one.look) && !one.harm;
+  // Whole ones come last, so passing a skill does not reshuffle the tears of the others.
+  const torn = [...cells.filter((one) => !whole(one)), ...cells.filter((one) => whole(one) && one.size !== SIZE.trunk).map((one) => ({ ...one, whole: true }))];
   const news = JSON.stringify(torn.map((one) => [one.key, one.look, one.harm, one.picked]));
   useEffect(() => {
     if (list) return;
@@ -385,15 +392,18 @@ function Tree({ onStale }: { onStale: () => void }) {
 
   const button = (one: Trunk | Sub | Skill) => {
     const wide = one.kind !== "skill", look = wide ? lookOf(one) : lookAt(one, trunks);
+    const count = one.kind === "skill" ? "" : one.kind === "sub" && one.state !== "learning" ? { ready: "siap ujian", whole: "lulus" }[one.state] : one.kind === "trunk" && one.mastery === 1 ? "dikuasai" : one.kind === "trunk" && one.ready ? "proyek" : `${one.passed}/${one.total}`;
+    const name = one.kind === "skill" ? one.label ?? one.name : one.name, note = wide ? `. ${one.kind === "trunk" ? "Skill induk" : "Sub-induk"}` : `, ${noteOf({ ...one, state: look as Look })}`;
     const fresh = !wide && !!one.lesson && one.state !== "locked" && earlier.trunks.some((trunk) => trunk.subs.some((sub) => sub.skills.some((old) => old.key === one.key && old.state === "locked")));
     return (
       <button type="button" key={one.key} data-key={one.key} className={`node ${one.kind} ${css.node} ${css[one.kind] ?? ""}`} tabIndex={(picked ?? home.key) === one.key ? 0 : -1} aria-pressed={picked === one.key}
-        onFocus={event => event.currentTarget.style.setProperty("--up", labelScale(view.current.k))}
+        // From far away the name is not drawn, and what is hidden is not read out either.
+        aria-label={`${name}${count && ` ${count}`}${note}`} onFocus={event => event.currentTarget.style.setProperty("--up", labelScale(view.current.k))}
         data-distant={!wide && sent > 0 && focus && near.size > 0 && one !== focus && !near.has(one) || undefined} data-state={look} data-fresh={fresh || undefined} style={{ left: one.x, top: one.y, "--lag": `${(spots.indexOf(one) * 0.71) % 4.6}s` } as CSSProperties} onClick={() => pick(one)}>
         <Hex mark={one.mark} broken={wide ? brokenOf(one) : undefined} />
         {!wide && look !== "none" && <span className={css.badge} data-look={look}><Sign look={look} /></span>}
-        <span className={`name ${css.name}`}>{wide ? one.name : one.label ?? one.name}{wide && <small>{one.kind === "sub" && one.state !== "learning" ? { ready: "siap ujian", whole: "lulus" }[one.state] : one.kind === "trunk" && one.mastery === 1 ? "dikuasai" : one.kind === "trunk" && one.ready ? "proyek" : `${one.passed}/${one.total}`}</small>}</span>
-        <span className="sr">{wide ? `. ${one.kind === "trunk" ? "Skill induk" : "Sub-induk"}` : `, ${noteOf({ ...one, state: look as Look })}`}</span>
+        <span className={`name ${css.name}`}>{name}{wide && <small>{count}</small>}</span>
+        <span className="sr">{note}</span>
       </button>
     );
   };
@@ -413,7 +423,7 @@ function Tree({ onStale }: { onStale: () => void }) {
                 {trunks.flatMap((trunk) => trunk.subs.map((sub) => <line key={sub.key} className={css.limb} x1={trunk.x} y1={trunk.y} x2={sub.x} y2={sub.y} data-on={sub.passed > 0 || undefined} />))}
                 {subs.flatMap((sub) => sub.skills.map((skill) => {
                   const on = !!skill.lesson && passed.has(skill.lesson.id);
-                  return <line key={skill.key} x1={sub.x} y1={sub.y} x2={skill.x} y2={skill.y} data-on={on || undefined} />;
+                  return <line key={skill.key} className={css.twig} x1={sub.x} y1={sub.y} x2={skill.x} y2={skill.y} data-on={on || undefined} />;
                 }))}
                 {links.map(({ from, to, required }) => {
                   const direct = focus === from || focus === to;

@@ -55,13 +55,13 @@ const listed = (reads: number[]) => `${reads.slice(0, -1).join(", ")}, lalu ${re
 
 const near = (): Experiment => ({
   ask: "Di dekat [CPU] ada [cache], tempat kecil untuk salinan isi [RAM]. Muat 3 alamat.",
-  task: "Ambil dari cache 1 langkah, dari RAM 5 langkah. Angka ini cuma untuk simulasi.",
+  more: "Ambil dari cache 1 langkah, dari RAM 5 langkah. Angka ini cuma untuk simulasi.",
   display: cached(0, []), says: "Kecil banget.",
   moves: [{ label: "Baca alamat 43", next: () => ({
-    feedback: "seen", ask: "Cache masih kosong, jadi CPU mengambil dari RAM. 5 langkah.", task: "Sekalian, salinannya ditaruh di cache.",
+    feedback: "seen", ask: "Cache masih kosong, jadi CPU mengambil dari RAM. 5 langkah.", more: "Sekalian, salinannya ditaruh di cache.",
     display: cached(FAR, [43], "far", [43]), says: "Sekarang ada dua.",
     moves: [{ label: "Baca 43 lagi", next: () => ({
-      feedback: "seen", ask: "Salinannya sudah ada. CPU cuma perlu 1 langkah lagi, jadi totalnya 6.", task: "Kalau datanya berubah, HP mengurus supaya yang terbaca tetap yang terbaru.",
+      feedback: "seen", ask: "Salinannya sudah ada. CPU cuma perlu 1 langkah lagi, jadi totalnya 6.", more: "Kalau datanya berubah, HP mengurus supaya yang terbaca tetap yang terbaru.",
       display: cached(FAR+NEAR, [43], "near", [43]), says: "Dekat, ya!",
       moves: [{ label: "Hitung bacaan lain", next: () => quiz(pairs, "Cek tiap alamat. Kalau ada di cache, 1 langkah. Kalau tidak ada, 5 langkah. Jumlahkan.", pairRight) }],
     }) }],
@@ -79,16 +79,16 @@ const pairs = [
   pair([43, 45], [45, 43], "Kalau yang ini?", ["", "Dua-duanya ada di cache, jadi masing-masing 1 langkah.", "Dua-duanya ada di cache, jadi masing-masing 1 langkah."]),
   pair([43], [40, 42], "Dua alamat baru.", ["Dua-duanya belum ada di cache, jadi masing-masing 5 langkah.", "Dua-duanya belum ada di cache, jadi masing-masing 5 langkah.", ""]),
 ];
-const pairRight = (now: Round): Experiment => ({ ask: now.found, task: "Yang baru dibaca ikut disalin ke cache, jadi bacaan berikutnya cuma 1 langkah.", display: now.after, says: "Hemat jalan.", complete: true });
+const pairRight = (now: Round): Experiment => ({ ask: now.found, more: "Yang baru dibaca ikut disalin ke cache, jadi bacaan berikutnya cuma 1 langkah.", display: now.after, says: "Hemat jalan.", complete: true });
 
 /* 2. When it is full, something has to go. */
 
 const FULL = [43, 45, 41, 44];
 const full = (): Experiment => ({
-  ask: `CPU tadi membaca ${listed(FULL.slice(0, 3))}. Cache-nya penuh, dan sekarang CPU perlu alamat 44.`, task: "Satu salinan harus diganti. Aturan di simulasi ini: ganti yang paling lama tidak dibaca.",
+  ask: `CPU tadi membaca ${listed(FULL.slice(0, 3))}. Cache-nya penuh, dan sekarang CPU perlu alamat 44.`, more: "Satu salinan harus diganti. Aturan di simulasi ini: ganti yang paling lama tidak dibaca.",
   display: trail(FULL, 3), says: "Siapa yang keluar?",
   moves: [{ label: "Baca alamat 44", next: () => ({
-    feedback: "seen", ask: "Salinan 43 diganti 44, karena 43 paling lama tidak dibaca.", task: "Data di RAM alamat 43 tetap ada. Yang hilang cuma salinannya.",
+    feedback: "seen", ask: "Salinan 43 diganti 44, karena 43 paling lama tidak dibaca.", more: "Data di RAM alamat 43 tetap ada. Yang hilang cuma salinannya.",
     display: trail(FULL), says: "Oh, datanya aman.",
     moves: [{ label: "Tebak yang diganti", next: () => quiz(outs, "Tulis urutan bacanya. Coret yang dibaca lagi belakangan. Yang tersisa paling kiri diganti.", outRight) }],
   }) }],
@@ -99,14 +99,14 @@ function out(reads: number[], says: string): Round {
     choices: [41, 43, 45].map(address => address === gone ? right(`${address}`) : address === reads[0] ? wrong(`${address}`, `${address} memang masuk paling dulu, tapi baru saja dibaca lagi.`, first) : wrong(`${address}`, `${address} dibaca sesudah ${gone}, jadi ${gone} yang lebih lama menunggu.`, newest)) };
 }
 const outs = [out([43, 45, 41, 43, 44], "43 dibaca dua kali."), out([41, 43, 45, 41, 44], "Sekarang 41 yang diulang."), out([45, 41, 43, 45, 44], "45 dibaca lagi.")];
-const outRight = (now: Round): Experiment => ({ ask: now.found, task: "Yang baru dibaca lagi tetap tinggal, walau masuk paling dulu.", display: now.after, says: "Tepat!", moves: [{ label: "Cari sebabnya", next: () => why(now) }] });
+const outRight = (now: Round): Experiment => ({ ask: now.found, more: "Yang baru dibaca lagi tetap tinggal, walau masuk paling dulu.", display: now.after, says: "Tepat!", moves: [{ label: "Cari sebabnya", next: () => why(now) }] });
 function why(now: Round, slip?: string): Experiment {
   const no = (label: string, miss: string) => ({ label, assessment: { thought: guess[0], truth: guess[1] }, next: () => why(now, miss) });
   return {
     feedback: slip ? "wrong" : null, ask: slip ?? now.found, task: "Kenapa yang baru dibaca tidak diganti?", display: now.after, says: slip ? "Bukan itu." : "Kenapa, ya?",
     moves: [
       { label: "Sering dibaca lagi", assessment: "correct", next: () => ({
-        ask: "Data yang baru dibaca sering dibaca lagi, seperti koin di layar tadi.", task: "Aturan ini cuma tebakan yang sering tepat. Chip asli bisa memakai aturan lain.", display: now.after, says: "Masuk akal.", complete: true,
+        ask: "Data yang baru dibaca sering dibaca lagi, seperti koin di layar tadi.", more: "Aturan ini cuma tebakan yang sering tepat. Chip asli bisa memakai aturan lain.", display: now.after, says: "Masuk akal.", complete: true,
       }) },
       no("Alamatnya lebih besar", "Alamat cuma nomor kotak. Besarnya tidak menentukan apa-apa."), no("Sudah hilang dari RAM", "Isi RAM tetap ada. Cache cuma menyimpan salinannya."),
     ],
@@ -126,9 +126,9 @@ const counts = [
 ];
 const pattern = () => quiz(counts, "Isi kolom satu per satu. Alamat yang ada di cache 1 langkah, yang tidak ada 5. Kalau penuh, ganti yang paling lama tidak dibaca.", countRight);
 const countRight = (now: Round): Experiment => ({
-  ask: now.found, task: "Jumlah langkah tidak cuma bergantung pada banyaknya bacaan.", display: now.after, says: "Pas!",
+  ask: now.found, more: "Jumlah langkah tidak cuma bergantung pada banyaknya bacaan.", display: now.after, says: "Pas!",
   moves: [{ label: "Bandingkan hasilnya", next: () => ({
-    feedback: "seen", ask: "Sama-sama enam bacaan dan cache-nya sama besar. Alamat yang dibaca yang berbeda.", task: "Kalau yang diputar lebih dari 3 alamat, salinannya diganti sebelum sempat dibaca lagi.",
+    feedback: "seen", ask: "Sama-sama enam bacaan dan cache-nya sama besar. Alamat yang dibaca yang berbeda.", more: "Kalau yang diputar lebih dari 3 alamat, salinannya diganti sebelum sempat dibaca lagi.",
     display: sheet([["2 alamat diulang", `${total(PAIR)} langkah`], ["3 alamat diulang", `${total(THREE)} langkah`], ["4 alamat diputar", `${total(WIDE)} langkah`]], [2], ["Enam bacaan"]), says: "Beda jauh, ya.", complete: true,
   }) }],
 });
@@ -137,7 +137,7 @@ const countRight = (now: Round): Experiment => ({
 
 const DATA = "Suhu di alamat 80, hujan di 81, angin di 82, jam di 83, kota di 84.";
 const weather = (): Experiment => ({
-  ask: `Kasus baru, aplikasi cuaca Raka. ${DATA}`, task: "Cache muat 3 alamat. Yang paling lama tidak dibaca diganti.",
+  ask: `Kasus baru, aplikasi cuaca Raka. ${DATA}`, more: "Cache muat 3 alamat. Yang paling lama tidak dibaca diganti.",
   display: sheet([["Suhu", "alamat 80"], ["Hujan", "alamat 81"], ["Angin", "alamat 82"], ["Jam, kota", "alamat 83, 84"]], [], ["Data cuaca di RAM"]), says: "Hujan nggak, ya?",
   moves: [{ label: "Buka cuaca", next: () => quiz(stays, "Isi kolom satu per satu. Yang dibaca lagi jadi yang paling baru, jadi tidak diganti duluan.", stayRight) }],
 });
@@ -148,7 +148,7 @@ function stay(reads: number[], shown: number[], says: string): Round {
     choices: shown.map(address => address === kept ? right(`${name(address)} (${address})`) : wrong(`${name(address)} (${address})`, `Salinan ${address} diganti ${run(reads).find(({ out: gone }) => gone === address)!.address}. ${kept} dibaca lagi, jadi tetap tinggal.`, swap)) };
 }
 const stays = [stay([80, 81, 82, 80, 83, 84], [81, 82, 80], "Yang mana, ya?"), stay([81, 80, 82, 81, 83, 84], [80, 81, 82], "Urutannya lain."), stay([82, 80, 81, 82, 83, 84], [82, 81, 80], "Sekali lagi.")];
-const stayRight = (now: Round): Experiment => ({ ask: now.found, task: "Dua data lain harus diambil dari RAM lagi kalau diperlukan.", display: now.after, says: "Ketemu!",
+const stayRight = (now: Round): Experiment => ({ ask: now.found, more: "Dua data lain harus diambil dari RAM lagi kalau diperlukan.", display: now.after, says: "Ketemu!",
   moves: [{ label: "Cek langkah yang naik", next: () => quiz(causes, "Lihat apa yang dibaca sebelumnya. Baru dinyalakan, alamatnya bertambah, atau ada aplikasi lain?", causeRight) }] });
 const LABELS = ["Cache masih kosong", "Lebih dari 3 alamat", "Diganti data game"];
 function reason(ask: string, rows: [string, string][], spot: 0 | 1 | 2, misses: string[], found: string, says: string, look = 1): Round {
@@ -160,9 +160,9 @@ const causes = [
   reason("HP Raka baru dinyalakan. Aplikasi cuaca membaca suhu, hujan dan angin, lalu mengulanginya.", [["Putaran pertama", "15 langkah"], ["Putaran kedua", "3 langkah"]], 0, ["", "Yang dibaca cuma tiga alamat, jadi muat semua.", "Raka belum membuka game."], "Di putaran pertama belum ada salinan apa pun.", "Yang pertama lama.", 0),
   reason("Aplikasi cuaca membaca suhu, hujan dan angin. Raka membuka game sebentar, lalu kembali ke cuaca.", [["Sebelum game", "3 langkah"], ["Sesudah game", "15 langkah"]], 2, ["Cache tidak kosong. Isinya data game yang baru dibaca.", "Yang dibaca aplikasi cuaca tetap tiga alamat.", ""], "Data game yang baru dibaca mengganti salinan data cuaca.", "Kok naik lagi?"),
 ];
-const causeRight = (now: Round): Experiment => ({ ask: now.found, task: "Datanya sendiri tetap ada di RAM. CPU cuma harus mengambilnya lagi.", display: now.after, says: "Ketahuan!",
+const causeRight = (now: Round): Experiment => ({ ask: now.found, more: "Datanya sendiri tetap ada di RAM. CPU cuma harus mengambilnya lagi.", display: now.after, says: "Ketahuan!",
   moves: [{ label: "Bedakan cache Chrome", next: () => ({
-    feedback: "seen", ask: "Chrome, aplikasi pembuka web, juga punya cache. Isinya salinan gambar dan halaman web.", task: "Namanya sama, tempatnya lain. Menghapus cache Chrome bukan menghapus cache CPU.",
+    feedback: "seen", ask: "Chrome, aplikasi pembuka web, juga punya cache. Isinya salinan gambar dan halaman web.", more: "Namanya sama, tempatnya lain. Menghapus cache Chrome bukan menghapus cache CPU.",
     display: sheet([["Cache CPU", "salinan isi RAM"], ["Cache Chrome", "salinan isi web"]], [], ["Dua cache yang berbeda"]), says: "Oh, beda!", complete: true,
   }) }] });
 

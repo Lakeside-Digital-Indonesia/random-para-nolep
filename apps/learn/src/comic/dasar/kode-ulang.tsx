@@ -14,7 +14,7 @@ const plan = (start: number, program: Token[]) => board(floor(start), program), 
 export const kodeCases: Cases = [
   {
     hint: "Taruh jarimu di petak awal robot. Jalankan instruksinya satu per satu, sesuai urutannya.",
-    same: { ask: "Moci dan robot penyapu menjalankan program dengan cara yang sama.", task: "Instruksi dijalankan berurutan dari petak awal. Kalau petak awal atau urutannya berubah, akhirnya ikut berubah.",
+    same: { ask: "Moci dan robot penyapu menjalankan program dengan cara yang sama.", more: "Kalau petak awal atau urutan instruksinya berubah, akhirnya ikut berubah.",
       lesson: ["Moci", "kanan, bawah", "dari petak awal"], today: ["Robot penyapu", "kanan, bawah", "dari petak awal"] },
     variants: [
       { ask: "Robot penyapu di petak 1. Programnya: ke kanan, ke kanan, ke bawah.", task: "Di petak mana robot berhenti?", says: "Nyapu, yuk.", before: plan(1, ["R", "R", "D"]),
@@ -33,7 +33,7 @@ export const kodeCases: Cases = [
   },
   {
     hint: "Tiap putaran memindahkan robot satu petak. Di tepi lantai, putaran berikutnya tidak mengubah apa-apa.",
-    same: { ask: "Instruksi yang sama diulang dengan satu baris.", task: "Banyaknya putaran menentukan seberapa jauh robot pergi. Batasnya membuat program pasti berhenti.",
+    same: { ask: "Instruksi yang sama diulang dengan satu baris.", more: "Banyaknya putaran menentukan seberapa jauh robot pergi. Batasnya membuat program pasti berhenti.",
       lesson: ["Moci", "ulangi 3 kali", "3 ikan"], today: ["Robot penyapu", "ulangi berapa kali", "sampai mana"] },
     variants: [
       { ask: "Robot penyapu di petak 1. Programnya: ulangi 2 kali ke kanan.", task: "Di petak mana robot berhenti?", says: "Dua putaran.", before: plan(1, [{ times: 2, step: "R" }]),

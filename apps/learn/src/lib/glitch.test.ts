@@ -1,17 +1,17 @@
 import { expect, test } from "bun:test";
-import { mountGlitch, type Torn } from "./glitch";
+import { DOT, mountGlitch, type Torn } from "./glitch";
 import { type Palette, TOKENS } from "./palette";
 
 /** Every colour is its own name, with a mark for the theme. */
 const named = (mark = "") => Object.fromEntries(TOKENS.map((name) => [name, name + mark])) as Palette;
 
 test("glitch shares tints and repaints the latest camera once with motion off", () => {
-  let paints = 0, sprites = 0, calm = true, id = 0;
+  let paints = 0, sprites = 0, copies = 0, calm = true, id = 0;
   const frames = new Map<number, FrameRequestCallback>();
   const used = new Set<string>();
   const brush = {
     set fillStyle(colour: string) { used.add(colour); },
-    setTransform() {}, clearRect() { paints++; }, drawImage() {}, fillRect() {},
+    setTransform() {}, clearRect() { paints++; }, drawImage() { copies++; }, fillRect() {},
     beginPath() {}, lineTo() {}, closePath() {}, fill() {},
   };
   const canvas = () => ({ style: {}, getContext: () => brush }) as unknown as HTMLCanvasElement;
@@ -56,6 +56,15 @@ test("glitch shares tints and repaints the latest camera once with motion off", 
     paints = 0;
     map.recolour(next);
     expect(paints + sprites).toBe(8);
+    // A whole one is left to the page until it is a dot, and never keeps the clock running.
+    map.set([{ ...nodes[0]!, look: "done", harm: 0, whole: true }]);
+    expect(frames.size).toBe(0);
+    for (const [size, drawn] of [[DOT + 1, 0], [DOT - 1, 1]] as const) {
+      copies = 0;
+      map.look({ x: 0, y: 0, k: size / 64 }, 360, 740);
+      map.paint();
+      expect(copies).toBe(drawn);
+    }
     map.set([]);
     expect(frames.size).toBe(0);
     map.set(nodes);

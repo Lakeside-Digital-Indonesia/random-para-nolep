@@ -58,6 +58,17 @@ K12 menghitung jadwal untuk materi yang sudah memiliki tes ulang, K25 menampilka
 | [K25](K25.md) | P0 | Pengingat harian yang berhenti sendiri | K12 |
 | [K26](K26.md) | P1 | Kasus baru untuk putaran harian | K04, K05, K06, K08, K11, K25 |
 | [K27](K27.md) | P0 | Umpan balik visual untuk semua materi komik | K02 |
+| [K28](K28.md) | P2 | Pesan yang dipotong dan diberi alamat | K17 |
+| [K29](K29.md) | P2 | Dari Wi-Fi rumah sampai kota lain | K28 |
+| [K30](K30.md) | P2 | Lebar jalur dan lamanya perjalanan | K28, K29, K20 |
+| [K31](K31.md) | P2 | Tempat file dan cara aplikasi dipasang | K22 |
+| [K32](K32.md) | P2 | Penjaga, penyala dan pembagi ruang | K22 |
+| [K33](K33.md) | P2 | Bahasa dan nama di web | K28 |
+| [K34](K34.md) | P2 | Aman di jalan, dan mengirim ke situs | K33, K20 |
+| [K35](K35.md) | P2 | Aplikasi yang membuka halaman | K33 |
+| [K36](K36.md) | P2 | Halaman yang menanggapi dan mengingat | K35 |
+| [K37](K37.md) | P2 | Menyatukan semuanya | K36 |
+| [K38](K38.md) | P2 | Tiga misi penutup | K30, K34 |
 
 ## Aturan bersama
 
@@ -103,6 +114,10 @@ Ditambahkan 26 Desember 2026 dari masukan Bryan saat mencoba materinya. Berlaku 
 - **Satu hal, satu kata, satu satuan.** NOL-03 dulu memakai skor, poin dan koin untuk angka yang sama, dan itu dibaca sebagai tiga hal berbeda. Pilih satu, lalu pakai di kalimat, gambar, tombol dan catatan kesalahan.
 - **Keadaan awal dulu, baru kejadiannya.** Tulis "Poin Dini 6. Ia membeli topi seharga 2 poin.", bukan "Dini membeli topi seharga 2 poin. Catatan skornya 6."
 - **Gambar dan kalimat menyebut nama yang sama.** Judul kolom "HP Raka", bukan "Raka", kalau yang dibahas HP-nya. Tokoh dan benda dijelaskan di layar pertama tempat ia muncul, misalnya "Moci adalah tokoh di game Dini."
+- **Yang tebal cuma suruhannya.** Tiap layar punya `ask` (apa yang terjadi), `more` (sebabnya, kalau perlu) dan `task` (yang dikerjakan atau dijawab). Hanya `task` yang tebal, dan isinya satu kalimat. Layar yang tinggal dilanjutkan tidak perlu `task`. Penjelasan jangan dibuang demi pendek: pemula belum bisa mengisi bagian yang hilang.
+- **Paling panjang 175 huruf untuk ketiganya,** lebih pendek lagi kalau tombolnya tiga. Kalau kepanjangan, buang dulu yang sudah terlihat di gambar, lalu pindahkan penjelasan ke layar sesudah mencoba, baru pecah jadi dua layar. Dijaga `lessons/instruksi.test.ts`, yang menelusuri semua tombolnya.
+- **Cek kata yang punya arti lain di HP.** "Stiker" di KOM-04 terbaca sebagai stiker WhatsApp, padahal yang dimaksud stiker tempel. Untuk tiap benda di cerita, tanya: apa artinya buat orang yang sehari-hari memakai HP? Kalau dua, sebutkan yang mana di layar pertama.
+- **Sebut arahnya, dan beri nama kelompoknya.** Bryan menghitung byte dari kanan karena arti bit juga dihitung dari kanan. Kalau urutan menentukan jawaban, tulis arahnya, atau pasang garis bernama di atas tiap kelompok seperti `Byte 1` dan `Byte 2`. Jangan mematahkan baris di tengah kelompok, karena patahannya terbaca sebagai batas.
 - Baca ulang tiap layar seolah belum pernah melihat layar sebelumnya. Kalau perlu mengingat sesuatu yang tidak tertulis, tulis.
 
 **Bisa mengecek lagi**
@@ -129,7 +144,20 @@ Gunakan ID rencana di `src/lib/tree.ts` dan prasyarat di [peta](../../kurikulum-
 | KOM-05 | `teks` | K18 | KOM-13 | `proses` | K22 |
 | KOM-06 | `simpan-foto` | K19 | KOM-14 | `ganda` | K22 |
 | KOM-07 | `grafis` | K19 | KOM-15 | `kode` | K23 |
-| KOM-08 | `audio` | K20 | | | |
+| KOM-08 | `audio` | K20 | KOM-16 | `pesan` | K28 |
+| KOM-17 | `nyasar` | K28 | KOM-18 | `wifi` | K29 |
+| KOM-19 | `router` | K29 | KOM-20 | `internet` | K29 |
+| KOM-21 | `bandwidth` | K30 | KOM-22 | `ngelag` | K30 |
+| KOM-23 | `folder-hp` | K31 | KOM-24 | `instal` | K31 |
+| KOM-25 | `izin` | K32 | KOM-26 | `boot` | K32 |
+| KOM-27 | `bagi` | K32 | KOM-28 | `http` | K33 |
+| KOM-29 | `nama-web` | K33 | KOM-30 | `https` | K34 |
+| KOM-31 | `kirim` | K34 | KOM-32 | `pembuka` | K35 |
+| KOM-33 | `url` | K35 | KOM-34 | `tulisan` | K35 |
+| KOM-35 | `bereaksi` | K36 | KOM-36 | `ingat` | K36 |
+| KOM-37 | `sesi` | K36 | KOM-38 | `klik` | K37 |
+| KOM-39 | `pilih` | K37 | KOM-40 | `misi-game` | K38 |
+| KOM-41 | `misi-foto` | K38 | KOM-42 | `misi-video` | K38 |
 
 Yang ditambahkan untuk tiap materi. Untuk paket ini berkas bersama di bawah boleh diubah langsung, cukup menambah barisnya:
 

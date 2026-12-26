@@ -1,4 +1,5 @@
 import { trials } from "../../lessons/dasar";
+import type { Told } from "../../lessons/Experiment";
 import type { Display, Experiment } from "../../lessons/Experiment";
 import { Phone } from "../Props";
 
@@ -113,18 +114,18 @@ export function Glimpse({ now }: { now: Hp }) {
   </>;
 }
 
-const scenes: [Hp, Marks, string, string, string, string][] = [
-  [{ app: "lagu", volume: 2, photos: 0 }, {}, "Dini memutar lagu di HP. Suaranya di tingkat 2.", "Tekan tombol + di samping HP.", "Kecil banget…", "Tekan +"],
-  [{ app: "lagu", volume: 3, photos: 0 }, { gained: "volume" }, "Suara naik dari 2 ke 3.", "Sekarang buka kamera untuk memotret Moci.", "Eh, ada Moci!", "Buka kamera"],
-  [{ app: "kamera", volume: 3, photos: 0 }, {}, "Sekarang Moci terlihat di layar.", "Coba tekan tombol + yang tadi. Apa lagunya makin keras?", "Tombol yang sama?", "Tekan +"],
-  [{ app: "kamera", volume: 3, photos: 1 }, { gained: "photos" }, "Klik! HP menyimpan satu foto. Suara tetap di tingkat 3.", "Tombolnya sama, hasilnya beda. Lanjut untuk mencari sebabnya.", "Kok bisa beda?", "Lanjut"],
+const scenes: [Hp, Marks, string, Told, string, string][] = [
+  [{ app: "lagu", volume: 2, photos: 0 }, {}, "Dini memutar lagu di HP. Suaranya di tingkat 2.", { task: "Tekan tombol + di samping HP." }, "Kecil banget…", "Tekan +"],
+  [{ app: "lagu", volume: 3, photos: 0 }, { gained: "volume" }, "Suara naik dari 2 ke 3.", { task: "Sekarang buka kamera untuk memotret Moci." }, "Eh, ada Moci!", "Buka kamera"],
+  [{ app: "kamera", volume: 3, photos: 0 }, {}, "Sekarang Moci terlihat di layar.", { task: "Coba tekan tombol + yang tadi, apa lagunya makin keras?" }, "Tombol yang sama?", "Tekan +"],
+  [{ app: "kamera", volume: 3, photos: 1 }, { gained: "photos" }, "Klik! HP menyimpan satu foto. Suara tetap di tingkat 3.", { more: "Tombolnya sama, hasilnya beda.", task: "Lanjut untuk mencari sebabnya." }, "Kok bisa beda?", "Lanjut"],
 ];
 
 /** What the phone did after a press is a result. Nothing here is a guess, so nothing is judged. */
 function scene(i: number): Experiment {
-  const [now, marks, ask, task, says, label] = scenes[i]!, last = i === scenes.length - 1;
+  const [now, marks, ask, told, says, label] = scenes[i]!, last = i === scenes.length - 1;
   return {
-    feedback: marks.gained ? "seen" : null, mood: last ? "Kaget" : "Biasa", ask, task, says, display: hp(now, marks),
+    feedback: marks.gained ? "seen" : null, mood: last ? "Kaget" : "Biasa", ask, ...told, says, display: hp(now, marks),
     ...(last ? { complete: true } : { moves: [{ label, next: () => scene(i + 1) }] }),
   };
 }

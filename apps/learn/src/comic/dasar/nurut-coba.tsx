@@ -8,7 +8,7 @@ function press(guess: string, where: string, display: Display, result: () => Exp
   return {
     feedback: "guess",
     ask: "Dugaanmu: " + guess + ". " + where,
-    task: "Tekan + untuk membuktikannya. Perhatikan angka Suara dan Foto.",
+    task: "Tekan + untuk membuktikannya, dan perhatikan angka Suara dan Foto.",
     display, says: "Kita buktikan.",
     moves: [{ label: "Tekan +", next: result }],
   };
@@ -20,14 +20,14 @@ function wish(): Experiment {
   const shot = (ok: boolean): Experiment => ({
     feedback: ok ? "right" : "wrong", mood: "Kaget",
     ask: "Foto bertambah dari 1 jadi 2. Suara tetap 3.",
-    task: (ok ? "Dini ingin lagu lebih keras, tapi HP memotret." : "Suara tidak naik, walau itu yang Dini inginkan.") + " Sekarang buka lagu dan uji tombol yang sama.",
+    more: ok ? "Dini ingin lagu lebih keras, tapi HP memotret." : "Suara tidak naik, walau itu yang Dini inginkan.", task: "Sekarang buka lagu dan uji tombol yang sama.",
     display: hp({ app: "kamera", volume: 3, photos: 2 }, { gained: "photos" }), says: "Lho, malah motret.",
     moves: [{ label: "Buka lagu", next: yawn }],
   });
   return {
     feedback: "guess",
     ask: "Kamera masih terbuka. Kali ini Dini ingin lagunya lebih keras, lalu menekan +.",
-    task: "Tebak dulu sebelum mencoba. Apa yang berubah?",
+    more: "Tebak dulu sebelum mencoba.", task: "Apa yang berubah?",
     display, says: "Kerasin, dong.",
     moves: [
       { label: "Suara naik", assessment: {
@@ -44,14 +44,14 @@ function yawn(): Experiment {
   const louder = (ok: boolean): Experiment => ({
     feedback: ok ? "right" : "wrong", mood: "Kaget",
     ask: "Suara naik dari 3 ke 4. Foto tetap 2.",
-    task: (ok ? "Dini ingin memotret, tapi HP menaikkan suara." : "Foto tidak bertambah, walau itu yang Dini inginkan.") + " Dua kali hasilnya bukan yang ia mau.",
+    more: (ok ? "Dini ingin memotret, tapi HP menaikkan suara." : "Foto tidak bertambah, walau itu yang Dini inginkan.") + " Dua kali hasilnya bukan yang ia mau.",
     display: hp({ app: "lagu", volume: 4, photos: 2 }, { gained: "volume" }), says: "Mocinya keburu pergi.",
     moves: [{ label: "Cari sebabnya", next: () => decides() }],
   });
   return {
     feedback: "guess",
     ask: "Lagu terbuka lagi. Moci menguap lucu dan Dini ingin memotretnya, lalu menekan +.",
-    task: "Tebak lagi. Apa yang berubah?",
+    more: "Tebak lagi.", task: "Apa yang berubah?",
     display, says: "Cepat, foto!",
     moves: [
       { label: "Suara naik", assessment: "correct", next: () => press("suara naik", "Lagu masih terbuka.", display, () => louder(true)) },
@@ -79,8 +79,8 @@ function decides(slip?: string): Experiment {
         truth: "Tombol yang sama memotret saat kamera terbuka dan menaikkan suara saat lagu terbuka.",
       }, next: () => decides("Tombol yang sama tadi memotret, lalu menaikkan suara. Itu dua tugas.") },
       { label: "Aplikasi yang terbuka", assessment: "correct", next: () => ({
-        ask: "Saat + ditekan, yang sampai ke HP hanya sinyal listrik dari tombol itu. HP tidak tahu maunya Dini.",
-        task: "Aplikasi yang terbuka menentukan langkah HP sesudahnya. Langkah itu disebut [instruksi].",
+        ask: "Yang sampai ke HP hanya sinyal listrik dari tombol. HP tidak tahu maunya Dini.",
+        more: "Aplikasi yang terbuka menentukan langkah HP sesudahnya. Langkah itu disebut [instruksi].",
         display: hp({ app: "lagu", volume: 4, photos: 2 }, { camera: "foto" }), says: "Oh, tergantung aplikasinya.", complete: true,
       }) },
     ],
@@ -101,7 +101,7 @@ function ran(slip?: string): Experiment {
   return {
     feedback: slip ? undefined : "seen",
     ask: slip ?? "Suara tetap 4. Foto bertambah dari 2 jadi 3.",
-    task: "Layarnya belum kelihatan. Pilih instruksi yang baru saja dijalankan HP.",
+    task: "Pilih instruksi yang baru dijalankan HP, walau layarnya belum kelihatan.",
     display: hp({ app: null, volume: 4, photos: 3 }, { camera: "foto", gained: "photos" }), says: "Yang mana, nih?",
     moves: [
       { label: "Instruksi lagu", assessment: {
@@ -110,7 +110,7 @@ function ran(slip?: string): Experiment {
       }, next: () => ran("Instruksi lagu menaikkan suara. Suaranya tetap 4, fotonya yang bertambah.") },
       { label: "Instruksi kamera", assessment: "correct", next: () => ({
         ask: "Yang terbuka ternyata kamera.",
-        task: "Ikuti angka di gambar: 1 HP mendeteksi tombol +, 2 kamera menjalankan instruksinya, 3 foto jadi 3. Suara tetap, karena instruksi lagu tidak dijalankan.",
+        more: "Ikuti angka di gambar: 1 tombol + terdeteksi, 2 instruksi kamera jalan, 3 foto jadi 3. Instruksi lagu tidak dijalankan.",
         display: hp({ app: "kamera", volume: 4, photos: 3 }, { camera: "foto", gained: "photos", trace: "kamera" }), says: "Pantas fotonya nambah.", complete: true,
       }) },
       { label: "Dua-duanya", assessment: {
@@ -127,17 +127,17 @@ function swap(): Experiment {
   const test = (rule: Rule): Experiment => ({
     feedback: "guess",
     ask: rule === "zoom" ? "Instruksi + di kamera sekarang: perbesar gambar." : "Instruksi + di kamera tetap: ambil foto.",
-    task: "Tekan + untuk mengujinya. Perhatikan layar HP dan angka Foto.",
+    task: "Tekan + untuk mengujinya, dan perhatikan layar HP dan angka Foto.",
     display: camera(rule), says: "Coba, ya.",
     moves: [{ label: "Tekan +", next: () => rule === "zoom" ? {
       feedback: "right",
       ask: "Moci terlihat lebih besar. Foto tetap 3.",
-      task: "Tombol dan sinyalnya sama. Yang kamu ganti instruksi kamera, jadi hasilnya ikut berganti. Di HP lain, + di kamera bisa punya instruksi yang berbeda sejak awal.",
+      more: "Tombol dan sinyalnya sama. Yang kamu ganti instruksi kamera, jadi hasilnya ikut berganti.",
       display: hp({ app: "kamera", volume: 4, photos: 3, zoom: true }, { camera: "zoom", trace: "kamera" }), says: "Kelihatan jelas!", complete: true,
     } : {
       feedback: "seen", mood: "Bingung",
       ask: "HP memotret lagi. Foto jadi 4, dan Moci di layar sama besarnya.",
-      task: "HP menjalankan instruksi yang kamu pilih. Hapus foto tambahan itu, lalu pilih instruksi lain.",
+      more: "HP menjalankan instruksi yang kamu pilih.", task: "Hapus foto tambahan itu, lalu pilih instruksi lain.",
       display: hp({ app: "kamera", volume: 4, photos: 4 }, { camera: "foto", gained: "photos" }), says: "Masih kecil…",
       moves: [{ label: "Hapus dan pilih lagi", next: swap }],
     } }],
@@ -159,14 +159,14 @@ function back(): Experiment {
   const louder = (ok: boolean): Experiment => ({
     feedback: ok ? "right" : "wrong",
     ask: "Suara naik dari 4 ke 5. Foto tetap 3, dan tidak ada yang membesar.",
-    task: (ok ? "" : "Suaranya tetap naik. ") + "Yang kamu ganti hanya instruksi kamera. Instruksi lagu tidak ikut berubah.",
+    more: (ok ? "" : "Suaranya tetap naik. ") + "Yang kamu ganti hanya instruksi kamera. Instruksi lagu tidak ikut berubah.",
     display: hp({ app: "lagu", volume: 5, photos: 3 }, { camera: "zoom", gained: "volume", trace: "lagu" }), says: "Makin kencang!",
     moves: [{ label: "Coba kasus lain", next: notes }],
   });
   return {
     feedback: "guess",
     ask: "Instruksi + di kamera sudah kamu ganti. Dini kembali ke lagu dan menekan +.",
-    task: "Tebak dulu. Apa yang terjadi pada suara?",
+    more: "Tebak dulu.", task: "Apa yang terjadi pada suara?",
     display, says: "Balik ke lagu!",
     moves: [
       { label: "Suara naik ke 5", assessment: "correct", next: () => press("suara naik ke 5", "Lagu terbuka.", display, () => louder(true)) },
@@ -241,17 +241,17 @@ function desk({ notes, sent, draft }: Desk, { gained, rules, look }: Shown = {})
 function notes(): Experiment {
   return {
     ask: "Kasus lain. Dini menulis di catatan dan di obrolan. Dua-duanya memakai tombol Enter.",
-    task: "Tekan Enter di catatan dulu. Obrolan ini tiruan, jadi tidak ada pesan yang benar-benar terkirim.",
+    more: "Obrolan ini cuma tiruan.", task: "Tekan Enter di catatan dulu.",
     display: desk({ notes: 2, sent: 1, draft: 1 }), says: "Nulis daftar belanja.",
     moves: [{ label: "Enter di catatan", next: () => ({
       feedback: "seen",
       ask: "Catatan dapat baris baru. Dari 2 jadi 3 baris.",
-      task: "Tekan Enter di obrolan. Perhatikan jumlah pesan terkirim.",
+      task: "Tekan Enter di obrolan, dan perhatikan jumlah pesan terkirim.",
       display: desk({ notes: 3, sent: 1, draft: 1 }, { gained: "notes" }), says: "Baris baru.",
       moves: [{ label: "Enter di obrolan", next: () => ({
         feedback: "seen", mood: "Kaget",
         ask: "Obrolan mengirim ketikan Dini. Pesan terkirim dari 1 jadi 2.",
-        task: "Dini ingin menulis pesan dua baris. Ganti instruksi Enter di obrolan jadi baris baru.",
+        more: "Dini ingin menulis pesan dua baris.", task: "Ganti instruksi Enter di obrolan jadi baris baru.",
         display: desk({ notes: 3, sent: 2, draft: 1 }, { gained: "sent" }), says: "Eh, kekirim!",
         moves: [{ label: "Ganti instruksi obrolan", next: () => both(0) }],
       }) }],
@@ -269,8 +269,8 @@ function both(misses: number, marked = false): Experiment {
   const result = (ok: boolean): Experiment => ({
     feedback: ok ? "right" : "wrong",
     ask: chat === "baris" ? "Obrolan dapat baris baru. Kotak ketik jadi 2 baris, pesan terkirim tetap 2." : "Obrolan mengirim ketikannya. Pesan terkirim dari 2 jadi 3.",
-    task: ok ? "Dugaanmu cocok dengan dua hasil itu. Sekarang cari sebabnya."
-      : "Obrolan menjalankan instruksinya yang sekarang: " + enter[chat] + ". Coba lagi dengan keadaan lain.",
+    ...(ok ? { more: "Dugaanmu cocok dengan dua hasil itu.", task: "Sekarang cari sebabnya." }
+      : { more: "Obrolan menjalankan instruksinya yang sekarang: " + enter[chat] + ".", task: "Coba lagi dengan keadaan lain." }),
     display: desk(after, { gained: chat === "baris" ? "draft" : "sent", rules: chat }), says: ok ? "Tuh, kan." : "Lho, kok gitu?",
     moves: ok ? [{ label: "Cari sebabnya", next: () => why(chat, after) }] : [{ label: "Coba lagi", next: () => both(misses+1, marked) }],
   });
@@ -282,7 +282,7 @@ function both(misses: number, marked = false): Experiment {
     moves: [{ label: "Enter di catatan", next: () => ({
       feedback: "guess",
       ask: "Catatan dapat baris baru. Dari 3 jadi 4 baris.",
-      task: "Tekan Enter di obrolan. Perhatikan pesan terkirim dan kotak ketiknya.",
+      task: "Tekan Enter di obrolan, dan perhatikan pesan terkirim dan kotak ketiknya.",
       display: desk({ ...start, notes: 4 }, { ...shown, gained: "notes" }), says: "Sekarang obrolan.",
       moves: [{ label: "Enter di obrolan", next: () => result(pick === chat) }],
     }) }],
@@ -332,7 +332,7 @@ function why(chat: Chat, now: Desk, slip?: string): Experiment {
       }, next: again("Dini ingin baris baru, tapi pesannya terkirim. Maunya tidak sampai ke HP.") },
       { label: "Tiap aplikasi punya instruksinya", assessment: "correct", next: () => ({
         ask: "Tombolnya satu, instruksinya milik tiap aplikasi.",
-        task: "Kamu hanya mengganti instruksi obrolan, jadi catatan tidak ikut berubah. Di HP lain, tombol yang sama bisa punya instruksi berbeda.",
+        more: "Kamu hanya mengganti instruksi obrolan, jadi catatan tidak ikut berubah. Di HP lain, tombol yang sama bisa punya instruksi berbeda.",
         display: desk(now, { rules: chat }), says: "Sekarang aku paham!", complete: true,
       }) },
     ],

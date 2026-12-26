@@ -8,26 +8,32 @@ Hanya memuat rilis terakhir. Tiap rilis isinya ditimpa, dan riwayatnya ada di [C
 - Paling panjang 2.000 karakter, batas satu pesan Discord.
 
 ```md
-**UPDATE LOG · 26 Desember 2026, 19.35 WIB**
+**UPDATE LOG · 27 Desember 2026, 01.15 WIB**
+Track Komputer & Internet lengkap, 50/50.
 
 **Materi baru**
-- `KOM-06` Moci kotak-kotak: piksel, RGB, ukuran mentah dan kompresi
-- `KOM-07` Terangkan latarnya: CPU vs GPU, kerja paralel dan berurutan
-- `KOM-08` Meong jadi bilangan: sampling audio
-- `KOM-09` Sama lama, beda ukuran: sample rate, bit depth, channel
-- `KOM-10` Koin salah kotak: alamat memori
-- `KOM-11` Bolak-balik ke RAM: cache
-- `KOM-12` Ikonnya hilang: ikon, file aplikasi, aplikasi yang berjalan
-- `KOM-13` Lagu yang tidak mau diam: proses dan background process
-- `KOM-14` Main sambil dengar lagu: core dan scheduling
-- `KOM-15` Ikan untuk Moci: program, urutan instruksi, loop
+- `KOM-16`–`17` paket, urutan dan IP address
+- `KOM-18`–`20` Wi-Fi, router, rute, ISP dan server
+- `KOM-21`–`22` bandwidth (Mb vs MB), latency dan queue
+- `KOM-23`–`25` folder, instalasi, permission
+- `KOM-26`–`27` boot dan isolasi memori antarproses
+- `KOM-28`–`29` HTTP request/response, status code, DNS dan cache-nya
+- `KOM-30`–`31` HTTPS, sertifikat, GET/POST, upload dan kiriman ganda
+- `KOM-32`–`33` cara kerja browser, struktur URL
+- `KOM-34`–`35` rendering bertahap, layout shift, event dan JavaScript
+- `KOM-36`–`37` cookie, session, logout
+- `KOM-38`–`39` alur satu klik dari layar sampai server, peran di tim IT
+- `KOM-40`–`42` tiga misi debugging: game lag, upload gagal, video macet
 
 **Improvement**
-- Lazy loading per materi komputer. JS aplikasi turun dari 198 KB ke 125 KB (gzip), dan tiap materi diunduh saat dibuka
-- Menu tampil 2,5 → 2,0 detik di simulasi jaringan 1,6 Mbps
-- Materi komputer yang sudah terbuka tetap jalan saat offline. Kalau gagal diunduh, ada tombol Coba lagi
-- Konfirmasi sebelum keluar saat tombol back ditekan di tengah materi, tes ulang, atau ujian
+- Level of detail di skill tree. Saat semua node terlihat: geser 15 → 24 fps, zoom 14 → 27 sampai 38 fps (simulasi HP low-end, bukan HP fisik)
+- Tombol Lanjut: jalur NOL → KOM → web
+- Kotak instruksi: yang tebal cuma yang harus dikerjakan
+- 27 materi baru cuma menambah 6 KB ke JS awal (126 → 132 KB gzip)
 
-Total 31 materi: https://learn.randomparanolep.org
+**Bug fix**
+- Screen reader kehilangan nama materi saat skill tree di-zoom out
+
+Total 58 materi: https://learn.randomparanolep.org
 Nemu bug atau ada materi yang membingungkan? Lapor di sini.
 ```

@@ -24,29 +24,29 @@ const eight = (value: number) => codeOf(value, 8);
 /* 1. Eight at a time. */
 
 const rule = (): Experiment => ({
-  ask: "Stiker Dini 5, stiker Raka 3. Aturan barunya, tiap jumlah ditulis dengan delapan bit.", task: "Yang pendek diberi 0 di depan. Jumlahnya tidak berubah.",
-  display: row([{ bits: eight(5) + eight(3) }], ["Yang tersimpan"]), says: "Panjang juga, ya.",
+  ask: "Stiker Dini 5, stiker Raka 3. Aturan barunya, tiap jumlah ditulis dengan delapan bit.", more: "Yang pendek diberi 0 di depan. Jumlahnya tidak berubah.",
+  display: row([{ bits: eight(5) }, { bits: eight(3) }], ["Yang tersimpan"]), says: "Panjang juga, ya.",
   moves: [{ label: "Baca per delapan bit", next: () => ({
-    feedback: "seen", mood: "Senang", ask: "Dini terbaca 5 dan Raka terbaca 3. Batasnya selalu sesudah delapan bit.", task: "Delapan bit yang dibaca bersama disebut satu [byte].",
+    feedback: "seen", mood: "Senang", ask: "Dini terbaca 5 dan Raka terbaca 3. Batasnya selalu sesudah delapan bit.", more: "Delapan bit yang dibaca bersama disebut satu [byte].",
     display: row([{ bits: eight(5), says: "Dini 5" }, { bits: eight(3), says: "Raka 3" }], ["Satu baris, satu byte"]), says: "Nah, benar lagi.",
-    moves: [{ label: "Baca deretan lain", next: () => quiz(reads, "Hitung delapan bit dari kiri. Itu byte pertama. Delapan bit sesudahnya byte kedua.", readRight) }],
+    moves: [{ label: "Baca deretan lain", next: () => quiz(reads, "Lihat dulu stiker siapa yang ditanya, lalu pilih byte-nya. Jumlahkan arti bit yang 1, mulai dari kanan: 1, 2, 4, 8.", readRight) }],
   }) }],
 });
 function read(dini: number, raka: number, whose: "Dini" | "Raka", says: string, choices: Round["choices"]): Round {
-  return { ask: "Byte pertama stiker Dini, byte kedua stiker Raka.", task: `Berapa stiker ${whose}?`, says, choices, before: row([{ bits: eight(dini) + eight(raka) }], ["Yang tersimpan"]),
+  return { ask: "Byte 1 stiker Dini, byte 2 stiker Raka.", task: `Berapa stiker ${whose}?`, says, choices, before: row([{ bits: eight(dini), name: "Byte 1" }, { bits: eight(raka), name: "Byte 2" }], ["Yang tersimpan"]),
     after: row([{ bits: eight(dini), says: `Dini ${dini}` }, { bits: eight(raka), says: `Raka ${raka}` }], ["Satu baris, satu byte"]), found: `Stiker ${whose} ${whose === "Dini" ? dini : raka}.` };
 }
 const reads = [
-  read(6, 9, "Raka", "Raka dapat stiker lagi.", [wrong("6 stiker", "Itu byte pertama, punya Dini.", which), right("9 stiker"), wrong("15 stiker", "Dua byte itu dua catatan. Jangan dijumlahkan.", total)]),
-  read(3, 10, "Dini", "Punyaku berkurang.", [right("3 stiker"), wrong("10 stiker", "Itu byte kedua, punya Raka.", which), wrong("13 stiker", "Dua byte itu dua catatan. Jangan dijumlahkan.", total)]),
-  read(4, 12, "Raka", "Raka tambah lagi.", [wrong("2 stiker", "Bit yang 1 memang dua, tapi artinya 8 dan 4.", lit), wrong("4 stiker", "Itu byte pertama, punya Dini.", which), right("12 stiker")]),
+  read(6, 9, "Raka", "Raka dapat stiker lagi.", [wrong("6 stiker", "Itu byte 1, punya Dini.", which), right("9 stiker"), wrong("15 stiker", "Dua byte itu dua catatan. Jangan dijumlahkan.", total)]),
+  read(3, 10, "Dini", "Punyaku berkurang.", [right("3 stiker"), wrong("10 stiker", "Itu byte 2, punya Raka.", which), wrong("13 stiker", "Dua byte itu dua catatan. Jangan dijumlahkan.", total)]),
+  read(4, 12, "Raka", "Raka tambah lagi.", [wrong("2 stiker", "Bit yang 1 memang dua, tapi artinya 8 dan 4.", lit), wrong("4 stiker", "Itu byte 1, punya Dini.", which), right("12 stiker")]),
 ];
-const readRight = (now: Round): Experiment => ({ ask: now.found, task: "Kamu tidak perlu tanda batas. Cukup tahu bahwa satu byte selalu delapan bit.", display: now.after, says: "Terbaca semua!", complete: true });
+const readRight = (now: Round): Experiment => ({ ask: now.found, more: "Garis tadi cuma bantuan. HP tidak menyimpan batasnya, karena satu byte selalu delapan bit.", display: now.after, says: "Terbaca semua!", complete: true });
 
 /* 2. 256 patterns, and 255 as the largest. */
 
 const patterns = (): Experiment => ({
-  ask: "Tiap bit tambahan menggandakan banyaknya pola.", task: "Lima bit punya 32 pola. Satu byte, yaitu delapan bit, punya 256 pola.",
+  ask: "Tiap bit tambahan menggandakan banyaknya pola.", more: "Lima bit punya 32 pola. Satu byte, yaitu delapan bit, punya 256 pola.",
   display: sheet([["5 bit", "32 pola"], ["6 bit", "64 pola"], ["7 bit", "128 pola"], ["8 bit", "256 pola"]], [3], ["Banyaknya pola"]), says: "Naiknya cepat.",
   moves: [{ label: "Cari stiker terbanyak", next: () => quiz(tops, "Bilangan terbesar muncul saat semua bitnya 1. Jumlahkan arti semua bit.", topRight) }],
 });
@@ -59,7 +59,7 @@ const tops = [
   top(5, "Kalau bitnya lima?", [right("31 stiker"), wrong("32 stiker", "Polanya memang 32, tapi satu dipakai untuk 0.", same), wrong("5 stiker", "Lima itu banyaknya bit.", length)]),
   top(6, "Kalau bitnya enam?", [wrong("32 stiker", "32 itu arti bit paling kiri saja. Bit lainnya ikut dihitung.", first), wrong("64 stiker", "Polanya memang 64, tapi satu dipakai untuk 0.", same), right("63 stiker")]),
 ];
-const topRight = (now: Round): Experiment => ({ ask: now.found, task: "Banyaknya pola dan bilangan terbesarnya berbeda satu.", display: now.after, says: "Tepat!", moves: [{ label: "Cari sebabnya", next: () => why(now) }] });
+const topRight = (now: Round): Experiment => ({ ask: now.found, more: "Banyaknya pola dan bilangan terbesarnya berbeda satu.", display: now.after, says: "Tepat!", moves: [{ label: "Cari sebabnya", next: () => why(now) }] });
 function why(now: Round, slip?: string): Experiment {
   const no = (label: string, miss: string) => ({ label, assessment: { thought: lost[0], truth: lost[1] }, next: () => why(now, miss) });
   return {
@@ -67,7 +67,7 @@ function why(now: Round, slip?: string): Experiment {
     moves: [
       no("Bit terakhir tidak dihitung", "Bit paling kanan berarti 1, dan ikut dijumlahkan."), no("Satu pola rusak", "Semua polanya bisa dipakai."),
       { label: "0 memakai satu pola", assessment: "correct", next: () => ({
-        ask: "Satu byte: 256 pola, dari 0 sampai 255.", task: "Tidak punya stiker juga harus bisa dicatat. Polanya 00000000.", display: group(0, "0 stiker", ["Pola pertama"]), says: "Nol juga dicatat!", complete: true,
+        ask: "Satu byte: 256 pola, dari 0 sampai 255.", more: "Tidak punya stiker juga harus bisa dicatat. Polanya 00000000.", display: group(0, "0 stiker", ["Pola pertama"]), says: "Nol juga dicatat!", complete: true,
       }) },
     ],
   };
@@ -76,10 +76,10 @@ function why(now: Round, slip?: string): Experiment {
 /* 3. More than one byte can hold. */
 
 const school = (): Experiment => ({
-  ask: "Stiker satu sekolah dikumpulkan. Jumlahnya 300, dan 300 perlu sembilan bit.", task: "Coba simpan di satu byte. Lihat apa yang terbaca.",
+  ask: "Stiker satu sekolah dikumpulkan. Jumlahnya 300, dan 300 perlu sembilan bit.", task: "Coba simpan di satu byte, lalu lihat apa yang terbaca.",
   display: sheet([["Stiker sekolah", "300"], ["Bilangan terbesar", "255"]], [], ["Tempatnya satu byte"]), says: "Banyak banget!",
   moves: [{ label: "Simpan di 1 byte", next: () => ({
-    feedback: "seen", mood: "Kaget", ask: "Yang terbaca cuma 44 stiker. Bit kesembilan berarti 256, dan bit itu tidak muat.", task: "300 − 256 = 44. HP ini tidak memberi peringatan, jadi catatannya salah diam-diam.",
+    feedback: "seen", mood: "Kaget", ask: "Yang terbaca cuma 44 stiker. Bit kesembilan berarti 256, dan bit itu tidak muat.", more: "300 − 256 = 44. HP ini tidak memberi peringatan, jadi catatannya salah diam-diam.",
     display: group(300, "300 terbaca 44", ["Satu byte saja"]), says: "Ke mana sisanya?",
     moves: [{ label: "Pakai byte tambahan", next: () => quiz(sizes, "Satu byte sampai 255. Dua byte sampai 65.535. Pilih yang paling sedikit tapi masih muat.", sizeRight) }],
   }) }],
@@ -96,12 +96,12 @@ function size(goal: number, says: string): Round {
   };
 }
 const sizes = [size(1000, "Sekolah lain ikut."), size(200, "Banyak yang ditukar."), size(70000, "Satu kota ikut!")];
-const sizeRight = (now: Round): Experiment => ({ ask: now.found, task: "Bilangan yang besar tidak perlu bit khusus. Cukup beberapa byte yang dibaca bersama.", display: now.after, says: "Muat semua!", complete: true });
+const sizeRight = (now: Round): Experiment => ({ ask: now.found, more: "Bilangan yang besar tidak perlu bit khusus. Cukup beberapa byte yang dibaca bersama.", display: now.after, says: "Muat semua!", complete: true });
 
 /* 4. A new case: is a small number a small count, or a full byte? */
 
 const video = (): Experiment => ({
-  ask: "Kasus baru. Video Moci sudah 250 tayangan, dan aplikasinya mencatat tayangan di satu byte.", task: "Malam ini ada 16 tayangan lagi.",
+  ask: "Kasus baru. Video Moci sudah 250 tayangan, dan aplikasinya mencatat tayangan di satu byte.", more: "Malam ini ada 16 tayangan lagi.",
   display: group(250, "250 tayangan", ["Sebelum malam"]), says: "Moci terkenal!", moves: [{ label: "Tambah 16 tayangan", next: () => quiz(faults, "Hitung dulu jumlah yang seharusnya. Bandingkan dengan 255.", faultRight) }],
 });
 function fault(from: number, more: number, says: string, spot: 0 | 1 | 2): Round {
@@ -114,7 +114,7 @@ function fault(from: number, more: number, says: string, spot: 0 | 1 | 2): Round
   };
 }
 const faults = [fault(250, 16, "Kok malah sedikit?", 1), fault(250, 5, "Yang ini?", 0), fault(240, 20, "Turun lagi?", 2)];
-const faultRight = (now: Round): Experiment => ({ ask: now.found, task: "Angka yang tiba-tiba kecil belum tentu berarti datanya hilang. Cek dulu batas tempatnya.", display: now.after, says: "Ketahuan!",
+const faultRight = (now: Round): Experiment => ({ ask: now.found, more: "Angka yang tiba-tiba kecil belum tentu berarti datanya hilang.", task: "Cek dulu batas tempatnya.", display: now.after, says: "Ketahuan!",
   moves: [{ label: "Perbaiki tempatnya", next: () => quiz(grows, "Sembilan bit sampai 511. Tiap bit tambahan menggandakan, jadi berikutnya 1.023, lalu 2.047.", growRight) }] });
 function grow(goal: number, need: number, says: string): Round {
   const last = (more: number) => 2 ** (8+more) - 1;
@@ -125,6 +125,6 @@ function grow(goal: number, need: number, says: string): Round {
   };
 }
 const grows = [grow(1000, 2, "Targetnya seribu."), grow(500, 1, "Lima ratus dulu."), grow(2000, 3, "Sekalian dua ribu.")];
-const growRight = (now: Round): Experiment => ({ ask: now.found, task: "HP biasanya menambah satu byte sekaligus, karena tempat di HP dibagi per byte. Jadinya 16 bit, sampai 65.535.", display: now.after, says: "Aman sampai viral.", complete: true });
+const growRight = (now: Round): Experiment => ({ ask: now.found, more: "HP biasanya menambah satu byte sekaligus, karena tempat di HP dibagi per byte. Jadinya 16 bit, sampai 65.535.", display: now.after, says: "Aman sampai viral.", complete: true });
 
 export const ByteCoba = trials("coba", 1, rule, patterns, school, video);

@@ -14,9 +14,11 @@ type Move = {
   next: () => Experiment;
   assessment?: "correct" | "hint" | { thought: string; truth: string };
 };
-export type Experiment = {
+/** What there is to do or to answer, in one sentence. It is the only bold line, so a learner in a hurry can go by it alone. */
+export type Told = { task: string; more?: string } | { task?: undefined; /** Why it is so, or what to keep in mind. */ more: string };
+export type Experiment = Told & {
+  /** What is going on, or what just happened. */
   ask: string;
-  task: string;
   says: string;
   display: Display;
   /** Follows from the assessment that led here. Name one when the verdict has to wait for the evidence, or null for none. */
@@ -55,13 +57,21 @@ export function Explore({ start, part, number, finish, onMove, past }: {
   return <>
     <h1 className="sr">{plainOf(step.ask)}</h1>
     <Frame part={part} shot="duo" feedback={feedback} tools turn={turn} focus={step.ask} back={trail.length ? () => look(1) : undefined}
-      status={<><p className={css.task}>{number && `${number}/4 · `}{tell(step.ask)}</p><p>{tell(step.task)}</p></>}
+      count={number ? `${number}/4` : undefined} status={<Words step={step} />}
       actions={moves ? moves.map((move, i) => <button key={i} onClick={() => act(move)}>{move.label}</button>)
         : <button onClick={() => { trail.push({ step, number }); finish(); }}>{"go" in step && step.go || (onMove ? "Lanjut" : "Main lagi")}</button>}>
       <Scenery step={step} />
     </Frame>
   </>;
 }
+
+/** What happened and why in plain type, and under it the one thing to do. */
+const Words = ({ step: { ask, more, task }, picked }: { step: Experiment; picked?: string }) => <>
+  <p className={css.task}>{tell(ask)}</p>
+  {more && <p className={css.task}>{tell(more)}</p>}
+  {task && <p>{tell(task)}</p>}
+  {picked && <p className={css.task}>Kamu memilih “{picked}”.</p>}
+</>;
 
 function Scenery({ step }: { step: Experiment }) {
   const { art, label, legend, canvas, view = "0 0 420 180" } = step.display, feedback = step.feedback ?? undefined;
@@ -80,7 +90,7 @@ function Before({ step, number, picked, part, back, last, on }: Past & { part: s
   return <>
     <h1 className="sr">Tadi: {plainOf(step.ask)}</h1>
     <Frame part={part} shot="duo" feedback={step.feedback ?? undefined} tools focus={step.ask}
-      status={<><p className={css.task}><b>Tadi</b> · {number && `${number}/4 · `}{tell(step.ask)}</p><p>{picked ? <>{tell(step.task)} Kamu memilih “{picked}”.</> : tell(step.task)}</p></>}
+      count={number ? `Tadi · ${number}/4` : "Tadi"} status={<Words step={step} picked={picked} />}
       actions={<div className={css.walk}>{back && <button onClick={back}>Mundur</button>}<button onClick={on}>{last ? "Kembali ke soal" : "Maju"}</button></div>}>
       <Scenery step={step} />
     </Frame>

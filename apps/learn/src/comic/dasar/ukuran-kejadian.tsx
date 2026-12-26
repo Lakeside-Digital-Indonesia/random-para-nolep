@@ -20,7 +20,7 @@ const two = (): Experiment => ({
   ask: "Dini punya dua rekaman suara Moci. Lamanya sama-sama 2 detik.", task: "Lihat berapa ruang yang dipakai masing-masing di HP.",
   display: sheet([["Rekaman pertama", "2 detik"], ["Rekaman kedua", "2 detik"]], [], ["Suara Moci"]), says: "Sama panjang, kan?",
   moves: [{ label: "Lihat ukurannya", next: () => ({
-    feedback: "seen", mood: "Kaget", ask: `Yang pertama ${sizeOf(FIRST)}, yang kedua ${sizeOf(SECOND)}. Empat kali lebih besar.`, task: "Lamanya sama, jadi ada hal lain yang membuat rekaman kedua besar.",
+    feedback: "seen", mood: "Kaget", ask: `Yang pertama ${sizeOf(FIRST)}, yang kedua ${sizeOf(SECOND)}. Empat kali lebih besar.`, more: "Lamanya sama, jadi ada hal lain yang membuat rekaman kedua besar.",
     display: sheet([["Rekaman pertama", sizeOf(FIRST)], ["Rekaman kedua", sizeOf(SECOND)]], [1], ["Sama-sama 2 detik"]), says: "Kok beda jauh?", complete: true, go: "Cara menghitungnya",
   }) }],
 });

@@ -90,8 +90,8 @@ function scene(ran: number): Experiment {
     feedback: ran ? "seen" : null, mood: last ? "Senang" : "Biasa",
     ask: !ran ? "Moci adalah tokoh di game Dini. Ia di petak 1, dan ikannya di petak 7."
       : `Instruksi ${ran}: ${said[all[ran - 1]!]}. Moci pindah dari petak ${before} ke petak ${now.at}` + (last ? " dan mengambil ikannya." : "."),
-    task: !ran ? "Game sudah menulis tiga instruksi untuk Moci. Jalankan yang pertama."
-      : last ? "Satu instruksi tidak cukup. Tiga instruksi berurutan baru sampai. Lanjut untuk mencoba urutan lain." : "Jalankan instruksi berikutnya.",
+    ...(!ran ? { more: "Game sudah menulis tiga instruksi untuk Moci.", task: "Jalankan yang pertama." }
+      : last ? { more: "Satu instruksi saja tidak cukup.", task: "Lanjut untuk mencoba urutan lain." } : { task: "Jalankan instruksi berikutnya." }),
     says: !ran ? "Ikan!" : last ? "Dapat!" : "Terus, Moci.", display: board(first, given, ran),
     ...(last ? { complete: true } : { moves: [{ label: "Jalankan instruksi " + (ran + 1), next: () => scene(ran + 1) }] }),
   };

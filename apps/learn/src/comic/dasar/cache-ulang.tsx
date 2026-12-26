@@ -14,19 +14,19 @@ const listed = (reads: number[]) => `${reads.slice(0, -1).join(", ")}, lalu ${re
 /** One of the three is replaced at the last read, and it is never the one that came in first. */
 function compass(reads: number[], says: string, reasons: Variant["reasons"]): Variant {
   const gone = run(reads).at(-1)!.out!, name = (address: number) => NAMES[address-30]!;
-  return { ask: `Kompas di HP Raka. [CPU] membaca ${listed(reads)}.`, task: "Cache muat 3. Mana yang harus diambil dari [RAM] lagi?", says,
+  return { ask: `Kompas di HP Raka. [CPU] membaca ${listed(reads)}.`, more: "Cache muat 3.", task: "Mana yang harus diambil dari [RAM] lagi?", says,
     before: trail(reads, 3), after: trail(reads), found: `Salinan ${name(gone).toLowerCase()} (${gone}) sudah diganti.`, why: "Kenapa yang itu?", reasons,
     choices: [30, 31, 32].map(address => address === gone ? right(`${name(address)} (${address})`) : address === reads[0] ? wrong(`${name(address)} (${address})`, `${name(address)} masuk paling dulu, tapi dibaca lagi. Salinannya masih ada.`, first) : wrong(`${name(address)} (${address})`, `${name(address)} dibaca sesudah ${name(gone).toLowerCase()}. Salinannya masih ada.`, newest)) };
 }
 function bus(reads: number[], says: string, found: string, own: Pick<Variant, "choices" | "reasons">): Variant {
-  return { ask: `Papan bus membaca ${listed(reads)}. Cache mulai kosong, muat 3.`, task: "Dari cache 1 langkah, dari [RAM] 5. Berapa totalnya?", says, before: trail(reads, 2), after: trail(reads), found: `${found} Totalnya ${total(reads)} langkah.`, why: "Apa buktinya?", ...own };
+  return { ask: `Papan bus membaca ${listed(reads)}. Cache mulai kosong, muat 3.`, more: "Dari cache 1 langkah, dari [RAM] 5.", task: "Berapa totalnya?", says, before: trail(reads, 2), after: trail(reads), found: `${found} Totalnya ${total(reads)} langkah.`, why: "Apa buktinya?", ...own };
 }
 const late = "Salinan 50 dan 51 sudah diganti sebelum dibaca lagi.";
 
 export const cacheCases: Cases = [
   {
     hint: "Lihat kapan tiap alamat terakhir dibaca. Yang paling lama tidak dibaca diganti saat alamat 33 masuk.",
-    same: { ask: "Game dan kompas sama-sama memakai cache yang tempatnya terbatas.", task: "Yang diganti cuma salinannya. Datanya tetap ada di RAM dan bisa diambil lagi.", lesson: ["Game", "44 masuk", "43 diganti"], today: ["Kompas", "33 masuk", "satu diganti"] },
+    same: { ask: "Game dan kompas sama-sama memakai cache yang tempatnya terbatas.", more: "Yang diganti cuma salinannya. Datanya tetap ada di RAM dan bisa diambil lagi.", lesson: ["Game", "44 masuk", "43 diganti"], today: ["Kompas", "33 masuk", "satu diganti"] },
     variants: [
       compass([30, 31, 32, 30, 33], "Utara di mana?", [wrong("Masuk paling dulu", "Yang masuk paling dulu itu arah, dan salinannya masih ada.", first), right("Paling lama tidak dibaca"), wrong("Datanya terhapus dari RAM", "Isi RAM tetap ada. Yang diganti cuma salinannya.", lost)]),
       compass([31, 30, 32, 31, 33], "Naik bukit, nih.", [right("Paling lama tidak dibaca"), wrong("Alamatnya paling kecil", "Kebetulan saja. Yang dilihat kapan terakhir dibaca.", number), wrong("Masuk paling dulu", "Yang masuk paling dulu itu tinggi, dan salinannya masih ada.", first)]),
@@ -35,7 +35,7 @@ export const cacheCases: Cases = [
   },
   {
     hint: "Hitung dari kiri. Alamat yang salinannya ada 1 langkah, yang tidak ada 5 langkah. Kalau penuh, yang paling lama tidak dibaca diganti.",
-    same: { ask: "Layar game dan papan bus sama-sama membaca berulang.", task: "Cache membantu kalau alamat yang diulang masih muat di dalamnya.", lesson: ["Koin", "dibaca lagi", "1 langkah"], today: ["Papan bus", "cek salinan", "tiap bacaan"] },
+    same: { ask: "Layar game dan papan bus sama-sama membaca berulang.", more: "Cache membantu kalau alamat yang diulang masih muat di dalamnya.", lesson: ["Koin", "dibaca lagi", "1 langkah"], today: ["Papan bus", "cek salinan", "tiap bacaan"] },
     variants: [
       bus([50, 51, 50, 51, 50, 51], "Busnya sudah dekat?", "Dua dari RAM, empat dari cache.", {
         choices: [wrong("6 langkah", "Cache mulai kosong, jadi 50 dan 51 harus diambil dari RAM dulu.", all), right("14 langkah"), wrong("30 langkah", "Mulai bacaan ketiga, salinannya ada di cache.", none)],

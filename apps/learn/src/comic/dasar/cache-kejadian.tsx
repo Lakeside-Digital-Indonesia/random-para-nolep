@@ -31,15 +31,15 @@ const screen = (steps: number) => desk(steps, { name: "Layar", copies: [steps ? 
 
 const again = (): Experiment => ({
   ask: "Koin Dini 4, disimpan di alamat 43. Game menampilkannya di layar.",
-  task: "[CPU] mengambil angkanya dari [RAM]. Di simulasi ini, sekali ambil dihitung 5 langkah.",
+  more: "[CPU] mengambil angkanya dari [RAM]. Di simulasi ini, sekali ambil dihitung 5 langkah.",
   display: screen(0), says: "Koinku berapa?",
   moves: [{ label: "Tampilkan koin", next: () => ({
     feedback: "seen", ask: "CPU mengambil angka 4 dari RAM. Totalnya 5 langkah.",
-    task: "Layar game digambar terus, jadi koinnya diambil lagi dan lagi walau tidak berubah.",
+    more: "Layar game digambar terus, jadi koinnya diambil lagi dan lagi walau tidak berubah.",
     display: screen(FAR), says: "Empat!",
     moves: [{ label: "Tampilkan 3 kali lagi", next: () => ({
       feedback: "seen", mood: "Kaget", ask: "Sudah 20 langkah, padahal angkanya 4 terus.",
-      task: "Data yang sama diambil dari RAM empat kali. Bagaimana kalau salinannya ditaruh di dekat CPU?",
+      more: "Data yang sama diambil dari RAM empat kali.", task: "Bagaimana kalau salinannya ditaruh di dekat CPU?",
       display: screen(4*FAR), says: "Bolak-balik terus.", complete: true, go: "Taruh salinannya",
     }) }],
   }) }],

@@ -15,7 +15,7 @@ const lift = (sum: string, saved: number, shown: number, look: number[] = []) =>
 export const prosesorCases: Cases = [
   {
     hint: "Hitung sendiri sisa tiketnya. Lalu cocokkan dengan tiap baris, mulai dari atas.",
-    same: { ask: "Poin dan tiket melewati langkah yang sama.", task: "Kalau hasil akhirnya salah, telusuri dari awal sampai ketemu langkah pertama yang tidak cocok.",
+    same: { ask: "Poin dan tiket melewati langkah yang sama.", more: "Kalau hasil akhirnya salah, telusuri dari awal sampai ketemu langkah pertama yang tidak cocok.",
       lesson: ["Poin game", "hitung", "tampilkan"], today: ["Sisa tiket", "hitung, catat", "tampilkan"] },
     variants: [
       { ask: "Loket punya 12 tiket. Lima terjual, tapi layarnya menulis 17.", task: "Langkah mana yang pertama kali salah?", says: "Kok malah nambah?", before: tickets("12 + 5 = 17", 17, 17),
@@ -34,7 +34,7 @@ export const prosesorCases: Cases = [
   },
   {
     hint: "Hitung lantai yang seharusnya. Lalu cari baris pertama yang angkanya berbeda dari itu.",
-    same: { ask: "Perbaiki langkah yang pertama salah, bukan yang terakhir terlihat.", task: "Kalau hanya layarnya yang diganti, catatan yang salah akan muncul lagi.",
+    same: { ask: "Perbaiki langkah yang pertama salah, bukan yang terakhir terlihat.", more: "Kalau hanya layarnya yang diganti, catatan yang salah akan muncul lagi.",
       lesson: ["Poin game", "hasil benar,", "layar lama"], today: ["Lift", "cari baris", "yang salah"] },
     variants: [
       { ask: "Lift di lantai 3 naik dua lantai. Layarnya masih menulis 3.", task: "Apa yang perlu diperbaiki?", says: "Harusnya lima.", before: lift("3 + 2 = 5", 3, 3),

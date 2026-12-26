@@ -96,7 +96,7 @@ require("./main-dasar.cjs")(process.env.DASAR_PORT, "io", ["nurut"], [
     assert.ok(!(await entries()).some(event => event.kind === "solved"));
     await tap("Putus di kabel");
     await says("right");
-    assert.match(await status(), /periksa dari depan/);
+    assert.match(await status(), /mulai dari depan/);
     assert.ok((await entries()).filter(event => event.ok === false).every(event => event.thought && event.truth));
     await tap("Lanjut");
   },

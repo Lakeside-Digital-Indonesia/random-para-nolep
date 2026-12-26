@@ -38,7 +38,7 @@ const left = (broken: number): Display => ({
 export const dataDigitalCases: Cases = [
   {
     hint: "Lihat dulu apakah polanya sudah dikirim. Lalu cocokkan pola terakhir yang terkirim dengan tabel papan.",
-    same: { ask: "Moci dan papan loket sama-sama menunggu kiriman.", task: "Mengubah lampu belum mengirim apa pun. Sesudah dikirim, 00 pun punya arti menurut tabel.",
+    same: { ask: "Moci dan papan loket sama-sama menunggu kiriman.", more: "Mengubah lampu belum mengirim apa pun. Sesudah dikirim, 00 pun punya arti menurut tabel.",
       lesson: ["Kirim 00", "Moci diam"], today: ["Kirim 00", "Papan ikut", "tabelnya"] },
     variants: [
       { ask: "Papan loket tadi menerima 11. Dini mengubah lampu jadi 00, tapi belum menekan Kirim.", task: "Apa yang tampil di papan sekarang?", says: "Lampunya sudah mati.", before: turn(first, false),
@@ -49,7 +49,7 @@ export const dataDigitalCases: Cases = [
         choices: [right("Tunggu"), wrong("Maju", "Maju adalah arti 01. Yang terkirim 00.", guessed), wrong("Tutup", "Tutup adalah arti 11. Sesudah itu 00 terkirim.", nothing)],
         found: "Papan sekarang menampilkan tunggu.", after: shown("00", "tunggu", 4), why: "Apa buktinya 00 itu pesan?",
         reasons: [wrong("Kedua lampunya mati", "Lampu mati saja belum cukup. Polanya juga harus dikirim.", early), wrong("00 selalu berarti tunggu", "Artinya mengikuti tabel. Papan lain bisa berbeda.", always), right("Jumlah kiriman jadi 4")] },
-      { ask: "Papan di loket sebelah memakai tabel lain. Tadi 11 terkirim, lalu Dini mengirim 00.", task: "Baca tabelnya. Apa yang tampil sekarang?", says: "Tabelnya beda.", before: turn(other, true),
+      { ask: "Papan di loket sebelah memakai tabel lain. Tadi 11 terkirim, lalu Dini mengirim 00.", more: "Baca tabelnya.", task: "Apa yang tampil sekarang?", says: "Tabelnya beda.", before: turn(other, true),
         choices: [wrong("Tunggu", "Itu arti 00 di papan pertama. Di papan ini tabelnya lain.", always), right("Maju"), wrong("Tutup", "Tutup adalah arti 11. Sesudah itu 00 terkirim.", nothing)],
         found: "Papan sekarang menampilkan maju.", after: shown("00", "maju", 4), why: "Kenapa artinya maju?",
         reasons: [wrong("Papan mengabaikan 00", "Jumlah kiriman bertambah, jadi 00 sampai.", nothing), right("Tabel papannya begitu"), wrong("Kedua lampu mati", "Di papan pertama, dua lampu mati berarti tunggu.", guessed)] },
@@ -57,7 +57,7 @@ export const dataDigitalCases: Cases = [
   },
   {
     hint: "Tutup lampu yang rusak dengan jari. Berapa pola yang bisa dibuat oleh lampu sisanya?",
-    same: { ask: "Tiap lampu yang bisa berubah menggandakan jumlah pola.", task: "Lampu yang selalu mati tidak menambah pola, walau tetap terpasang.",
+    same: { ask: "Tiap lampu yang bisa berubah menggandakan jumlah pola.", more: "Lampu yang selalu mati tidak menambah pola, walau tetap terpasang.",
       lesson: ["2 lampu: 4", "Tambah 1: 8"], today: ["3 lampu: 8", "Rusak 1: 4", "Rusak 2: 2"] },
     variants: [
       { ask: "Papan menu kantin punya tiga lampu. Satu rusak dan selalu mati.", task: "Berapa menu berbeda yang masih bisa ditunjukkan?", says: "Yang kiri rusak.", before: lamps(4, "Tiga lampu. Lampu kiri rusak dan selalu mati."),

@@ -154,6 +154,10 @@ const tests = {
     const { page, close } = await open(browser, { width: 320, height: 568, size: "big", motion: "on", saved: mixed });
     await page.getByRole("button", { name: "Semua" }).click(); await page.waitForTimeout(500);
     assert.ok(await page.evaluate(() => document.querySelector(".world").hasAttribute("data-far")));
+    // Dots have no letters left, and are still there to tap and to read out by name.
+    assert.ok(await page.evaluate(() => document.querySelector(".world").hasAttribute("data-dots")));
+    const drawn = await page.locator(".node.skill").count();
+    assert.equal(await page.getByRole("button", { name: /^[^,]+, ./ }).and(page.locator(".node.skill")).count(), drawn, "a skill is read out without its name");
     for (const key of ["frontend", "wawasan", "backend", "fullstack"]) {
       await page.evaluate((one) => document.querySelector(`.node[data-key="${one}"]`).click(), key); await page.waitForTimeout(500);
       assert.ok(!(await page.evaluate(() => document.querySelector(".world").hasAttribute("data-far"))), `${key} leaves the names hidden`);

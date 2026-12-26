@@ -77,11 +77,11 @@ const beliefs = {
 export type Choice = [label: string] | [label: string, wrong: string, belief: keyof typeof beliefs];
 export const judge = (belief?: keyof typeof beliefs) => belief ? { thought: beliefs[belief][0], truth: beliefs[belief][1] } : "correct" as const;
 export type Round = {
-  ask: string; task: string; says: string; before: Display;
+  ask: string; more?: string; task: string; says: string; before: Display;
   choices: Choice[];
   after: Display; found: string; why: string;
 };
-type Quiz = { rounds: Round[]; hint: [ask: string, task: string]; need?: number; done: (turn: number, misses: number) => Experiment };
+type Quiz = { rounds: Round[]; hint: [ask: string, more: string]; need?: number; done: (turn: number, misses: number) => Experiment };
 /**
  * Every miss leads to the next round, and neighbours have different answers. With `need: 2` the same button every
  * time never gets through. Switching every time does, but only for someone whose first guess was right.
@@ -89,44 +89,44 @@ type Quiz = { rounds: Round[]; hint: [ask: string, task: string]; need?: number;
 export function quiz(all: Quiz, turn = 0, misses = 0, streak = 0, hinted = false): Experiment {
   const { rounds, hint, need = 1, done } = all, round = rounds[turn % rounds.length]!;
   return {
-    feedback: "guess", ask: round.ask, task: round.task, says: round.says, display: round.before,
+    feedback: "guess", ask: round.ask, more: round.more, task: round.task, says: round.says, display: round.before,
     moves: [
       ...round.choices.map(([label, wrong, belief]) => ({
         label, assessment: judge(belief),
         next: (): Experiment => ({
-          ask: round.found, task: wrong ?? round.why, display: round.after, says: wrong ? "Lho, kok begitu?" : "Pas!",
+          ask: round.found, more: wrong ?? round.why, display: round.after, says: wrong ? "Lho, kok begitu?" : "Pas!",
           moves: [wrong ? { label: "Coba keadaan lain", next: () => quiz(all, turn+1, misses+1, 0, hinted) }
             : streak+1 < need ? { label: "Coba keadaan lain", next: () => quiz(all, turn+1, misses, streak+1, hinted) }
             : { label: "Lanjut", next: () => done(turn, misses) }],
         }),
       })),
       ...(misses >= 2 && !hinted ? [{ label: "Minta petunjuk", assessment: "hint" as const, next: (): Experiment => ({
-        ask: hint[0], task: hint[1], display: round.before, says: "Pelan-pelan.",
+        ask: hint[0], more: hint[1], display: round.before, says: "Pelan-pelan.",
         moves: [{ label: "Coba lagi", next: () => quiz(all, turn, misses, streak, true) }],
       }) }] : []),
     ],
   };
 }
 
-const opened = "Galeri dibuka lagi. Apa isinya?";
+const opened = { more: "Galeri dibuka lagi.", task: "Apa isinya?" };
 const gallery: Quiz = {
   need: 2, hint: ["Bedakan yang tampil di layar dan yang masuk penyimpanan.", "Galeri mengambil foto dari penyimpanan. Apakah Simpan sempat selesai?"],
   rounds: [
-    { ask: "Dini menutup aplikasi sebelum menekan Simpan.", task: opened, says: "Tadi fotonya ada.", before: scene("menu", "tertutup"),
+    { ask: "Dini menutup aplikasi sebelum menekan Simpan.", ...opened, says: "Tadi fotonya ada.", before: scene("menu", "tertutup"),
       choices: [["Foto Moci", "Foto tadi baru tampil di layar. Dini belum memasukkannya ke penyimpanan.", "layar"], ["Kosong"]],
       after: scene("kosong", "kosong"), found: "Galeri kosong.", why: "Aplikasi ini hanya menyimpan saat diminta. Foto tadi baru tampil di layar." },
-    { ask: "Dini memotret lagi dan menekan Simpan sampai selesai. Lalu ia menutup galeri.", task: opened, says: "Kali ini kusimpan.", before: scene("menu", "tertutup"),
+    { ask: "Dini memotret lagi dan menekan Simpan sampai selesai. Lalu ia menutup galeri.", ...opened, says: "Kali ini kusimpan.", before: scene("menu", "tertutup"),
       choices: [["Foto Moci"], ["Kosong", "Menutup galeri hanya menutup tampilannya. Foto di penyimpanan tidak ikut terhapus.", "tutup"]],
       after: scene("asli", "asli"), found: "Foto Moci muncul lagi.", why: "Galeri membacanya dari penyimpanan. Menutup galeri tidak menghapus foto." },
-    { ask: "Di HP lain yang masih kosong, Moci dipotret. HP mati sebelum Simpan ditekan.", task: "HP dinyalakan dan galeri dibuka. Apa isinya?", says: "Baterainya habis.", before: scene("mati", "tertutup"),
+    { ask: "Di HP lain yang masih kosong, Moci dipotret. HP mati sebelum Simpan ditekan.", more: "HP dinyalakan dan galeri dibuka.", task: "Apa isinya?", says: "Baterainya habis.", before: scene("mati", "tertutup"),
       choices: [["Foto Moci", "Layar tidak menyimpan apa-apa. Saat HP mati, foto yang hanya tampil di sana hilang.", "layar"], ["Kosong"]],
       after: scene("kosong", "kosong"), found: "Galeri kosong.", why: "Foto itu belum masuk penyimpanan saat HP mati." },
-    { ask: "Di HP lain, foto Moci selesai disimpan. Sesudah itu HP mati.", task: "HP dinyalakan dan galeri dibuka. Apa isinya?", says: "Mati lagi.", before: scene("mati", "tertutup"),
+    { ask: "Di HP lain, foto Moci selesai disimpan. Sesudah itu HP mati.", more: "HP dinyalakan dan galeri dibuka.", task: "Apa isinya?", says: "Mati lagi.", before: scene("mati", "tertutup"),
       choices: [["Foto Moci"], ["Kosong", "HP mati tidak mengosongkan penyimpanan. Foto yang selesai disimpan tetap ada.", "mati"]],
       after: scene("asli", "asli"), found: "Foto Moci muncul lagi.", why: "Penyimpanan tetap menyimpan foto walau HP mati." },
   ],
   done: () => ({
-    ask: "Foto di layar dan foto di penyimpanan adalah dua hal berbeda.", task: "Untuk tahu apa yang bisa dibuka lagi, periksa penyimpanannya.",
+    ask: "Foto di layar dan foto di penyimpanan adalah dua hal berbeda.", more: "Untuk tahu apa yang bisa dibuka lagi, periksa penyimpanannya.",
     display: scene("asli", "asli"), says: "Sekarang aman.", complete: true,
   }),
 };
@@ -159,7 +159,7 @@ const cause: Quiz = {
       found: "Saat HP mati, penyimpanan sudah berisi foto berbintang.", why: "Galeri membaca isi penyimpanan untuk menampilkan foto lagi." },
   ],
   done: () => ({
-    ask: "Yang muncul lagi adalah isi penyimpanan, bukan yang terakhir tampil di layar.", task: "Batal, tutup dan mati tidak mengubah isinya. Simpan yang mengubahnya.",
+    ask: "Yang muncul lagi adalah isi penyimpanan, bukan yang terakhir tampil di layar.", more: "Batal, tutup dan mati tidak mengubah isinya. Simpan yang mengubahnya.",
     display: scene("bintang", "bintang"), says: "Simpan dulu, ya.", complete: true,
   }),
 };
@@ -168,7 +168,7 @@ const edit = (): Experiment => ({
   display: scene("bintang", "asli"), says: "Moci dapat bintang!",
   moves: [
     { label: "Batalkan edit", next: () => ({
-      feedback: "seen", ask: "Edit dibatalkan. Layar menampilkan foto asli.", task: "Penyimpanan sama seperti tadi. Coba tindakan lain, atau cari sebabnya.",
+      feedback: "seen", ask: "Edit dibatalkan. Layar menampilkan foto asli.", more: "Penyimpanan sama seperti tadi.", task: "Coba tindakan lain, atau cari sebabnya.",
       display: scene("asli", "asli"), says: "Balik lagi!", moves: after,
     }) },
     { label: "Simpan edit", next: () => ({

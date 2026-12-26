@@ -20,7 +20,7 @@ const table = "ABKU";
 const code = (word: string) => [...word].map(letter => table.indexOf(letter) + 1).join(" ");
 const rows = (word: string, reads: string): Display => sheet([["Tabel", [...table].map((letter, i) => `${letter} ${i+1}`).join(", ")], ["Byte", code(word)], ["Terbaca", reads]], [], ["Tabel latihan"]);
 const numbers = (): Experiment => ({
-  ask: "HP menyimpan pesan sebagai byte, dan byte cuma berisi bilangan. Jadi tiap huruf perlu nomor.", task: "Tabel latihan ini punya empat huruf. Kata BUKU disimpan sebagai 2 4 3 4.",
+  ask: "HP menyimpan pesan sebagai byte, dan byte cuma berisi bilangan. Jadi tiap huruf perlu nomor.", more: "Tabel latihan ini punya empat huruf. Kata BUKU disimpan sebagai 2 4 3 4.",
   display: rows("BUKU", "BUKU"), says: "Kayak kode rahasia.", moves: [{ label: "Baca pesan lain", next: () => quiz(words, "Cocokkan byte satu per satu dari kiri dengan nomor di tabel.", wordRight) }],
 });
 const word = (answer: string, says: string, choices: Round["choices"]): Round => ({
@@ -33,12 +33,12 @@ const words = [
   word("KAKU", "Satu lagi.", [right("KAKU"), swap("KUKA"), slip("BAKU")]),
   word("BAKU", "Yang terakhir.", [swap("BUKA"), slip("KAKU"), right("BAKU")]),
 ];
-const wordRight = (now: Round): Experiment => ({ ask: now.found, task: "Raka bisa membacanya karena memakai tabel yang sama dengan Dini, seperti pesan lampu.", display: now.after, says: "Pesannya sampai!", complete: true });
+const wordRight = (now: Round): Experiment => ({ ask: now.found, more: "Raka bisa membacanya karena memakai tabel yang sama dengan Dini, seperti pesan lampu.", display: now.after, says: "Pesannya sampai!", complete: true });
 
 /* 2. The real table, and why one byte is not enough for it. */
 
 const real = (): Experiment => ({
-  ask: "HP sungguhan memakai aturan yang jauh lebih lengkap. Namanya [UTF-8].", task: `Di UTF-8, huruf A disimpan sebagai satu byte, yaitu ${listOf("A")}.`,
+  ask: "HP sungguhan memakai aturan yang jauh lebih lengkap. Namanya [UTF-8].", more: `Di UTF-8, huruf A disimpan sebagai satu byte, yaitu ${listOf("A")}.`,
   display: spelled("A", ["Aturan UTF-8"]), says: "A dapat nomor 65.", moves: [{ label: "Coba yang lain", next: () => quiz(lengths, "Nomor yang muat di satu byte cuma sedikit. Huruf A termasuk. Emoji nomornya jauh lebih besar.", lengthRight) }],
 });
 function length(sign: string, name: string, says: string): Round {
@@ -51,7 +51,7 @@ function length(sign: string, name: string, says: string): Round {
 }
 const lengths = [length(CAT, "emoji kucing", "Moci!"), length("é", "huruf é", "Yang ada garisnya."), length("B", "huruf B", "Sesudah A.")];
 const three = sheet([["A", listOf("A")], ["é", listOf("é")], [CAT, listOf(CAT)]], [], ["Byte menurut UTF-8"]);
-const lengthRight = (now: Round): Experiment => ({ ask: now.found, task: "Di layar sama-sama satu, tapi banyaknya byte bisa berbeda.", display: three, says: "Tepat!", moves: [{ label: "Cari sebabnya", next: () => why() }] });
+const lengthRight = (now: Round): Experiment => ({ ask: now.found, more: "Di layar sama-sama satu, tapi banyaknya byte bisa berbeda.", display: three, says: "Tepat!", moves: [{ label: "Cari sebabnya", next: () => why() }] });
 function why(slipped?: string): Experiment {
   const no = (label: string, miss: string) => ({ label, assessment: { thought: big[0], truth: big[1] }, next: () => why(miss) });
   return {
@@ -59,7 +59,7 @@ function why(slipped?: string): Experiment {
     moves: [
       no("Emoji gambarnya besar", "Yang disimpan cuma nomornya. Gambarnya sudah ada di HP."),
       { label: "Satu byte cuma 256 pola", assessment: "correct", next: () => ({
-        ask: "Huruf dan emoji di seluruh dunia lebih dari 150 ribu. Satu byte cuma bisa membedakan 256.", task: "Huruf yang sering dipakai di bahasa Inggris dapat satu byte. Sisanya dua, tiga atau empat.", display: three, says: "Banyak banget!", complete: true,
+        ask: "Huruf dan emoji di seluruh dunia lebih dari 150 ribu. Satu byte cuma bisa membedakan 256.", more: "Huruf bahasa Inggris dapat satu byte. Sisanya dua, tiga atau empat.", display: three, says: "Banyak banget!", complete: true,
       }) },
       no("Emoji berwarna", "Warnanya bagian dari gambar di HP, bukan dari pesannya."),
     ],
@@ -84,15 +84,15 @@ function fault(sent: string, got: string, says: string, spot: 0 | 1 | 2): Round 
   };
 }
 const faults = [fault(PLACE, PLACE, "Apa yang beda?", 1), fault("Pita", "Pipa", "Ini lain lagi.", 2), fault("Olé", "Olé", "Yang ini?", 0)];
-const faultRight = (now: Round): Experiment => ({ ask: now.found, task: now === faults[1] ? "Kali ini datanya memang berubah, jadi harus dikirim ulang. Pesan Café tadi berbeda." : "Datanya utuh. Yang perlu diganti cuma aturan bacanya.", display: now.after, says: "Ketahuan!",
+const faultRight = (now: Round): Experiment => ({ ask: now.found, more: now === faults[1] ? "Kali ini datanya memang berubah, jadi harus dikirim ulang. Pesan Café tadi berbeda." : "Datanya utuh. Yang perlu diganti cuma aturan bacanya.", display: now.after, says: "Ketahuan!",
   moves: [{ label: "Betulkan HP Raka", next: () => repair(false) }] });
 const reading = (whole: boolean, says: string): Display => sheet([["Byte", listOf(PLACE)], ["Aturan baca", whole ? "UTF-8" : "1 byte 1 huruf"], ["Terbaca", says]], [1], ["HP Raka"]);
 /** Changing the rule leaves the bytes alone, so it can be turned back as often as someone likes. */
 function repair(whole: boolean): Experiment {
   return whole ? {
-    feedback: "seen", mood: "Senang", ask: `Sekarang terbaca ${PLACE}. Byte 195 dan 169 dibaca bersama sebagai é.`, task: "Byte-nya tidak ada yang diganti. Aturan lama masih bisa dicoba lagi.", display: reading(true, PLACE), says: "Kebaca!",
+    feedback: "seen", mood: "Senang", ask: `Sekarang terbaca ${PLACE}. Byte 195 dan 169 dibaca bersama sebagai é.`, more: "Byte-nya tidak ada yang diganti. Aturan lama masih bisa dicoba lagi.", display: reading(true, PLACE), says: "Kebaca!",
     moves: [{ label: "Kembali ke aturan lama", next: () => repair(false) }, { label: "Pakai UTF-8", next: () => ({
-      ask: "Pengirim dan pembaca harus memakai aturan yang sama.", task: "Kalau tulisan jadi aneh, jangan langsung dihapus. Datanya bisa jadi masih utuh.", display: phones(PLACE, PLACE), says: "Sampai ketemu di sana!", complete: true,
+      ask: "Pengirim dan pembaca harus memakai aturan yang sama.", more: "Kalau tulisan jadi aneh, jangan langsung dihapus. Datanya bisa jadi masih utuh.", display: phones(PLACE, PLACE), says: "Sampai ketemu di sana!", complete: true,
     }) }],
   } : {
     feedback: null, ask: `HP Raka memakai aturan lama, satu byte selalu satu huruf. Jadi 195 terbaca ${misread(PLACE)[3]} dan 169 terbaca ${misread(PLACE)[4]}.`, task: "Ganti aturan bacanya, lalu lihat byte dan tulisannya.", display: reading(false, misread(PLACE)), says: "Aturannya kuno.",
@@ -113,7 +113,7 @@ function pair(a: string, b: string, says: string): Round {
   };
 }
 const pairs = [pair("HAI!", "HAI" + CAT, "Pilih yang mana, ya."), pair("Café", "Kopi", "Dua-duanya enak."), pair("YES!", "OLÉ!", "Lagi senang.")];
-const pairRight = (now: Round): Experiment => ({ ask: now.found, task: `Emoji kucing 4 byte dan huruf é 2 byte. Huruf biasa, spasi dan tanda seru 1 byte.`, display: now.after, says: "Beda ternyata!", moves: [{ label: "Pilih status", next: () => quiz(fits, "Tulis byte tiap isinya, lalu jumlahkan. Emoji kucing 4, é 2, yang lain 1.", fitRight) }] });
+const pairRight = (now: Round): Experiment => ({ ask: now.found, more: `Emoji kucing 4 byte dan huruf é 2 byte. Huruf biasa, spasi dan tanda seru 1 byte.`, display: now.after, says: "Beda ternyata!", moves: [{ label: "Pilih status", next: () => quiz(fits, "Tulis byte tiap isinya, lalu jumlahkan. Emoji kucing 4, é 2, yang lain 1.", fitRight) }] });
 const ROOM = 8;
 function fit(says: string, ...texts: [string, string, string]): Round {
   const told = texts.map(text => [text, `${size(text)} byte`] as [string, string]), fine = texts.findIndex(text => size(text) <= ROOM);
@@ -123,6 +123,6 @@ function fit(says: string, ...texts: [string, string, string]): Round {
   };
 }
 const fits = [fit("Pas nggak, ya?", CAT.repeat(3), "MIAU " + CAT, "KUCINGKU"), fit("Kalau yang ini?", CAT.repeat(2), "KUCING" + CAT, "Café Olé"), fit("Pilih lagi.", "MEONG" + CAT, "SELAMAT", "Olé Olé")];
-const fitRight = (now: Round): Experiment => ({ ask: now.found, task: "Panjang di layar tidak memberi tahu ruangnya. Ada emoji yang digabung dari beberapa nomor, dan byte-nya bisa lebih dari empat.", display: now.after, says: "Statusku terpasang!", complete: true });
+const fitRight = (now: Round): Experiment => ({ ask: now.found, more: "Panjang di layar tidak memberi tahu ruangnya. Ada emoji yang digabung dari beberapa nomor, dan byte-nya bisa lebih dari empat.", display: now.after, says: "Statusku terpasang!", complete: true });
 
 export const TeksCoba = trials("coba", 1, numbers, real, back, () => quiz(pairs, "Emoji kucing 4 byte, é 2 byte, huruf biasa 1 byte. Jumlahkan.", pairRight));

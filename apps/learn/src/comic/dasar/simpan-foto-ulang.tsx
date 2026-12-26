@@ -30,13 +30,13 @@ function traffic(row: 0 | 1 | 2, now: Colour, says: string, options: [Colour, st
 }
 function board(change: string, wide: number, high: number, says: string, own: Pick<Variant, "choices" | "reasons">): Variant {
   const rows = (w: number, h: number): [string, string][] => [["Lebar", `${w} piksel`], ["Tinggi", `${h} piksel`], ["Data mentah", `${w*h} byte`]];
-  return { ask: `Papan toko 6 × 4 piksel, satu byte tiap piksel. ${change}`, task: "Data mentahnya tadi 24 byte. Jadi berapa?", says, before: sheet(rows(6, 4), [], ["Papan sekarang"]), after: sheet(rows(wide, high), [2], ["Papan baru"]), found: `${wide} × ${high} = ${wide*high} byte.`, why: "Dari mana angka itu?", ...own };
+  return { ask: `Papan toko 6 × 4 piksel, satu byte tiap piksel. ${change}`, more: "Data mentahnya tadi 24 byte.", task: "Jadi berapa?", says, before: sheet(rows(6, 4), [], ["Papan sekarang"]), after: sheet(rows(wide, high), [2], ["Papan baru"]), found: `${wide} × ${high} = ${wide*high} byte.`, why: "Dari mana angka itu?", ...own };
 }
 
 export const simpanFotoCases: Cases = [
   {
     hint: "Urutannya merah, hijau, biru. Kuning didapat kalau merah dan hijau menyala bersama.",
-    same: { ask: "Pita Moci dan lampu lalu lintas memakai aturan yang sama.", task: "Tiap [piksel] berisi tiga bilangan, dan urutannya menentukan warna mana yang menyala.", lesson: ["Pita", "merah, hijau,", "biru"], today: ["Lampu", "tiga piksel", "berwarna"] },
+    same: { ask: "Pita Moci dan lampu lalu lintas memakai aturan yang sama.", more: "Tiap [piksel] berisi tiga bilangan, dan urutannya menentukan warna mana yang menyala.", lesson: ["Pita", "merah, hijau,", "biru"], today: ["Lampu", "tiga piksel", "berwarna"] },
     variants: [
       traffic(0, [0, 0, 255], "Kok berhenti biru?", [[[0, 255, 0], "Bilangan kedua untuk hijau.", order], [[255, 0, 0]], [[255, 255, 255], "Ketiganya menyala, jadi putih.", mix]],
         [wrong("Baris 1 selalu merah", "Baris cuma menunjuk letaknya. Warnanya dari bilangan.", where), wrong("255 selalu merah", "255 di urutan ketiga tadi terlihat biru.", full), right("Bilangan pertama merah")]),
@@ -48,7 +48,7 @@ export const simpanFotoCases: Cases = [
   },
   {
     hint: "Hitung lebar dan tinggi papan baru dulu. Kalikan keduanya, lalu satu piksel satu byte.",
-    same: { ask: "Gambar Moci dan papan toko sama-sama dihitung dari lebar kali tinggi.", task: "Ini ukuran data mentah. File yang menyimpan [piksel] itu bisa lebih kecil.", lesson: ["Moci", "5 × 4 jadi", "10 × 8"], today: ["Papan toko", "6 × 4", "diperbesar"] },
+    same: { ask: "Gambar Moci dan papan toko sama-sama dihitung dari lebar kali tinggi.", more: "Ini ukuran data mentah. File yang menyimpan [piksel] itu bisa lebih kecil.", lesson: ["Moci", "5 × 4 jadi", "10 × 8"], today: ["Papan toko", "6 × 4", "diperbesar"] },
     variants: [
       board("Lebar dan tingginya dibuat dua kali.", 12, 8, "Tokonya makin besar.", {
         choices: [wrong("48 byte", "Itu kalau cuma satu sisi yang dua kali.", side), right("96 byte"), wrong("28 byte", "Lebar dan tingginya dikalikan dua, bukan ditambah dua.", add)],

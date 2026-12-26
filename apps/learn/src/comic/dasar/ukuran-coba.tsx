@@ -21,11 +21,11 @@ const best = ["Pilih angka yang paling tinggi.", "Hitung dulu ukurannya. Angka t
 
 const steps = (rows: [string, string][], legend: string, look = rows.length-1) => sheet(rows, [look], [legend]);
 const counting = (): Experiment => ({
-  ask: "Mulai dari rekaman pertama Moci. Lamanya 2 detik, dan tiap detik ada 8 sampel.", task: `Jadi ada 2 × 8 = ${samples(FIRST)} sampel.`, display: steps([["Lama × sampel", `2 × 8 = ${samples(FIRST)}`]], "Rekaman pertama"), says: "Hitung pelan-pelan.",
+  ask: "Mulai dari rekaman pertama Moci. Lamanya 2 detik, dan tiap detik ada 8 sampel.", more: `Jadi ada 2 × 8 = ${samples(FIRST)} sampel.`, display: steps([["Lama × sampel", `2 × 8 = ${samples(FIRST)}`]], "Rekaman pertama"), says: "Hitung pelan-pelan.",
   moves: [{ label: "Hitung bitnya", next: () => ({
-    feedback: "seen", ask: `Tiap sampel ditulis dengan 4 bit. ${samples(FIRST)} × 4 = ${samples(FIRST)*4} bit.`, task: "Tinggal diubah jadi byte.", display: steps([["Lama × sampel", `2 × 8 = ${samples(FIRST)}`], ["× bit", `${samples(FIRST)} × 4 = ${samples(FIRST)*4}`]], "Rekaman pertama"), says: "Lalu dibagi delapan?",
+    feedback: "seen", ask: `Tiap sampel ditulis dengan 4 bit. ${samples(FIRST)} × 4 = ${samples(FIRST)*4} bit.`, more: "Tinggal diubah jadi byte.", display: steps([["Lama × sampel", `2 × 8 = ${samples(FIRST)}`], ["× bit", `${samples(FIRST)} × 4 = ${samples(FIRST)*4}`]], "Rekaman pertama"), says: "Lalu dibagi delapan?",
     moves: [{ label: "Jadikan byte", next: () => ({
-      feedback: "seen", mood: "Senang", ask: `Satu byte delapan bit. ${samples(FIRST)*4} : 8 = ${sizeOf(FIRST)}.`, task: "Cocok dengan ukuran di HP Dini. Coba hitung rekaman lain.", display: steps([["Lama × sampel", `2 × 8 = ${samples(FIRST)}`], ["× bit", `${samples(FIRST)} × 4 = ${samples(FIRST)*4}`], [": 8", sizeOf(FIRST)]], "Rekaman pertama"), says: "Pas 8 byte!",
+      feedback: "seen", mood: "Senang", ask: `Satu byte delapan bit. ${samples(FIRST)*4} : 8 = ${sizeOf(FIRST)}.`, more: "Cocok dengan ukuran di HP Dini.", task: "Coba hitung rekaman lain.", display: steps([["Lama × sampel", `2 × 8 = ${samples(FIRST)}`], ["× bit", `${samples(FIRST)} × 4 = ${samples(FIRST)*4}`], [": 8", sizeOf(FIRST)]], "Rekaman pertama"), says: "Pas 8 byte!",
       moves: [{ label: "Hitung yang lain", next: () => quiz(counts, "Lama × sampel per detik × bit per sampel. Hasilnya bit, jadi bagi 8.", countRight) }],
     }) }],
   }) }],
@@ -40,20 +40,20 @@ const counts = [
   tally(3, 16, 4, "Lebih sering.", [wrong("8 byte", "Itu untuk satu detik. Rekamannya 3 detik.", second), right("24 byte"), wrong("192 byte", "192 itu masih dalam bit.", asBits)]),
   tally(2, 16, 8, "Lebih teliti.", [wrong("16 byte", "Itu untuk satu detik. Rekamannya 2 detik.", second), wrong("26 byte", "2 + 16 + 8 memang 26, tapi semuanya dikalikan.", sum), right("32 byte")]),
 ];
-const countRight = (now: Round): Experiment => ({ ask: now.found, task: "Ini ukuran mentah, yaitu semua sampel ditulis apa adanya.", display: now.after, says: "Hitungannya pas!", complete: true });
+const countRight = (now: Round): Experiment => ({ ask: now.found, more: "Ini ukuran mentah, yaitu semua sampel ditulis apa adanya.", display: now.after, says: "Hitungannya pas!", complete: true });
 
 /* 2. What makes it larger, one change at a time. */
 
 function change(now: Partial<Sound>, ask: string, says: string, row: number, choices: Choice[]): Round {
   const sound = { ...FIRST, ...now };
-  return { ask, task: `Tadinya ${sizeOf(FIRST)}. Sekarang berapa?`, says, choices, before: card(sound, ["Tadi 8 byte", "Kini ?"], Array.of(row)), after: card(sound, ["Tadi 8 byte", `Kini ${count(bytes(sound))}`], Array.of(row)), found: `${worked(sound)} = ${sizeOf(sound)}, yaitu ${bytes(sound)/bytes(FIRST)} kali semula.` };
+  return { ask, more: `Tadinya ${sizeOf(FIRST)}.`, task: `Sekarang berapa?`, says, choices, before: card(sound, ["Tadi 8 byte", "Kini ?"], Array.of(row)), after: card(sound, ["Tadi 8 byte", `Kini ${count(bytes(sound))}`], Array.of(row)), found: `${worked(sound)} = ${sizeOf(sound)}, yaitu ${bytes(sound)/bytes(FIRST)} kali semula.` };
 }
 const changes = [
   change({ channels: 2 }, "Rekaman pertama diganti jadi dua [kanal], kiri dan kanan. Yang lain tetap.", "Buat dua telinga.", 3, [wrong("8 byte", "Kanal kiri dan kanan disimpan sendiri-sendiri.", free), wrong("10 byte", "Bukan ditambah 2. Semua sampelnya jadi dua kali.", plus), right("16 byte")]),
   change({ long: 6 }, "Rekaman pertama diperpanjang dari 2 jadi 6 detik. Yang lain tetap.", "Mengeongnya lama.", 0, [wrong("12 byte", "Bukan ditambah 4. Lamanya jadi tiga kali.", plus), right("24 byte"), wrong("48 byte", "Lamanya tiga kali, bukan enam kali.", twice)]),
   change({ per: 32 }, "Rekaman pertama dicatat 32 sampel per detik, dulu 8. Yang lain tetap.", "Lebih sering lagi.", 1, [right("32 byte"), wrong("40 byte", "Bukan dijumlahkan. Sampelnya jadi empat kali.", plus), wrong("64 byte", "Sampelnya empat kali, bukan delapan kali.", twice)]),
 ];
-const changeRight = (now: Round): Experiment => ({ ask: now.found, task: "Lama, sampel per detik, bit per sampel dan kanal semuanya dikalikan.", display: now.after, says: "Tepat!", moves: [{ label: "Kembali ke dua rekaman", next: () => why() }] });
+const changeRight = (now: Round): Experiment => ({ ask: now.found, more: "Lama, sampel per detik, bit per sampel dan kanal semuanya dikalikan.", display: now.after, says: "Tepat!", moves: [{ label: "Kembali ke dua rekaman", next: () => why() }] });
 const versus = (look: number[] = []): Display => sheet([["Lama", "2 dan 2 detik"], ["Sampel per detik", `${FIRST.per} dan ${SECOND.per}`], ["Bit per sampel", `${FIRST.bits} dan ${SECOND.bits}`], ["Kanal", `${FIRST.channels} dan ${SECOND.channels}`]], look, ["Rekaman pertama dan kedua"]);
 function why(slip?: string): Experiment {
   const no = (label: string, miss: string, belief: readonly [string, string]) => ({ label, assessment: { thought: belief[0], truth: belief[1] }, next: () => why(miss) });
@@ -62,7 +62,7 @@ function why(slip?: string): Experiment {
     moves: [
       no("Moci lebih keras", "Suara keras atau pelan tetap ditulis dengan sampel dan bit yang sama banyak.", loud),
       { label: "Sampel dan kanalnya", assessment: "correct", next: () => ({
-        ask: "Sampelnya dua kali dan kanalnya dua kali. 2 × 2 = 4 kali lebih besar.", task: "Lama dan bitnya sama, jadi tidak ikut membuatnya besar.", display: versus([1, 3]), says: "Ketemu sebabnya!", complete: true,
+        ask: "Sampelnya dua kali dan kanalnya dua kali. 2 × 2 = 4 kali lebih besar.", more: "Lama dan bitnya sama, jadi tidak ikut membuatnya besar.", display: versus([1, 3]), says: "Ketemu sebabnya!", complete: true,
       }) },
       no("Rekamannya lebih lama", "Dua-duanya 2 detik.", time),
     ],
@@ -75,7 +75,7 @@ const REAL: Sound = { long: 3, per: 44100, bits: 16, channels: 2 };
 const real = (): Experiment => ({
   ask: "Rekaman sungguhan jauh lebih rapat. Yang umum untuk musik 44.100 sampel per detik, 16 bit dan 2 kanal.", task: "Hitung ukuran mentahnya untuk 3 detik.", display: card(REAL, ["Rekaman sungguhan"]), says: "Empat puluh empat ribu?",
   moves: [{ label: "Hitung", next: () => ({
-    feedback: "seen", ask: `${worked(REAL)} = ${sizeOf(REAL)}.`, task: `Supaya pendek ditulis ${kb(REAL)}. Di materi ini 1 KB berarti 1.000 byte.`, display: sheet([["Semua sampel", count(samples(REAL))], ["Semua bit", count(samples(REAL)*16)], ["Byte", count(bytes(REAL))], ["KB", kb(REAL)]], [3], ["3 detik saja"]), says: "Cuma tiga detik!",
+    feedback: "seen", ask: `${worked(REAL)} = ${sizeOf(REAL)}.`, more: `Supaya pendek ditulis ${kb(REAL)}. Di materi ini 1 KB berarti 1.000 byte.`, display: sheet([["Semua sampel", count(samples(REAL))], ["Semua bit", count(samples(REAL)*16)], ["Byte", count(bytes(REAL))], ["KB", kb(REAL)]], [3], ["3 detik saja"]), says: "Cuma tiga detik!",
     moves: [{ label: "Hitung dalam KB", next: () => quiz(larges, "Kalikan semuanya, bagi 8 jadi byte, lalu bagi 1.000 jadi KB.", largeRight) }],
   }) }],
 });
@@ -85,7 +85,7 @@ const larges = [
   large({ long: 5, per: 8000, bits: 16, channels: 2 }, "Dua kanal sekarang.", [right("160 KB"), wrong("320 KB", "Kanalnya dihitung dua kali.", twice), wrong("1.280 KB", "Itu masih dalam bit.", asBits)]),
   large({ long: 2, per: 16000, bits: 16, channels: 1 }, "Lebih rapat.", [wrong("8 KB", "Dibagi 8 dua kali. Cukup sekali.", twice), wrong("32 KB", "Itu untuk satu detik.", second), right("64 KB")]),
 ];
-const largeRight = (now: Round): Experiment => ({ ask: now.found, task: "Itu ukuran mentahnya. Semua sampel ditulis apa adanya.", display: now.after, says: "Tepat!", moves: [{ label: "Bandingkan dengan HP", next: () => smaller() }] });
+const largeRight = (now: Round): Experiment => ({ ask: now.found, more: "Itu ukuran mentahnya. Semua sampel ditulis apa adanya.", display: now.after, says: "Tepat!", moves: [{ label: "Bandingkan dengan HP", next: () => smaller() }] });
 const stored = sheet([["Hitungan mentah", kb(REAL)], ["Tertulis di HP", "lebih kecil"], ["Lama", "tetap 3 detik"]], [1], ["Rekaman 3 detik"]);
 function smaller(slip?: string): Experiment {
   const no = (label: string, miss: string, belief: readonly [string, string]) => ({ label, assessment: { thought: belief[0], truth: belief[1] }, next: () => smaller(miss) });
@@ -94,7 +94,7 @@ function smaller(slip?: string): Experiment {
     moves: [
       no("Hitungannya salah", "Hitungannya benar untuk sampel yang ditulis apa adanya.", mistake), no("Sebagian detiknya hilang", "Lamanya tetap 3 detik.", cut),
       { label: "Ditulis lebih ringkas", assessment: "correct", next: () => ({
-        ask: "Menulis data dengan lebih sedikit byte disebut [kompresi].", task: "Hasilnya tergantung isi dan caranya, jadi tidak bisa dihitung dengan rumus tadi. HP juga menambah sedikit byte untuk keterangan, misalnya judul.", display: stored, says: "Jadi dua ukuran.", complete: true,
+        ask: "Menulis data dengan lebih sedikit byte disebut [kompresi].", more: "Hasilnya tergantung isi dan caranya, jadi tidak bisa dihitung dengan rumus tadi.", display: stored, says: "Jadi dua ukuran.", complete: true,
       }) },
     ],
   };
@@ -122,12 +122,12 @@ const cards: Pick[] = [
     [wrong("Bitnya paling banyak", "B juga 16 bit, dan B tidak muat.", best), right("Paling rapat yang muat"), wrong("Lebih lama dari A", "Lamanya sama-sama 10 detik.", time)]),
 ];
 const HOW = "Hitung tiap rekaman dalam KB. Coret yang tidak muat, lalu cek syarat lainnya.";
-const pickRight = (now: Round): Experiment => ({ ask: now.found, task: "Muat saja belum cukup. Sekarang sebutkan alasannya.", display: now.after, says: "Pilihan bagus!", moves: [{ label: "Pilih alasannya", next: () => reason(cards.find(one => one === now)!) }] });
+const pickRight = (now: Round): Experiment => ({ ask: now.found, more: "Muat saja belum cukup.", task: "Sekarang sebutkan alasannya.", display: now.after, says: "Pilihan bagus!", moves: [{ label: "Pilih alasannya", next: () => reason(cards.find(one => one === now)!) }] });
 const reason = (now: Pick): Experiment => ({
   feedback: null, ask: now.found, task: `Kenapa bukan dua rekaman lainnya?`, display: now.after, says: "Alasannya?",
   moves: now.why.map(({ label, miss, belief }) => ({ label, assessment: belief ? { thought: belief[0], truth: belief[1] } : "correct" as const, next: (): Experiment => miss
-    ? { ask: "Pilihannya tepat, alasannya belum.", task: miss, display: now.after, says: "Bukan itu.", moves: [{ label: "Coba kartu lain", next: () => quiz(cards, HOW, pickRight, cards.indexOf(now)+1) }] }
-    : { ask: "Hitung ukurannya dulu, lalu cocokkan dengan semua syarat.", task: "Kalau tidak muat, kamu bisa mengurangi sampel, bit, kanal atau lamanya. Pilih yang paling tidak merugikan.", display: now.after, says: "Kartunya jadi!", complete: true } })),
+    ? { ask: "Pilihannya tepat, alasannya belum.", more: miss, display: now.after, says: "Bukan itu.", moves: [{ label: "Coba kartu lain", next: () => quiz(cards, HOW, pickRight, cards.indexOf(now)+1) }] }
+    : { ask: "Hitung ukurannya dulu, lalu cocokkan dengan semua syarat.", more: "Kalau tidak muat, kamu bisa mengurangi sampel, bit, kanal atau lamanya. Pilih yang paling tidak merugikan.", display: now.after, says: "Kartunya jadi!", complete: true } })),
 });
 
 export const UkuranCoba = trials("coba", 1, counting, () => quiz(changes, "Cari angka yang berubah dan berapa kali lipatnya. Ukurannya ikut berubah sebanyak itu.", changeRight), real, () => quiz(cards, HOW, pickRight));

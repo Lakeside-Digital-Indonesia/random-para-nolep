@@ -28,7 +28,7 @@ const tone = (per: number, channels: number): Sound => ({ long: 5, per, bits: 8,
 export const ukuranCases: Cases = [
   {
     hint: "Bagi ukuran yang dimau dengan ukuran sekarang. Cari angka yang bisa diubah sebanyak kelipatan itu.",
-    same: { ask: "Suara Moci dan langkah kaki dihitung dengan perkalian yang sama.", task: "Kalau satu angka berubah sekian kali, ukurannya ikut berubah sekian kali.", lesson: ["Suara Moci", "2 kanal:", "dua kali"], today: ["Langkah kaki", "cari", "kelipatannya"] },
+    same: { ask: "Suara Moci dan langkah kaki dihitung dengan perkalian yang sama.", more: "Kalau satu angka berubah sekian kali, ukurannya ikut berubah sekian kali.", lesson: ["Suara Moci", "2 kanal:", "dua kali"], today: ["Langkah kaki", "cari", "kelipatannya"] },
     variants: [
       aim(24, "Harus separuhnya.", [["Lama jadi 2 detik", { long: 2 }, "Dari 3 jadi 2 detik baru berkurang sepertiga, belum separuh.", plus], ["Kanal jadi 1", { channels: 1 }], ["Bit jadi 2", { bits: 2 }, "Dari 8 jadi 2 bit itu seperempatnya, bukan separuh.", same]], 3,
         [wrong("48 dikurangi 1 kanal", "Kanal tidak dikurangkan. Semua sampelnya jadi separuh.", plus), wrong("Suaranya lebih pelan", "Kerasnya suara tidak mengubah ukurannya.", time), right("48 dibagi 2")]),
@@ -40,7 +40,7 @@ export const ukuranCases: Cases = [
   },
   {
     hint: "Hitung tiap rekaman: 5 × sampel × kanal, karena 8 bit pas satu byte. Lalu cek syaratnya.",
-    same: { ask: "Kartu ucapan dan alarm sama-sama punya tempat terbatas.", task: "Hitung ukurannya, coret yang tidak muat, lalu cek syarat lainnya.", lesson: ["Kartu ucapan", "hitung KB,", "cek syarat"], today: ["Alarm mainan", "hitung KB,", "cek syarat"] },
+    same: { ask: "Kartu ucapan dan alarm sama-sama punya tempat terbatas.", more: "Hitung ukurannya, coret yang tidak muat, lalu cek syarat lainnya.", lesson: ["Kartu ucapan", "hitung KB,", "cek syarat"], today: ["Alarm mainan", "hitung KB,", "cek syarat"] },
     variants: [
       alarm(50, "Nadanya harus utuh 5 detik.", "Kring!", [["A", tone(16000, 1), "80 KB tidak muat.", best], ["B", tone(8000, 2), "Dua kanal, jadi 80 KB. Tidak muat.", time], ["C", tone(8000, 1)]], "Dari mana 40 KB itu?",
         [wrong("8.000 dibagi 5", "Lamanya dikalikan, bukan dibagi.", plus), right("5 × 8.000 = 40.000 byte"), wrong("5 detik selalu 40 KB", "Rekaman A dan B juga 5 detik, tapi 80 KB.", time)]),

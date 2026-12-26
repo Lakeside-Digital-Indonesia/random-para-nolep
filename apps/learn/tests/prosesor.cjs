@@ -20,7 +20,7 @@ require("./main-dasar.cjs")(process.env.DASAR_PORT, "prosesor", ["nurut"], [
     // Looking back shows the question and the answer that was given, and writes nothing.
     const written = await page.evaluate(() => localStorage.getItem("rpn.learn.journal.v1"));
     await tadi.click();
-    assert.match(await status(), /Tadi · 1\/4 · Poin Dini 6[\s\S]*Kamu memilih “8 poin”/);
+    assert.match(await status(), /Tadi · 1\/4[\s\S]*Poin Dini 6[\s\S]*Kamu memilih “8 poin”/);
     assert.equal(await page.getByRole("button", { name: "2 poin", exact: true }).count(), 0);
     await tap("Kembali ke soal");
     await says("wrong");
@@ -42,7 +42,7 @@ require("./main-dasar.cjs")(process.env.DASAR_PORT, "prosesor", ["nurut"], [
     await says(null);
     // The part before this one can still be looked at.
     await tadi.click();
-    assert.match(await status(), /Tadi · 1\/4 · Game perlu dua angka/);
+    assert.match(await status(), /Tadi · 1\/4[\s\S]*Game perlu dua angka/);
     await tap("Kembali ke soal");
     await tap("Baca nilai");
     await says("seen");

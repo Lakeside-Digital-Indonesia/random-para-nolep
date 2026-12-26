@@ -14,7 +14,7 @@ const lamp = (sent: string, now: string, look: number[] = []) => sheet([["Chip m
 export const hardwareCases: Cases = [
   {
     hint: "Lihat ketiga baris. Cari bagian yang dipakai di semua baris yang bermasalah.",
-    same: { ask: "Bunyi dan foto dicari dengan cara yang sama.", task: "Gejala yang sama di semua aplikasi menunjuk ke bagian HP. Gejala di satu aplikasi saja menunjuk ke aplikasi itu.",
+    same: { ask: "Bunyi dan foto dicari dengan cara yang sama.", more: "Gejala yang sama di semua aplikasi menunjuk ke bagian HP. Gejala di satu aplikasi saja menunjuk ke aplikasi itu.",
       lesson: ["Piano senyap", "lagu senyap", "speaker"], today: ["Foto buram", "di mana saja?", "bagian mana?"] },
     variants: [
       { ask: "Foto Dini buram di aplikasi kamera dan di obrolan. Dikirim ke HP Raka, temannya, fotonya juga buram.", task: "Apa yang perlu diperiksa lebih dulu?", says: "Buram semua.", before: photo("buram", "buram", "buram"),
@@ -33,7 +33,7 @@ export const hardwareCases: Cases = [
   },
   {
     hint: "Angka 1 berarti ada listrik di jalur, dan 0 berarti tidak ada. Lampu menyala hanya saat ada listrik.",
-    same: { ask: "Corong speaker dan lampu kecil mengikuti listrik di jalurnya.", task: "Ada listrik ditulis 1, tidak ada ditulis 0. Ini penyederhanaan dari yang terjadi di HP sungguhan.",
+    same: { ask: "Corong speaker dan lampu kecil mengikuti listrik di jalurnya.", more: "Ada listrik ditulis 1, tidak ada ditulis 0. Ini penyederhanaan dari yang terjadi di HP sungguhan.",
       lesson: ["Jalur speaker", "1 maju", "0 kembali"], today: ["Jalur lampu", "1 ?", "0 ?"] },
     variants: [
       { ask: "Di HP Dini ada lampu kecil yang menyala saat ada listrik di jalurnya. Chip mengirim 1, 0, 1, 0 bergantian, satu angka tiap detik.", task: "Apa yang terlihat di lampu itu?", says: "Ada pesan?", before: lamp("1 0 1 0", "?"),

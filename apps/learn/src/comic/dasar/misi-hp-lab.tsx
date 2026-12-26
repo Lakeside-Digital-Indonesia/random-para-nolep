@@ -80,9 +80,9 @@ export function act(hp: Hp, action: Action): Result {
 
 /** A phone set up for one question. What comes of it is for the learner to see. */
 const TRIES: { name: string; hp: Hp; did: string; ask: string }[] = [
-  { name: "RAM sempit", hp: { ...START, apps: "KME" }, did: "Game perlu 4 kotak RAM, sisanya 1.", ask: "Tambah penyimpanan, lalu coba buka game. Menurutmu terbuka?" },
-  { name: "Foto belum disimpan", hp: { ...START, shot: "new" }, did: "Moci baru dipotret. Fotonya belum disimpan.", ask: "Matikan HP, lalu nyalakan. Menurutmu fotonya masih ada?" },
-  { name: "Penyimpanan penuh", hp: { ...START, shot: "new", files: "VVVVVVFF" }, did: "Foto baru belum disimpan, dan penyimpanan sisa 0.", ask: "Hentikan musik, lalu coba simpan. Menurutmu fotonya muat?" },
+  { name: "RAM sempit", hp: { ...START, apps: "KME" }, did: "Game perlu 4 kotak RAM, sisanya 1.", ask: "Tebak dulu game-nya terbuka atau tidak, lalu tambah penyimpanan dan coba." },
+  { name: "Foto belum disimpan", hp: { ...START, shot: "new" }, did: "Moci baru dipotret. Fotonya belum disimpan.", ask: "Tebak dulu fotonya masih ada atau tidak, lalu matikan HP dan nyalakan lagi." },
+  { name: "Penyimpanan penuh", hp: { ...START, shot: "new", files: "VVVVVVFF" }, did: "Foto baru belum disimpan, dan penyimpanan sisa 0.", ask: "Tebak dulu fotonya muat atau tidak, lalu hentikan musik dan coba simpan." },
 ];
 
 type Session = { hp: Hp; did: string; ask: string; says: string; feedback?: Feedback; startled?: boolean; trace: string[]; turn: number };
@@ -135,7 +135,7 @@ function Lab({ now, set, onLeave }: { now: Session; set: (next: Session) => void
               <p className={comic.task}>{now.trace.length ? "Yang terbaru di atas." : "Belum ada yang diubah."}</p>
               {now.trace.length > 0 && <ol className={css.trace} reversed tabIndex={0} aria-label="Jejak perubahan">{now.trace.map((line, i) => <li key={i}>{line}</li>).reverse()}</ol>}
             </>
-            : <><p>{tell(now.did)}</p><p className={comic.task}>{tell(now.ask)}</p></>}
+            : <><p className={comic.task}>{tell(now.did)}</p><p className={now.feedback === "seen" ? comic.task : undefined}>{tell(now.ask)}</p></>}
           actions={pairs.map(pair => <div key={menu + pair[0]!.id} className={comic.pair}>{pair.map(({ id, label, press }) =>
             <button type="button" key={id} data-press className={label === "Kembali" ? comic.tool : undefined} onClick={press}>{label}</button>)}</div>)}>
           <section className={comic.devices}>

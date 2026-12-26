@@ -13,7 +13,7 @@ const torch = (touch: string, app: string, lamp: string, look: number[] = []) =>
 export const ioCases: Cases = [
   {
     hint: "Baca dari baris paling atas. Cari baris pertama yang menerima sesuatu, tapi tidak meneruskannya.",
-    same: { ask: "Tuts piano dan tombol rem melewati jalur yang sama.", task: "Dari sentuhan sampai hasilnya ada beberapa bagian. Kalau hasilnya tidak keluar, cari bagian pertama yang putus.",
+    same: { ask: "Tuts piano dan tombol rem melewati jalur yang sama.", more: "Dari sentuhan sampai hasilnya ada beberapa bagian. Kalau hasilnya tidak keluar, cari bagian pertama yang putus.",
       lesson: ["Tuts piano", "aplikasi", "speaker"], today: ["Tombol rem", "game", "penggetar"] },
     variants: [
       { ask: "Tombol rem di game Dini membuat HP bergetar. Dini menyentuhnya, tapi HP diam.", task: "Di bagian mana jalurnya putus?", says: "Nggak getar.", before: brake("jari terasa", "getarkan", "dimatikan"),
@@ -32,7 +32,7 @@ export const ioCases: Cases = [
   },
   {
     hint: "Baca dari baris paling atas. Bagian yang hanya menunggu bukan yang pertama putus.",
-    same: { ask: "Bunyi dan cahaya sama-sama keluar dari HP.", task: "Yang keluar boleh berbeda. Jalurnya tetap: sentuhan masuk, aplikasi memilih instruksi, lalu satu bagian mengeluarkan hasilnya.",
+    same: { ask: "Bunyi dan cahaya sama-sama keluar dari HP.", more: "Yang keluar boleh berbeda. Jalurnya tetap: sentuhan masuk, aplikasi memilih instruksi, lalu satu bagian mengeluarkan hasilnya.",
       lesson: ["Tuts piano", "aplikasi", "speaker"], today: ["Tombol senter", "aplikasi", "lampu"] },
     variants: [
       { ask: "Baterai HP Dini tinggal 3%. Ia menyentuh tombol senter di layar, tapi lampu HP tidak menyala.", task: "Di bagian mana jalurnya putus?", says: "Gelap, nih.", before: torch("jari terasa", "menolak", "mati"),

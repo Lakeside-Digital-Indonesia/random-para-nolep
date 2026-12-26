@@ -43,7 +43,7 @@ const send = (): Experiment => ({
   ask: `Dini dan Raka janjian. Dini mengetik nama tempatnya, ${PLACE}.`, task: "Kirim pesannya ke HP Raka.",
   display: phones(PLACE, ""), says: "Ketemu di sana, ya!",
   moves: [{ label: "Kirim pesan", next: () => ({
-    feedback: "seen", mood: "Kaget", ask: `Di HP Raka tertulis ${misread(PLACE)}. Huruf é jadi dua huruf aneh.`, task: "Untuk tahu sebabnya, lihat dulu bagaimana HP menyimpan huruf.",
+    feedback: "seen", mood: "Kaget", ask: `Di HP Raka tertulis ${misread(PLACE)}. Huruf é jadi dua huruf aneh.`, more: "Untuk tahu sebabnya, lihat dulu bagaimana HP menyimpan huruf.",
     display: phones(PLACE, misread(PLACE)), says: "Kok jadi begitu?", complete: true, go: "Lihat caranya",
   }) }],
 });

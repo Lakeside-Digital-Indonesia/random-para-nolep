@@ -49,13 +49,13 @@ export function things(app: string, state: State, look: Part[] = [], legend = [`
 
 const lost = (): Experiment => ({
   ask: "Layar utama HP Dini punya tiga ikon: Kamera, Lagu dan Piano. Raka meminjam HP itu.",
-  task: "Raka menekan lama ikon Piano, lalu memilih “Hapus dari layar utama”.",
+  more: "Raka menekan lama ikon Piano, lalu memilih “Hapus dari layar utama”.",
   display: home(["Kamera", "Lagu", "Piano"]), says: "Mau diapakan, tuh?",
   moves: [{ label: "Hapus ikon Piano", next: () => ({
-    feedback: "seen", mood: "Kaget", ask: "Sekarang tinggal ikon Kamera dan Lagu. Ikon Piano hilang.", task: "Dini mengira aplikasi Piano ikut terhapus. Cek di daftar aplikasi, tempat semua aplikasi di HP ditulis.",
+    feedback: "seen", mood: "Kaget", ask: "Sekarang tinggal ikon Kamera dan Lagu. Ikon Piano hilang.", more: "Dini mengira aplikasi Piano ikut terhapus.", task: "Cek di daftar aplikasi, tempat semua aplikasi di HP ditulis.",
     display: home(["Kamera", "Lagu", null]), says: "Pianoku dihapus?!",
     moves: [{ label: "Buka daftar aplikasi", next: () => ({
-      feedback: "seen", mood: "Bingung", ask: "Di daftar aplikasi, Piano masih ada.", task: "Jadi ada yang hilang dan ada yang tidak. Cari tahu apa saja bagiannya.",
+      feedback: "seen", mood: "Bingung", ask: "Di daftar aplikasi, Piano masih ada.", more: "Jadi ada yang hilang dan ada yang tidak.", task: "Cari tahu apa saja bagiannya.",
       display: list(["Kamera", "Lagu", "Piano"], "Piano"), says: "Lho, masih ada.", complete: true, go: "Lihat bagiannya",
     }) }],
   }) }],

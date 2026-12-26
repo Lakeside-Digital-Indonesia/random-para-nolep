@@ -17,10 +17,10 @@ const on = (state: Partial<State>): State => ({ icon: true, file: true, open: fa
 /* 1. Three things that share a name. */
 
 const three = (): Experiment => ({
-  ask: "Raka cuma menghapus ikon Piano. File Piano, yaitu instruksi dan bunyinya, tetap di penyimpanan HP.", task: "Piano belum dibuka. Coba buka dari daftar aplikasi, tanpa ikonnya.",
+  ask: "Raka cuma menghapus ikon Piano. File Piano, yaitu instruksi dan bunyinya, tetap di penyimpanan HP.", more: "Piano belum dibuka.", task: "Coba buka dari daftar aplikasi, tanpa ikonnya.",
   display: things("Piano", on({ icon: false })), says: "Oh, cuma ikonnya.",
   moves: [{ label: "Buka Piano dari daftar", next: () => ({
-    feedback: "seen", mood: "Senang", ask: "Piano terbuka, walau ikonnya tidak ada di layar utama.", task: "HP membaca file Piano, lalu menampilkannya di layar. Yang terbuka ini hal ketiga.",
+    feedback: "seen", mood: "Senang", ask: "Piano terbuka, walau ikonnya tidak ada di layar utama.", more: "HP membaca file Piano, lalu menampilkannya di layar. Yang terbuka ini hal ketiga.",
     display: things("Piano", on({ icon: false, open: true })), says: "Bisa main lagi!",
     moves: [{ label: "Bedakan ketiganya", next: () => quiz(parts, "Ikon untuk diketuk. File disimpan terus. Aplikasi yang terbuka menanggapi sentuhanmu sekarang.", partRight) }],
   }) }],
@@ -40,7 +40,7 @@ const parts = [
   part(0, "Raka menekan sesuatu di layar utama, lalu menggesernya ke halaman kedua. Piano tetap sama.", "Apa yang digeser Raka?", "Dipindah, ya?", on({}), "Yang digeser adalah ikon Piano.",
     ["File Piano di penyimpanan tidak ikut berpindah.", "Piano sedang tidak dibuka."]),
 ];
-const partRight = (now: Round): Experiment => ({ ask: now.found, task: "Ikon, file dan aplikasi yang terbuka adalah tiga hal berbeda, walau namanya sama-sama Piano.", display: now.after, says: "Tiga hal, ya.", complete: true });
+const partRight = (now: Round): Experiment => ({ ask: now.found, more: "Ikon, file dan aplikasi yang terbuka adalah tiga hal berbeda, walau namanya sama-sama Piano.", display: now.after, says: "Tiga hal, ya.", complete: true });
 
 /* 2. Closed and opened again, and why that needs no download. */
 
@@ -48,10 +48,10 @@ const again = (): Experiment => ({
   ask: "Ikon Piano sudah ditaruh lagi di layar utama. Piano sedang terbuka.", task: "Tutup Piano, lalu lihat apa yang berubah.",
   display: things("Piano", on({ open: true })), says: "Istirahat dulu.",
   moves: [{ label: "Tutup Piano", next: () => ({
-    feedback: "seen", ask: "Piano tidak terlihat lagi. HP kembali ke layar utama.", task: "Ikon dan file Piano tidak berubah. Sekarang buka lagi.",
+    feedback: "seen", ask: "Piano tidak terlihat lagi. HP kembali ke layar utama.", more: "Ikon dan file Piano tidak berubah.", task: "Sekarang buka lagi.",
     display: things("Piano", on({}), ["open"]), says: "Sudah kututup.",
     moves: [{ label: "Buka lagi", next: () => ({
-      feedback: "seen", ask: "Piano langsung terbuka. HP tidak mengunduh apa pun.", task: "Bandingkan dengan waktu pertama kali memasangnya. Waktu itu HP mengunduh dulu.",
+      feedback: "seen", ask: "Piano langsung terbuka. HP tidak mengunduh apa pun.", more: "Bandingkan dengan waktu pertama kali memasangnya. Waktu itu HP mengunduh dulu.",
       display: things("Piano", on({ open: true }), ["open"]), says: "Cepat, ya.",
       moves: [{ label: "Cari sebabnya", next: () => quiz(whys, "Lihat kolom File. Kalau file-nya ada, HP bisa membuka aplikasinya tanpa mengunduh.", whyRight) }],
     }) }],
@@ -65,18 +65,18 @@ const whys: Round[] = [
   { ask: "HP Dini dimatikan semalaman, lalu dinyalakan. Piano sedang tidak dibuka.", task: "Perlukah mengunduh Piano lagi?", says: "Semalaman mati.", before: things("Piano", on({})), after: things("Piano", on({}), ["file"]),
     choices: [right("Tidak, file-nya masih ada"), wrong("Ya, Piano sudah tertutup", "Tertutup bukan berarti terhapus. File-nya tetap ada.", same), wrong("Tidak, Piano terus terbuka", "Tidak ada aplikasi yang terbuka saat HP mati.", shut)], found: "File di penyimpanan tetap ada walau HP mati." },
 ];
-const whyRight = (now: Round): Experiment => ({ ask: now.found, task: "Selama file-nya ada, aplikasi tetap terpasang. Menutup aplikasi tidak menghapus file-nya.", display: now.after, says: "Aman ditutup.", complete: true });
+const whyRight = (now: Round): Experiment => ({ ask: now.found, more: "Selama file-nya ada, aplikasi tetap terpasang. Menutup aplikasi tidak menghapus file-nya.", display: now.after, says: "Aman ditutup.", complete: true });
 
 /* 3. Taking an app off the phone, and picking the action that fits. */
 
 const off = (): Experiment => ({
-  ask: "Dini menekan lama ikon Piano. Ada dua pilihan: hapus ikon dan copot.", task: "Hapus ikon sudah pernah dicoba Raka. Sekarang coba copot. Tulisannya di HP lain bisa sedikit berbeda.",
+  ask: "Dini menekan lama ikon Piano. Ada dua pilihan: hapus ikon dan copot.", more: "Hapus ikon sudah pernah dicoba Raka. Tulisannya di HP lain bisa sedikit berbeda.", task: "Sekarang coba copot.",
   display: things("Piano", on({})), says: "Copot itu apa?",
   moves: [{ label: "Copot Piano", next: () => ({
-    feedback: "seen", mood: "Kaget", ask: "File Piano terhapus, dan ikonnya ikut hilang. Di daftar aplikasi juga tidak ada.", task: "Rekaman yang disimpan di dalam aplikasi bisa ikut terhapus. Periksa dulu sebelum mencopot.",
+    feedback: "seen", mood: "Kaget", ask: "File Piano terhapus, dan ikonnya ikut hilang. Di daftar aplikasi juga tidak ada.", more: "Rekaman yang disimpan di dalam aplikasi bisa ikut terhapus. Periksa dulu sebelum mencopot.",
     display: things("Piano", on({ icon: false, file: false }), ["icon", "file"]), says: "Hilang semua!",
     moves: [{ label: "Pasang Piano lagi", next: () => ({
-      feedback: "seen", ask: "HP mengunduh file Piano, lalu menaruh ikonnya lagi.", task: "Memasang berarti menaruh file aplikasi di HP. Mencopot berarti menghapusnya.",
+      feedback: "seen", ask: "HP mengunduh file Piano, lalu menaruh ikonnya lagi.", more: "Memasang berarti menaruh file aplikasi di HP. Mencopot berarti menghapusnya.",
       display: things("Piano", on({})), says: "Untung bisa dipasang.",
       moves: [{ label: "Pilih tindakan", next: () => quiz(goals, "Tanya dulu: aplikasinya masih mau dipakai? Kalau ya, file-nya jangan dihapus.", goalRight) }],
     }) }],
@@ -95,12 +95,12 @@ const goals = [
   goal(1, "Piano sedang terbuka. Dini mau ke layar utama dulu, lalu main Piano lagi nanti.", "Nanti lanjut.", on({ open: true }), on({}), ["open"], "Piano ditutup. Ikon dan file-nya tetap ada.",
     [wrong(acts[0]!, "Menghapus ikon tidak menutup Piano, dan nanti ikonnya harus dicari.", icon), wrong(acts[2]!, "Kalau dicopot, nanti harus memasangnya lagi.", heavy)]),
 ];
-const goalRight = (now: Round): Experiment => ({ ask: now.found, task: "Tiga tindakan, tiga akibat. Hanya mencopot yang menghapus file aplikasinya.", display: now.after, says: "Pas!", complete: true });
+const goalRight = (now: Round): Experiment => ({ ask: now.found, more: "Tiga tindakan, tiga akibat. Hanya mencopot yang menghapus file aplikasinya.", display: now.after, says: "Pas!", complete: true });
 
 /* 4. A new case: an app that is said to be gone, and the least that brings it back. */
 
 const mother = (): Experiment => ({
-  ask: "Kasus baru. Ibu bilang aplikasi Arisan hilang dari HP-nya.", task: "Kata “hilang” bisa berarti beberapa hal. Jangan memasang ulang dulu. Cek HP Ibu.",
+  ask: "Kasus baru. Ibu bilang aplikasi Arisan hilang dari HP-nya.", more: "Kata “hilang” bisa berarti beberapa hal. Jangan memasang ulang dulu.", task: "Cek HP Ibu.",
   display: home(["Kamera", null], "Ibu"), says: "Tenang, Bu.", moves: [{ label: "Cek HP Ibu", next: () => quiz(cases, "Kalau masih ada di daftar aplikasi, file-nya masih ada. Lalu cek ikonnya.", caseRight) }],
 });
 type Seen = [icon: string, list: string, room: string];
@@ -118,7 +118,7 @@ const cases = [
   claim(2, "Tadi Ibu melihat Arisan, sekarang yang tampak layar utama.", "Yang ini gampang.", ["ada", "ada", "ada"], [0, 1], "Ikon dan file Arisan masih ada. Arisan cuma tertutup.",
     [wrong(kinds[0]!, "Kalau dicopot, Arisan tidak akan ada di daftar aplikasi.", same), wrong(kinds[1]!, "Ikonnya masih ada di layar utama.", icon)]),
 ];
-const caseRight = (now: Round): Experiment => ({ ask: now.found, task: "Buktinya ada di daftar aplikasi dan layar utama. Sekarang bantu Ibu membuka Arisan.", display: now.after, says: "Ketahuan!",
+const caseRight = (now: Round): Experiment => ({ ask: now.found, more: "Buktinya ada di daftar aplikasi dan layar utama.", task: "Sekarang bantu Ibu membuka Arisan.", display: now.after, says: "Ketahuan!",
   moves: [{ label: "Bantu Ibu", next: () => quiz(fixes, "Pilih langkah yang paling sedikit. File tidak ada, pasang ulang. Cuma ikon yang tidak ada, taruh lagi.", fixRight) }] });
 const steps = ["Taruh ikonnya lagi", "Ketuk ikonnya", "Pasang ulang"];
 function fix(at: 0 | 1 | 2, whose: string, says: string, seen: Seen, told: string, no: Round["choices"]): Round {
@@ -133,6 +133,6 @@ const fixes = [
   fix(1, "Paman", "Paman ikut tanya.", ["ada", "ada", "ada"], "Ikonnya diketuk, lalu Arisan terbuka.",
     [wrong(steps[0]!, "Ikonnya sudah ada di layar utama.", icon), wrong(steps[2]!, "File-nya masih ada, jadi tidak perlu mengunduh lagi.", heavy)]),
 ];
-const fixRight = (now: Round): Experiment => ({ ask: now.found, task: "Cek daftar aplikasi sebelum memasang ulang. Bisa jadi yang hilang cuma ikonnya.", display: now.after, says: "Beres!", complete: true });
+const fixRight = (now: Round): Experiment => ({ ask: now.found, more: "Cek daftar aplikasi sebelum memasang ulang. Bisa jadi yang hilang cuma ikonnya.", display: now.after, says: "Beres!", complete: true });
 
 export const AplikasiCoba = trials("coba", 1, three, again, off, mother);

@@ -25,7 +25,7 @@ function rope(size: number, goal: number, more: number, says: string, own: Pick<
 export const binerCases: Cases = [
   {
     hint: "Lihat angka di bawah tiap lampu. Jumlahkan hanya yang lampunya nyala.",
-    same: { ask: "Kue dan kelereng dihitung dengan cara yang sama.", task: "Tiap letak punya arti sendiri. Jumlahkan arti lampu yang nyala.", lesson: ["Kue", "0101", "4 + 1 = 5"], today: ["Kelereng", "8, 4, 2, 1", "jumlahkan"] },
+    same: { ask: "Kue dan kelereng dihitung dengan cara yang sama.", more: "Tiap letak punya arti sendiri. Jumlahkan arti lampu yang nyala.", lesson: ["Kue", "0101", "4 + 1 = 5"], today: ["Kelereng", "8, 4, 2, 1", "jumlahkan"] },
     variants: [
       jar(9, "Berapa isinya?", {
         choices: [wrong("2 kelereng", "Yang nyala memang dua lampu, tapi artinya 8 dan 1.", lit), right("9 kelereng"), wrong("1001 kelereng", "1001 di sini bukan seribu satu. Tiap letak punya arti sendiri.", literal)],
@@ -40,7 +40,7 @@ export const binerCases: Cases = [
   },
   {
     hint: "Tiap lampu baru berarti dua kali lampu terbesar yang ada. Jumlahkan arti semua lampu.",
-    same: { ask: "Penghitung pengunjung dan lompat tali sama-sama bisa kehabisan tempat.", task: "Tiap lampu tambahan menggandakan banyaknya pola. Bilangan terbesarnya satu di bawah itu.", lesson: ["Pengunjung", "3 lampu: 7", "4 lampu: 15"], today: ["Lompat tali", "gandakan,", "kurangi satu"] },
+    same: { ask: "Penghitung pengunjung dan lompat tali sama-sama bisa kehabisan tempat.", more: "Tiap lampu tambahan menggandakan banyaknya pola. Bilangan terbesarnya satu di bawah itu.", lesson: ["Pengunjung", "3 lampu: 7", "4 lampu: 15"], today: ["Lompat tali", "gandakan,", "kurangi satu"] },
     variants: [
       rope(4, 20, 1, "Hari ini targetnya 20.", {
         choices: [right("1 lampu"), wrong("4 lampu", "Lampunya tidak perlu digandakan. Satu lampu sudah menggandakan polanya.", add), wrong("5 lampu", "20 memang 5 lebih banyak dari 15, tapi satu lampu baru berarti 16.", add)],

@@ -25,15 +25,15 @@ export function shelf(cells: number[], legend: string[], { first, names = [], lo
 const names = ["", "Nyawa", "", "Koin"];
 const same = (): Experiment => ({
   ask: "Dini membuka game. Koin Dini 3. Nyawa Moci, tokoh di gamenya, juga 3.",
-  task: "Ini [RAM] dilihat dari dekat. Satu kotak menyimpan satu angka.",
+  more: "Ini [RAM] dilihat dari dekat. Satu kotak menyimpan satu angka.",
   display: shelf([5, 3, 8, 3, 1, 6], ["Isi RAM"], { names }), says: "Koinku baru tiga.",
   moves: [{ label: "Dapat 1 koin", next: () => ({
     feedback: "seen", ask: "Koin harus jadi 4. Tapi RAM cuma menyimpan angkanya, tanpa tulisan Koin.",
-    task: "Andaikan HP mencari kotak yang isinya 3. Yang cocok ada dua.",
+    more: "Andaikan HP mencari kotak yang isinya 3. Yang cocok ada dua.",
     display: shelf([5, 3, 8, 3, 1, 6], ["Kotak berisi 3"], { look: [1, 3] }), says: "Yang mana, ya?",
     moves: [{ label: "Ubah yang pertama", next: () => ({
       feedback: "seen", mood: "Kaget", ask: "Nyawa Moci jadi 4. Koin Dini tetap 3.",
-      task: "Isinya bisa sama, jadi tidak cukup untuk mencari. HP perlu cara menyebut satu kotak tertentu.",
+      more: "Isinya bisa sama, jadi tidak cukup untuk mencari. HP perlu cara menyebut satu kotak tertentu.",
       display: shelf([5, 4, 8, 3, 1, 6], ["Yang berubah"], { names, look: [1] }), says: "Lho, koinku mana?", complete: true, go: "Beri nomor kotaknya",
     }) }],
   }) }],

@@ -36,7 +36,7 @@ function desk(game: boolean, music: boolean, { camera, freed, look }: Desk = {})
 function start(): Experiment {
   return {
     ask: "Dini mau foto sambil dengar lagu. Kamera perlu 3 kotak kerja.",
-    task: "HP di simulasi ini punya 8 kotak. Tekan “Buka kamera” dan lihat apa yang terjadi.",
+    more: "HP di simulasi ini punya 8 kotak.", task: "Tekan “Buka kamera” dan lihat apa yang terjadi.",
     display: desk(true, true), says: "Senyum, Moci!",
     moves: [{ label: "Buka kamera", next: full }],
   };
@@ -61,7 +61,7 @@ function inspect(app: "G" | "M"): Experiment {
   const game = app === "G";
   return {
     ask: game ? "Game memakai 4 kotak untuk data arena, pemain, suara dan skor." : "Musik memakai 2 kotak untuk data lagu yang diputar dan daftar lagunya.",
-    task: "Selama aplikasinya terbuka, datanya tetap menempati kotak itu.",
+    more: "Selama aplikasinya terbuka, datanya tetap menempati kotak itu.",
     display: desk(true, true, { look: app }), says: game ? "Banyak juga isinya." : "Laguku di situ.",
     moves: [
       { label: game ? "Periksa musik" : "Periksa game", next: () => inspect(game ? "M" : "G") },
@@ -73,7 +73,7 @@ function inspect(app: "G" | "M"): Experiment {
 function adjust(game: boolean, music: boolean, freed?: "G" | "M"): Experiment {
   return {
     ask: "Dini mau foto sambil dengar lagu. Kamera perlu 3 kotak.",
-    task: "Atur game dan musik. Kalau sudah siap, tekan “Buka kamera”.",
+    task: "Atur game dan musik, lalu tekan “Buka kamera” kalau sudah siap.",
     display: desk(game, music, { freed }), says: "Enaknya gimana?",
     moves: [
       { label: game ? "Tutup game" : "Buka game", next: () => adjust(!game, music, game ? "G" : undefined) },
@@ -90,7 +90,7 @@ function guess(game: boolean, music: boolean): Experiment {
   return {
     feedback: "guess",
     ask: "Kamera akan memakai 3 kotak yang kosong.",
-    task: "Hitung dulu. Sesudah kamera terbuka, berapa kotak yang masih kosong?",
+    more: "Hitung dulu.", task: "Sesudah kamera terbuka, berapa kotak yang masih kosong?",
     display: desk(game, music), says: "Tebak dulu, yuk.",
     moves: [left, free, other].sort((a, b) => a - b).map(n => ({
       label: n + " kotak", next: () => opened(game, music, n, free),
@@ -105,7 +105,7 @@ function guess(game: boolean, music: boolean): Experiment {
 function opened(game: boolean, music: boolean, n: number, free: number): Experiment {
   return {
     ask: "Dugaanmu " + n + ". Tadi kosong " + free + ", kamera (K) memakai 3, jadi sisa " + (free - CAMERA) + ".",
-    task: "Kamera sudah terbuka. Apa keinginan Dini sudah terpenuhi semua?",
+    more: "Kamera sudah terbuka.", task: "Apa keinginan Dini sudah terpenuhi semua?",
     display: desk(game, music, { camera: "open" }), says: "Kameranya nyala!",
     moves: [{ label: "Cek lagunya", next: () => check(game, music) }],
   };
@@ -116,14 +116,14 @@ function check(game: boolean, music: boolean): Experiment {
   if (!music) return {
     feedback: "seen", mood: "Kaget",
     ask: "Ruangnya cukup buat kamera, tapi lagunya berhenti.",
-    task: "Dini mau foto sambil dengar lagu. Coba atur lagi aplikasinya.",
+    more: "Dini mau foto sambil dengar lagu.", task: "Coba atur lagi aplikasinya.",
     display, says: "Yah, sepi.",
     moves: [{ label: "Atur lagi", next: () => adjust(game, music) }],
   };
   return {
     feedback: "right",
     ask: "Game melepas 4 kotak. Kamera muat dan musik (M) tetap jalan.",
-    task: "Menghentikan musik juga memberi cukup ruang, tapi Dini jadi foto tanpa lagu.",
+    more: "Menghentikan musik juga memberi cukup ruang, tapi Dini jadi foto tanpa lagu.",
     display, says: "Siap foto!", complete: true,
   };
 }

@@ -2,6 +2,35 @@
 
 Yang berubah di [learn.randomparanolep.org](https://learn.randomparanolep.org), terbaru di atas. Hanya memuat yang sudah tayang.
 
+## 27 Desember 2026, pukul 01.15
+
+Bagian Komputer & Internet lengkap: 50 dari 50.
+
+### Materi baru
+
+- Jaringan: Moci dimakan ikan? (paket), Satu angka meleset (alamat IP), Sinyal penuh, pesan diam (Wi-Fi), Kabel putus, tetap sampai (router), Internet itu di mana?, Sepuluh dan sepuluh (bandwidth), dan Moci telat melompat (latency).
+- Sistem operasi: Foto Moci pindah (folder), 100%, tapi belum ada (memasang aplikasi), Senter minta kontak (izin), Sebelum layar utama (menyalakan HP), dan Moci jadi MO70 (memori tiap aplikasi).
+- Bahasa web: 404 itu dari siapa? (HTTP), Paket tak kenal nama (DNS), Rahasia di kartu pos (HTTPS), Berhenti di 80% (mengirim file), dan Situsnya benar, halamannya lain (URL).
+- Browser: Aplikasinya hidup, kok (tugas browser), Tombolnya pindah! (halaman digambar bertahap), Tombolnya diam saja (JavaScript), Halo, siapa? (cookie), dan Disuruh masuk lagi (sesi).
+- Penutup: Setengah detik (semua yang terjadi dari satu ketukan), Empat keluhan (macam tugas di balik aplikasi), dan tiga misi: Game tersendat, Foto gagal terkirim, dan Video macet.
+
+### Peningkatan
+
+- Sesudah jalur NOL, tombol Lanjut meneruskan ke materi komputer dan internet, baru ke materi web.
+- Peta skill lebih ringan digeser dan di-zoom waktu semua materi terlihat. Dari jauh, materi tampil sebagai titik.
+- Di materi komputer, yang tebal di kotak instruksi hanya yang perlu dikerjakan.
+- Di materi byte, delapan bit kedua ditulis di baris sendiri dan tiap byte diberi nama.
+
+### Perbaikan bug
+
+- Waktu peta skill dijauhkan, pembaca layar tidak lagi kehilangan nama materinya.
+
+### Untuk yang ikut mengembangkan
+
+- `lessons/instruksi.test.ts` menolak instruksi yang terlalu panjang dan soal yang tidak punya suruhan.
+- Dua materi hanya boleh disambung sekali di peta. Kalau sudah jadi `needs`, hapus pasangannya dari `pairs`.
+- Cara menulis misi dengan bukti dan beberapa sebab ada di `mission()`, di `comic/dasar/misi-video-kejadian.tsx`.
+
 ## 26 Desember 2026, pukul 19.35
 
 Sepuluh materi pilihan baru tentang cara kerja komputer.
