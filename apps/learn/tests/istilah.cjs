@@ -29,7 +29,8 @@ function watchWords(page, lesson) {
     for (const [name, term] of Object.entries(terms)) {
       const from = parts.findIndex((one) => one.id === term.from);
       if (term.plain && has(name)) assert.ok(seen.has(name), `${id}: "${name}" is on screen before ${name}/${term.plain}: ${now.text.slice(0, 200)}`);
-      if (order > from) for (const word of term.instead) assert.ok(!has(word), `${id}: "${word}" instead of ${name}: ${now.text.slice(0, 200)}`);
+      // "piksel" is a dot of a picture in the comics and gives way to px as a unit on the web, so a word with a meaning of its own may stay.
+      if (order > from) for (const word of term.instead) assert.ok(terms[word] || !has(word), `${id}: "${word}" instead of ${name}: ${now.text.slice(0, 200)}`);
     }
   };
 }

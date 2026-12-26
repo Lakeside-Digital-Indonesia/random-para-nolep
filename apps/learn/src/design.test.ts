@@ -72,6 +72,10 @@ const ALLOWLIST: Allowlist = {
     reason: "Learner-facing TRIP starter CSS snippet in TypeTheWidth rendered inside the isolated Preview iframe.",
     colors: { "#ffd3f6": 1, "#cfd5ff": 1 },
   },
+  "comic/dasar/simpan-foto-kejadian.tsx": {
+    reason: "The colour of a pixel in KOM-06 and KOM-07, made from the three numbers the learner reads and changes.",
+    colors: { "rgb(${r} ${g} ${b})": 1 },
+  },
   "assets/dinding.svg": {
     reason: "The wall in the bar is a picture for CSS, and a picture cannot read tokens. The test below holds it to the --wall tokens.",
     colors: { "#07062a": 1, "#0c0a3a": 1, "#14115a": 1, "#1b1780": 1, "#221ca0": 1, "#2b24c4": 1 },

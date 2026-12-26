@@ -11,6 +11,7 @@ import { arrived, Preview } from "../toys/Preview";
 import { unfinished } from "../toys/tidy";
 import { ASKED, type Case, draw, examId, exams, FORGIVEN, isEnough, LAPTOP, PHONE } from "./kasus-ujian";
 import { SettingsButton } from "../Top";
+import { Leaving } from "../Leaving";
 import { Scene } from "./Scene";
 import css from "./Ujian.module.css";
 
@@ -36,7 +37,8 @@ export function Exam({ part }: { part: string }) {
     if (isEnough(right)) journal.add({ lesson: id, scene: "akhir", kind: "passed" });
   };
   if (!round) return <Door name={name} part={part} skills={skills} onStart={start} />;
-  if (done) return <Result name={name} round={round} answers={answers} onAgain={start} />;
+  const leaving = <Leaving on={!done} title="Keluar dari ujian?" stay="Lanjut ujian">Jawabanmu di ujian ini tidak disimpan. Nanti ujiannya mulai lagi dari kasus pertama.</Leaving>;
+  if (done) return <><Result name={name} round={round} answers={answers} onAgain={start} />{leaving}</>;
   return (
     <div className="play">
       <header className="bar">
@@ -46,6 +48,7 @@ export function Exam({ part }: { part: string }) {
         <SettingsButton />
       </header>
       <main><Question key={round[at]!.id} one={round[at]!} at={at} id={id} name={name} onAnswer={answer} /></main>
+      {leaving}
     </div>
   );
 }

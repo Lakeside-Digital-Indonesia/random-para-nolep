@@ -50,9 +50,10 @@ function readRegistry() {
   const indexPath = path.resolve(__dirname, "../../src/lessons/index.ts");
   const src = fs.readFileSync(indexPath, "utf8");
   const entries = [];
-  const rowRe = /\{\s*id:\s*"([^"]+)"\s*,\s*code:\s*"([^"]+)"\s*,\s*mark:\s*"([^"]+)"\s*,\s*needs:\s*\[([^\]]*)\]\s*,\s*name:\s*"([^"]+)"[^}]*?scenes:\s*\[([^\]]+)\]/gs;
+  const rowRe = /\{\s*id:\s*"([^"]+)"\s*,\s*code:\s*"([^"]+)"\s*,\s*mark:\s*"([^"]+)"\s*,\s*needs:\s*\[([^\]]*)\]\s*,\s*name:\s*"([^"]+)"[^}]*?(?:scenes:\s*\[([^\]]+)\]|stages:\s*\[([^\]]+)\],\s*load:)/gs;
   for (const m of src.matchAll(rowRe)) {
-    const [, id, code, mark, needsRaw, name, scenesRaw] = m;
+    // A computer lesson is fetched when it is opened, so the list only names its parts.
+    const [, id, code, mark, needsRaw, name, scenesRaw = m[7]] = m;
     const needs = [...needsRaw.matchAll(/"([^"]+)"/g)].map((x) => x[1]);
     const scenes = scenesRaw.split(",").map((s) => s.trim()).filter(Boolean);
     entries.push({ id, code, mark, needs, name, scenes, sceneCount: scenes.length });

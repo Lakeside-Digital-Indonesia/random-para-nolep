@@ -1,0 +1,3 @@
+/* Most lessons are here within a moment, and words that flash by only distract. */
+.wait { margin:auto; padding:24px; color:var(--muted); font-size:1.2rem; animation:show 0s .4s both; }
+@keyframes show { from { opacity:0; } }

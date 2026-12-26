@@ -25,9 +25,11 @@ test("a miss moves on, also when the round was left, and so does a day with help
   expect(bank.turnOf([pass(2), pass(3, false)], "memori").turn).toBe(1);
   expect(bank.turnOf([pass(2), guess(3, false), pass(3, false), pass(4, true)], "memori")).toEqual({ which: 1, turn: 0 });
 });
-test("every NOL and KOM lesson has two cases, and neighbouring states have different answers", () => {
-  expect(Object.keys(bank.cases).sort()).toEqual(book.lessons.filter(book.isComputer).map((one) => one.id).sort());
-  for (const [id, two] of Object.entries(bank.cases)) for (const [i, { variants }] of two!.entries()) {
+test("every NOL and KOM lesson has two cases, and neighbouring states have different answers", async () => {
+  const files = await Promise.all(book.lessons.filter(book.isComputer).map(async (one) => ({ id: one.id, size: book.sizeOf(one), ...await one.load!() })));
+  // The progress is counted before the file is there, so the list has to know how many scenes it holds.
+  expect(files.map(({ id, scenes }) => [id, scenes.length])).toEqual(files.map(({ id, size }) => [id, size]));
+  for (const { id, cases } of files) for (const [i, { variants }] of cases.entries()) {
     const answers = variants.map(({ choices }) => choices.filter((one) => !one.miss).map((one) => one.label));
     // Pressing the same place again may not get anyone through, neither for the answer nor for the reason.
     for (const list of ["choices", "reasons"] as const) expect([id, i, list, new Set(variants.map((one) => places(one[list]))).size > 1]).toEqual([id, i, list, true]);

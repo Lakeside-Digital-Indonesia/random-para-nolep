@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { ActionButton, Board, NavLink, Screen } from "./Form";
 import { type Lesson, lessons } from "./lessons";
+import { Fetched } from "./Fetched";
 import css from "./lessons/Brief.module.css";
 import { Explore } from "./lessons/Experiment";
+import { Leaving } from "./Leaving";
 import { type Case, play } from "./lessons/kasus-ulang";
-import { cases, ROUND, turnOf } from "./lessons/ulang";
+import { ROUND, turnOf } from "./lessons/ulang";
 import { journal, startLesson, statusOf } from "./lib/journal";
 import { progressOf } from "./lib/progress";
 import { useJournal } from "./lib/useJournal";
@@ -18,27 +20,27 @@ import { SettingsButton } from "./Top";
  */
 export function ReviewRound({ id }: { id: string }) {
   const [round] = useState(() => {
-    const all = journal.all(), lesson = lessons.find((one) => one.id === id), bank = cases[id];
-    if (!lesson || !bank || !progressOf(all).skills.some((skill) => skill.lesson === lesson && skill.state === "again")) return null;
-    const { which, turn } = turnOf(all, id);
-    return { lesson, one: bank[which], turn };
+    const all = journal.all(), lesson = lessons.find((one) => one.id === id);
+    if (!lesson?.load || !progressOf(all).skills.some((skill) => skill.lesson === lesson && skill.state === "again")) return null;
+    return { lesson, load: lesson.load, ...turnOf(all, id) };
   });
   // The list has another address, so its links to this round keep working.
   useEffect(() => { if (!round) location.replace("#/ulang"); }, [round]);
-  return round && <Round {...round} />;
+  return round && <Fetched lesson={round.lesson} load={round.load}>{({ cases }) => <Round lesson={round.lesson} one={cases[round.which]} turn={round.turn} />}</Fetched>;
 }
 
 function Round({ lesson, one, turn }: { lesson: Lesson; one: Case; turn: number }) {
   const [run] = useState(() => startLesson(lesson.id, 0));
   useEffect(run.listen, [run]);
-  const [missed, miss] = useState(false), [hinted, hint] = useState(false), [asking, ask] = useState(false), [done, finish] = useState(false);
+  const [missed, miss] = useState(false), [hinted, hint] = useState(false), [asking, ask] = useState(false), [done, finish] = useState(false), [begun, begin] = useState(false);
   const box = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     if (!asking) return;
     box.current?.showModal();
     box.current?.querySelector("h1")?.focus();
   }, [asking]);
-  if (done) return <Result lesson={lesson} missed={missed} hinted={hinted} />;
+  const leaving = <Leaving on={begun && !done} title="Keluar dari tes ulang?" stay="Lanjut kerjakan">Tes ulang ini belum selesai, jadi hari ini belum dihitung. Kamu bisa mulai lagi kapan saja hari ini.</Leaving>;
+  if (done) return <><Result lesson={lesson} missed={missed} hinted={hinted} />{leaving}</>;
   return (
     <div className="play">
       <header className="bar">
@@ -48,7 +50,7 @@ function Round({ lesson, one, turn }: { lesson: Lesson; one: Case; turn: number 
         <span className="stage">Tes ulang</span>
         <SettingsButton />
       </header>
-      <main>
+      <main onClickCapture={() => begin(true)}>
         <Explore start={() => play(one, turn)} part={ROUND}
           onMove={(assessment, complete) => {
             if (typeof assessment === "object") miss(true);
@@ -57,6 +59,7 @@ function Round({ lesson, one, turn }: { lesson: Lesson; one: Case; turn: number 
           }}
           finish={() => { run.finish(); finish(true); }} />
       </main>
+      {leaving}
       {asking && <dialog ref={box} className="guide" aria-label="Petunjuk" onClose={() => ask(false)}>
         <div className={css.brief}>
           <div className={css.read}><div>

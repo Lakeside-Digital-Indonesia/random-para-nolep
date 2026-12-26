@@ -9,7 +9,7 @@ import { type Entry, journal } from "./lib/journal";
 import { place } from "./lib/place";
 import { examResult, firstStep, knownIn, resumeAt } from "./lib/progress";
 import { connections, lookOf, type Reason, type Skill, type Sub, type Trunk } from "./lib/tree";
-import type { Lesson } from "./lessons";
+import { type Lesson, sizeOf } from "./lessons";
 import { ASKED, examId, exams } from "./lessons/kasus-ujian";
 import { tasks } from "./lessons/proyek";
 import { lookAt, noteOf, Sign, WORDS } from "./Sign";
@@ -165,9 +165,9 @@ function AboutSkill({ skill, skills, trunks, all, next, onPick }: { skill: Skill
     <>
       <Head tag={lesson.code} trunks={trunks} spot={skill} />
       <p><strong>{lesson.name}</strong> · {lesson.about}</p>
-      {(at > 0 || !["open", "now"].includes(look)) && <p className={css.where}>{at ? `Berhenti di bagian ${at + 1} dari ${lesson.scenes.length}${state === "again" ? ". Tes ulang dihitung kalau main dari awal" : ""}` : noteOf({ ...skill, state: look })}</p>}
+      {(at > 0 || !["open", "now"].includes(look)) && <p className={css.where}>{at ? `Berhenti di bagian ${at + 1} dari ${sizeOf(lesson)}${state === "again" ? ". Tes ulang dihitung kalau main dari awal" : ""}` : noteOf({ ...skill, state: look })}</p>}
       {lesson.id === "penjawab" && !known.has("nurut") && <Rows title="Baru kenal komputer? Mulai dari nol" items={[{ spot: skills.find(one => one.lesson?.id === "nurut")!, done: false }]} trunks={trunks} onPick={onPick} />}
-      <Parts lesson={lesson} at={isDone(skill) && !at ? lesson.scenes.length : at} />
+      <Parts lesson={lesson} at={isDone(skill) && !at ? sizeOf(lesson) : at} />
       {told.length > 0 && <Rows title="Lanjutan dari" items={told.map(({ from, reason }) => ({ spot: from, done: isDone(from), reason }))} trunks={trunks} onPick={onPick} />}
       {opens.length > 0 && <Rows title="Membuka" items={opens.map(({ to, reason }) => ({ spot: to, done: isDone(to), reason }))} trunks={trunks} onPick={onPick} />}
       {more}

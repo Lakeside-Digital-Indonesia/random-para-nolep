@@ -1,4 +1,4 @@
-import { type Lesson, lessons } from "../lessons";
+import { type Lesson, lessons, sizeOf } from "../lessons";
 import { ASKED, examId, exams } from "../lessons/kasus-ujian";
 import { projectId, tasks } from "../lessons/proyek";
 import { type Entry, localDay, PER_DAY, statusOf } from "./journal";
@@ -21,7 +21,7 @@ export const mayHandIn = (all: Entry[], trunk: string, cleared = examsIn(all)) =
 export const knownIn = (all: Entry[]) => new Set([...passedIn(all), ...[...examsIn(all)].flatMap((part) => exams[part]?.skills ?? [])]);
 
 /** Where to pick a lesson up. Zero when it is new, finished, or has been shortened since. */
-export const resumeAt = (lesson: Lesson) => { const at = place.of(lesson.id); return at < lesson.scenes.length ? at : 0; };
+export const resumeAt = (lesson: Lesson) => { const at = place.of(lesson.id); return at < sizeOf(lesson) ? at : 0; };
 export const near = (lesson: Lesson, known: Set<string>) => lesson.needs.every((id) => known.has(id));
 /** Anything played before stays open, also from the time before there were locks. */
 export const isOpen = (lesson: Lesson, all: Entry[], known = knownIn(all)) => known.has(lesson.id) || near(lesson, known) || all.some((entry) => entry.lesson === lesson.id);
@@ -55,7 +55,7 @@ function reviewsOf(all: Entry[], ids: string[]) {
 
 /** What the menu and the map both need to know, so they never disagree. */
 export function progressOf(all: Entry[]) {
-  const made = lessons.filter((lesson) => lesson.scenes.length);
+  const made = lessons.filter((lesson) => sizeOf(lesson));
   const passed = passedIn(all), cleared = examsIn(all), known = knownIn(all);
   // Only a lesson not passed yet. A review or an extra round left halfway would stand in front of new lessons; its bookmark stays in the tree.
   const stopped = place.all().map((one) => made.find((lesson) => lesson.id === one.lesson)).find((lesson) => lesson && resumeAt(lesson) > 0 && isOpen(lesson, all, known) && !passed.has(lesson.id));
@@ -75,7 +75,7 @@ export function progressOf(all: Entry[]) {
     const { due: from, firm, reviews } = statusOf(all, lesson.id), again = plan.ready.has(lesson.id);
     /** Null for a passed lesson whose turn has no day yet. */
     const due = again || plan.tomorrow.has(lesson.id) ? from : null;
-    const state: SkillState = !lesson.scenes.length ? "none"
+    const state: SkillState = !sizeOf(lesson) ? "none"
       : again ? "again"
       : firm ? "firm" : passed.has(lesson.id) ? "done"
       : !isOpen(lesson, all, known) ? "locked"

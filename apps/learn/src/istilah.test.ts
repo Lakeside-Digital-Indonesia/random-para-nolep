@@ -35,7 +35,9 @@ test("every word on the list says what it means, and where it gets its name", ()
 });
 test("every comic with sentences is on the list of parts", async () => {
   const general = ["Frame.tsx", "Props.tsx", "Portrait.tsx", "Cards.tsx", "Cases.tsx", "Recap.tsx", "Feedback.tsx", "draw.ts", "ramai/Crowd.tsx", "dasar/misi-hp-kotak.tsx"];
-  const files = [...new Glob("**/*.{ts,tsx}").scanSync(`${import.meta.dir}/comic`)].filter((file) => !general.includes(file)).sort();
+  const files = [...new Glob("**/*.{ts,tsx}").scanSync(`${import.meta.dir}/comic`)]
+    // One for each computer lesson, which only names its scenes and its cases.
+    .filter((file) => !general.includes(file) && !/^dasar\/[\w-]+\.ts$/.test(file)).sort();
   expect(files).toEqual(parts.map((part) => part.file).sort());
 });
 for (const [at, part] of parts.entries()) test(`words in ${part.id}`, async () => {

@@ -121,7 +121,11 @@ Two things are called a board. `Board` in `ui/controls` holds a poster's one act
 
 **A comic answers in six ways,** and each can be told without reading: a colour, a shape, a word and how the cat takes it. Give `feedback` to `Frame` and `Actor`. `trials` and `Explore` do it from the assessment. The word sits on the top left edge of the instruction box, so it takes no width from the sentence.
 
-**The learner can look back.** `Explore` keeps the screens that were left. “Tadi” on the right end of the same edge opens them with the answer that was given, to read only. A comic with its own `Frame` gives it a `back`. Every lesson, comic or not, also opens its finished steps from the marks in the bar (`Steps.tsx`). `App` takes the copy when a step is left, so a new scene needs nothing for it. A new kind of lesson that does not run in `App` has to bring both. All six are in the gallery under Umpan balik.
+**The learner can look back.** `Explore` keeps the screens that were left. “Tadi” on the right end of the same edge opens them with the answer that was given, to read only. A comic with its own `Frame` gives it a `back`. Every lesson, comic or not, also opens its finished steps from the marks in the bar (`Steps.tsx`). `App` takes the copy when a step is left, so a new scene needs nothing for it. A new kind of lesson that does not run in `App` has to bring both.
+
+**A computer lesson is downloaded when it is opened.** `Fetched` waits for its one file, with a way out, and offers a second try when the file does not come. The file holds every scene and the review cases, so an open lesson goes on without internet.
+
+**Going back by accident asks first.** `Leaving` stands in lessons, reviews and exams. It asks only after the first press and before the end, back closes an open window before anything else, and the safe answer is the main button. Say what is really lost and what is kept. The “Keluar” link does not ask: it says what it does. All six are in the gallery under Umpan balik.
 
 | `feedback` | Word, shape | Use it when |
 |---|---|---|

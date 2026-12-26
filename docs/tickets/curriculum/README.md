@@ -133,8 +133,8 @@ Gunakan ID rencana di `src/lib/tree.ts` dan prasyarat di [peta](../../kurikulum-
 
 Yang ditambahkan untuk tiap materi. Untuk paket ini berkas bersama di bawah boleh diubah langsung, cukup menambah barisnya:
 
-1. `comic/dasar/<id>-kejadian.tsx`, `-coba.tsx`, `-kesimpulan.tsx`, dan `-ulang.tsx` berisi dua kasus dengan tiga keadaan. Contohnya `prosesor-ulang.tsx`.
-2. `lessons/index.ts`: satu baris di akhir daftar, urut kode, dengan `can` dan `stages`. `lessons/ulang.ts`: kasusnya.
+1. `comic/dasar/<id>-kejadian.tsx`, `-coba.tsx`, `-kesimpulan.tsx`, dan `-ulang.tsx` berisi dua kasus dengan tiga keadaan. Contohnya `prosesor-ulang.tsx`. Ditambah `<id>.ts` yang menyebut ketiga adegan dan kasusnya, seperti `prosesor.ts`.
+2. `lessons/index.ts`: satu baris di akhir daftar, urut kode, dengan `can`, `stages` dan `load`. Isinya baru diunduh saat materi dibuka, jadi jangan impor komiknya langsung.
 3. `lib/istilah.ts`: istilah baru dan empat `parts`. `ulang` ditaruh sesudah `kesimpulan`.
 4. `lib/tree.ts`: ganti rencananya dengan ID materi, tambah `labels`, dan tulis `reasons` untuk tiap `needs` baru.
 5. `dev/MenuExample.tsx`: jumlah `made`.

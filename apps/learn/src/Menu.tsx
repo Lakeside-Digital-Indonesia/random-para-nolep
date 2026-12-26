@@ -3,6 +3,7 @@ import { tasks } from "./lessons/proyek";
 import { useAccount } from "./lib/account";
 import { wrongGuesses } from "./lib/journal";
 import { later } from "./lib/later";
+import { sizeOf } from "./lessons";
 import { progressOf, resumeAt } from "./lib/progress";
 import { useJournal } from "./lib/useJournal";
 import { Steps } from "./Side";
@@ -39,12 +40,12 @@ export function Menu() {
     </>,
   });
   if (lesson) items.push({
-    id: "lanjut", word: fresh ? "Mulai" : "Lanjut", href: `#/${lesson.id}`, mark: lesson.code.slice(-2), pose: "sapa", tape: { front: lesson.name, back: lesson.about, label: lesson.code }, fill: at / lesson.scenes.length,
+    id: "lanjut", word: fresh ? "Mulai" : "Lanjut", href: `#/${lesson.id}`, mark: lesson.code.slice(-2), pose: "sapa", tape: { front: lesson.name, back: lesson.about, label: lesson.code }, fill: at / sizeOf(lesson),
     detail: <>
       <p className="serial">{lesson.code}</p>
       <h2>{lesson.name}</h2>
       {fresh ? <p>{lesson.about}. Nggak perlu ngerti komputer dulu.</p>
-        : at ? <><p>Bagian {at + 1} dari {lesson.scenes.length}{lesson.stages && `: ${lesson.stages[at]}`}</p><Steps at={at} of={lesson.scenes.length} /></>
+        : at ? <><p>Bagian {at + 1} dari {sizeOf(lesson)}{lesson.stages && `: ${lesson.stages[at]}`}</p><Steps at={at} of={sizeOf(lesson)} /></>
         : <p>{lesson.about}</p>}
     </>,
   });

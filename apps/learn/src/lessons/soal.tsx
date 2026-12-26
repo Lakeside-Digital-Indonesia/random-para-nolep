@@ -8,20 +8,20 @@ export const places = (choices: Choice[]) => choices.flatMap(({ belief }, i) => 
 
 /**
  * One question in several rounds. A miss brings the next one, where another answer is right. `then` is the screen with
- * the verdict of a right one. After two misses help stands beside the way on, since a fourth button under three answers
- * falls off the smallest phones.
+ * the verdict of a right one. A choice with an `after` of its own shows what came of that choice.
+ * After two misses help stands beside the way on, since a fourth button under three answers falls off the smallest phones.
  */
 export function quiz(rounds: Round[], hint: string, then: (round: Round) => Experiment, turn = 0, hinted = false): Experiment {
   if (rounds.length > 1 && new Set(rounds.map(({ choices }) => places(choices))).size === 1) throw new Error(`The right answer never moves: ${rounds[0]!.task}`);
   const now = rounds[turn % rounds.length]!;
   return {
     feedback: "guess", ask: now.ask, task: now.task, says: now.says, display: now.before,
-    moves: now.choices.map(({ label, miss, belief }) => ({
+    moves: now.choices.map(({ label, miss, belief, after = now.after }) => ({
       label, assessment: belief ? { thought: belief[0], truth: belief[1] } : "correct" as const,
-      next: (): Experiment => miss ? { ask: now.found, task: miss, display: now.after, says: "Oh, bukan itu.",
+      next: (): Experiment => miss ? { ask: now.found, task: miss, display: after, says: "Oh, bukan itu.",
         moves: [{ label: "Coba yang lain", next: () => quiz(rounds, hint, then, turn+1, hinted) },
           ...(turn >= 1 && !hinted ? [{ label: "Minta petunjuk", assessment: "hint" as const, next: (): Experiment => ({
-            ask: "Cara mengerjakan soal berikutnya:", task: hint, display: now.after, says: "Pelan-pelan.", moves: [{ label: "Coba yang lain", next: () => quiz(rounds, hint, then, turn+1, true) }],
+            ask: "Cara mengerjakan soal berikutnya:", task: hint, display: after, says: "Pelan-pelan.", moves: [{ label: "Coba yang lain", next: () => quiz(rounds, hint, then, turn+1, true) }],
           }) }] : [])] } : then(now),
     })),
   };

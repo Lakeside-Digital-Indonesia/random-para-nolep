@@ -1,0 +1,4 @@
+/* A question of one sentence. The wide frame of .guide is made for reading. */
+dialog.ask { width:min(30rem,calc(100vw - 20px)); }
+.ask p { font-size:1.12rem; line-height:1.45; }
+.ask>div { display:grid; gap:14px; padding:18px clamp(14px,4vw,24px); }

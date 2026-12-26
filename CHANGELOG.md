@@ -2,6 +2,34 @@
 
 Yang berubah di [learn.randomparanolep.org](https://learn.randomparanolep.org), terbaru di atas. Hanya memuat yang sudah tayang.
 
+## 26 Desember 2026, pukul 19.35
+
+Sepuluh materi pilihan baru tentang cara kerja komputer.
+
+### Materi baru
+
+- Moci kotak-kotak: gambar disimpan sebagai bilangan (piksel).
+- Terangkan latarnya: kapan GPU membantu, dan kapan CPU sendiri sudah cukup.
+- Meong jadi bilangan: bagaimana HP mencatat suara.
+- Sama lama, beda ukuran: menghitung ukuran rekaman sampai byte terakhir.
+- Koin salah kotak: alamat memori.
+- Bolak-balik ke RAM: cache.
+- Ikonnya hilang: beda ikon, file aplikasi, dan aplikasi yang sedang terbuka.
+- Lagu yang tidak mau diam: proses yang tetap berjalan sesudah tampilannya ditutup.
+- Main sambil dengar lagu: satu inti yang bergantian, dan dua inti yang bersamaan.
+- Ikan untuk Moci: menyusun program pendek dan mencari di mana ia berhenti.
+
+### Peningkatan
+
+- Tombol back di tengah materi, tes ulang, atau ujian bertanya dulu sebelum keluar.
+- Menu lebih cepat tampil di jaringan lambat, karena materi komputer baru diunduh saat dibuka.
+- Materi komputer yang sudah terbuka tetap bisa diselesaikan walau internet putus. Kalau gagal diunduh, ada pesan dan tombol Coba lagi.
+
+### Untuk yang ikut mengembangkan
+
+- Tiap materi komputer punya satu berkas `comic/dasar/<id>.ts` yang diunduh lewat `load` di `lessons/index.ts`. Komiknya jangan diimpor langsung dari layar.
+- Dua tes baru: `tests/kembali.cjs` untuk tombol back, dan `tests/muat.cjs` untuk materi yang diunduh saat dibuka.
+
 ## 26 Desember 2026, malam
 
 Belajar komputer dari nol sudah bisa dimainkan.

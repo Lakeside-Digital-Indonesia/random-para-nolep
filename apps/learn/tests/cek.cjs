@@ -63,6 +63,9 @@ const REMEMBERED = 14 * 86400000;
 
 const PAINTS = /^(packages\/design\/.*|apps\/learn\/(tests\/palet\.cjs|src\/(lib\/(palette|glitch)\.ts|SkillTree\.tsx|comic\/(draw\.ts|Portrait\.tsx|ramai\/Crowd\.tsx))))$/;
 
+/** The cases of a review. They are fetched with their lesson, and played by the test of the reviews. */
+const REVIEWS = /^apps\/learn\/src\/comic\/dasar\/[\w-]+-ulang\.tsx$/;
+
 /** What each source file imports. `read` lets the tests of this tool use made-up files. */
 function graphOf(files, read) {
   const known = new Set(files), graph = new Map();
@@ -93,8 +96,8 @@ function lessonsOf(graph, index, text) {
   for (const [, names, spec] of text.matchAll(/import\s+(?:type\s+)?\{([^}]*)\}\s+from\s+"(\.[^"]+)"/g)) for (const name of names.split(",")) from.set(name.replace(/^\s*type\s+/, "").trim(), spec);
   const lessons = new Map();
   for (const part of text.split(/(?=\{\s*id:\s*")/).slice(1)) {
-    const id = part.match(/id:\s*"([^"]+)"/)[1], used = [...(part.match(/scenes:\s*\[([^\]]*)\]/)?.[1] ?? "").split(","), part.match(/theory:\s*(\w+)/)?.[1] ?? ""];
-    const starts = used.map((name) => from.get(name.trim())).filter(Boolean).map((spec) => { const base = path.posix.join(path.posix.dirname(index), spec); return [`${base}.tsx`, `${base}.ts`].find((one) => graph.has(one)); }).filter(Boolean);
+    const id = part.match(/id:\s*"([^"]+)"/)[1], used = [...(part.match(/scenes:\s*\[([^\]]*)\]/)?.[1] ?? "").split(","), part.match(/theory:\s*(\w+)/)?.[1] ?? ""], own = part.match(/load:\s*\(\)\s*=>\s*import\("([^"]+)"\)/)?.[1];
+    const starts = [own, ...used.map((name) => from.get(name.trim()))].filter(Boolean).map((spec) => { const base = path.posix.join(path.posix.dirname(index), spec); return [`${base}.tsx`, `${base}.ts`].find((one) => graph.has(one)); }).filter(Boolean);
     lessons.set(id, reach(graph, starts, index));
   }
   return lessons;
@@ -104,7 +107,7 @@ function lessonsOf(graph, index, text) {
 function planFor(changed, { graph, indexText, all = false, owned = () => false, reorders = () => false }) {
   const index = `${SRC}lessons/index.ts`, lessons = lessonsOf(graph, index, indexText);
   const root = (name) => reach(graph, [`${SRC}${name}`], index);
-  const pages = { menu: root("Menu.tsx"), tree: root("SkillTree.tsx"), notes: root("Notes.tsx"), gate: root("Gate.tsx"), gallery: root("dev/Gallery.tsx") }, app = root("App.tsx"), styles = root("styles/index.ts"), exam = root("lessons/Ujian.tsx"), review = root("ReviewRound.tsx");
+  const pages = { menu: root("Menu.tsx"), tree: root("SkillTree.tsx"), notes: root("Notes.tsx"), gate: root("Gate.tsx"), gallery: root("dev/Gallery.tsx") }, app = root("App.tsx"), styles = root("styles/index.ts"), exam = root("lessons/Ujian.tsx"), review = reach(graph, [`${SRC}ReviewRound.tsx`, ...[...graph.keys()].filter((file) => REVIEWS.test(file))], index);
   const plan = { code: all, screens: new Set(), lessons: new Set(), layers: all, tools: all, moves: all, palette: all, account: all, tabs: all, exam: all, review: all, looks: all, cascade: false, docs: [], landing: all, api: all, why: [] };
   const everything = (why) => { SCREENS.forEach((one) => plan.screens.add(one)); lessons.forEach((_, id) => plan.lessons.add(id)); plan.exam = plan.review = true; plan.why.push(why); };
   if (all) everything("--semua");
@@ -123,7 +126,7 @@ function planFor(changed, { graph, indexText, all = false, owned = () => false, 
       // A test of the tools themselves runs without a browser, in bun test.
       if (["cek.cjs", "palet.cjs"].includes(name) || name.endsWith(".test.ts")) continue;
       if (name === "ujian.cjs") plan.exam = true;
-      else if (name === "ulang.cjs") plan.review = true;
+      else if (["ulang.cjs", "kembali.cjs", "muat.cjs"].includes(name)) plan.review = true;
       else if (name === "dua-tab.cjs") plan.tabs = true;
       else if (lessons.has(own)) plan.lessons.add(own);
       else if (name.startsWith("lessons/")) lessons.forEach((_, id) => plan.lessons.add(id));
@@ -141,7 +144,7 @@ function planFor(changed, { graph, indexText, all = false, owned = () => false, 
     if (styles.has(file) || file.startsWith(`${SRC}styles/`) || file === `${SRC}main.tsx`) { plan.layers = plan.looks = true; everything(file); continue; }
     if (file === index) { everything(file); continue; }
     let found = false;
-    lessons.forEach((files, id) => { if (files.has(file)) { plan.lessons.add(id); found = true; } });
+    if (!REVIEWS.test(file)) lessons.forEach((files, id) => { if (files.has(file)) { plan.lessons.add(id); found = true; } });
     for (const [name, files] of Object.entries(pages)) if (files.has(file)) { plan.screens.add(name); found = true; }
     if (pages.gate.has(file) && !pages.menu.has(file) || /\/lib\/(account|sync|place|projects)\.ts$/.test(file)) plan.account = true;
     if (/\/lib\/(account|sync|place|journal)\.ts$/.test(file)) plan.tabs = true;
@@ -390,6 +393,8 @@ async function main() {
   if (plan.screens.has("gate") || plan.screens.has("notes")) shown.push({ name: "akun, admin, catatan dan pengaturan", timed: true, run: [node, tool("akun.cjs"), "--url", prod] });
   if (plan.screens.has("tree") || plan.screens.has("gate")) shown.push({ name: "cacat audit visual", run: [node, tool("visual-defects.cjs"), "--url", prod] });
   if (plan.screens.has("gate")) shown.push({ name: "formulir akun", run: [node, tool("formulir.cjs"), "--url", prod] });
+  if (plan.review) shown.push({ name: "materi diunduh saat dibuka", run: [node, tool("muat.cjs"), "--url", prod] });
+  if (plan.review || plan.exam) shown.push({ name: "tombol kembali di tengah materi, tes ulang dan ujian", run: [node, tool("kembali.cjs"), "--url", prod] });
   if (plan.review) shown.push({ name: "tes ulang pendek: dihitung, dibantu, ditinggal", run: [node, tool("ulang.cjs"), "--url", prod] });
   if (plan.tabs) shown.push({ name: "dua tab: progres nggak tertukar dan nggak hilang", timed: true, run: [node, tool("dua-tab.cjs"), "--url", prod] });
   if (plan.palette) shown.push({ name: "ganti tema saat dipakai", run: [node, tool("palet.cjs"), "--url", prod] });

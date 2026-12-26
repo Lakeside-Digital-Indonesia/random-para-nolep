@@ -1,28 +1,7 @@
-import { binerCases } from "../comic/dasar/biner-ulang";
-import { byteCases } from "../comic/dasar/byte-ulang";
-import { dataDigitalCases } from "../comic/dasar/data-digital-ulang";
-import { hardwareCases } from "../comic/dasar/hardware-ulang";
-import { ioCases } from "../comic/dasar/io-ulang";
-import { memoriCases } from "../comic/dasar/memori-ulang";
-import { misiHpCases } from "../comic/dasar/misi-hp-ulang";
-import { nurutCases } from "../comic/dasar/nurut-ulang";
-import { prosesorCases } from "../comic/dasar/prosesor-ulang";
-import { simpanCases } from "../comic/dasar/simpan-ulang";
-import { teksCases } from "../comic/dasar/teks-ulang";
 import { type Entry, statusOf } from "../lib/journal";
-import type { Cases } from "./kasus-ulang";
 
 /** The part these rounds are written under in the journal. */
 export const ROUND = "ulang";
-/** Lessons whose review is a short round. The others are played whole. */
-export const cases: Partial<Record<string, Cases>> = {
-  nurut: nurutCases, "data-digital": dataDigitalCases, prosesor: prosesorCases, simpan: simpanCases, memori: memoriCases, "misi-hp": misiHpCases,
-  // One line for each KOM lesson, by code, so two tickets do not meet in the same line.
-  io: ioCases, hardware: hardwareCases,
-  biner: binerCases,
-  byte: byteCases,
-  teks: teksCases,
-};
 
 /**
  * Which case is next, and in which state it starts, from the journal alone. Every miss and every round that did not count

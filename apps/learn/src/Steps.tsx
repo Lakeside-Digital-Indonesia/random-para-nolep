@@ -1,7 +1,7 @@
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ActionButton } from "./ui/controls/Action";
-import type { Lesson } from "./lessons";
+import { type Lesson, sizeOf } from "./lessons";
 import css from "./Steps.module.css";
 
 /** Where the answers are explained. Reading one again is help, just like the button for the theory. */
@@ -42,9 +42,9 @@ type Props = {
 };
 /** The progress of a lesson. Pressed, it tells what is done and what is left, and opens every step that is done. */
 export function Steps({ lesson, at, shots, counts, onHelp, onHow, replay }: Props) {
-  const all = lesson.scenes.length, [open, setOpen] = useState(false), [seen, see] = useState<number | null>(null);
+  const all = sizeOf(lesson), steps = Array.from({ length: all }, (_, i) => i), [open, setOpen] = useState(false), [seen, see] = useState<number | null>(null);
   const box = useRef<HTMLDialogElement>(null), nameOf = (i: number) => lesson.stages?.[i] ?? `Langkah ${i + 1}`;
-  const marks = <ol aria-label={`Bagian ${Math.min(at + 1, all)} dari ${all}`}>{lesson.scenes.map((_, i) => <li key={i} data-state={i < at ? "done" : i === at ? "now" : "next"} />)}</ol>;
+  const marks = <ol aria-label={`Bagian ${Math.min(at + 1, all)} dari ${all}`}>{steps.map((i) => <li key={i} data-state={i < at ? "done" : i === at ? "now" : "next"} />)}</ol>;
   useEffect(() => { if (open) box.current?.showModal(); }, [open]);
   useEffect(() => {
     if (!open) return;
@@ -54,7 +54,7 @@ export function Steps({ lesson, at, shots, counts, onHelp, onHow, replay }: Prop
   }, [open, seen]);
   if (all < 2) return marks;
   const show = (i: number) => { if (TEACHES.includes(nameOf(i))) onHelp(); see(i); };
-  const again = lesson.scenes.some((_, i) => i < at && !shots.has(i));
+  const again = steps.some((i) => i < at && !shots.has(i));
   const close = () => box.current?.close();
   return <>
     <div className="steps">{marks}<b aria-hidden="true">{at + 1}/{all}</b><button type="button" aria-label={`Langkahmu, ${at + 1} dari ${all}`} onClick={() => setOpen(true)} /></div>
@@ -63,7 +63,7 @@ export function Steps({ lesson, at, shots, counts, onHelp, onHow, replay }: Prop
       {seen === null ? <div className={css.list}>
         <h1 tabIndex={-1}>Langkahmu</h1>
         <p>Kamu di langkah {at + 1} dari {all}. Buka lagi yang sudah selesai, soalmu tetap menunggu.{again && " “Main lagi” dimulai dari awal, karena dikerjakan di kunjungan sebelumnya."}</p>
-        <ol>{lesson.scenes.map((_, i) => {
+        <ol>{steps.map((i) => {
           const row = <><span className={css.number}>{i + 1}</span><span><b>{nameOf(i)}</b>
             {i < at && counts && TEACHES.includes(nameOf(i)) && <small>Membukanya dihitung bantuan, jadi hari ini belum dihitung.</small>}</span></>;
           return <li key={i} data-state={i < at ? "done" : i === at ? "now" : "next"}>

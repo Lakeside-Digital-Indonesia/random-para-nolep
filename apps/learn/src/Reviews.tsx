@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { NavLink } from "./Form";
-import { cases } from "./lessons/ulang";
 import { ENOUGH, PER_DAY } from "./lib/journal";
 import { later } from "./lib/later";
 import { place } from "./lib/place";
@@ -19,7 +18,7 @@ const List = ({ rows, action }: { rows: Row[]; action: (row: Row, i: number) => 
       <div>
         <h3>{row.lesson.name}</h3>
         <p className={css.count}><Steps at={row.reviews} of={ENOUGH} />{countOf(row.reviews)}</p>
-        {!cases[row.lesson.id] && resumeAt(row.lesson) > 0 && <p>Terakhir berhenti di bagian {resumeAt(row.lesson) + 1}. Tes ulang mulai lagi dari awal.</p>}
+        {!row.lesson.load && resumeAt(row.lesson) > 0 && <p>Terakhir berhenti di bagian {resumeAt(row.lesson) + 1}. Tes ulang mulai lagi dari awal.</p>}
       </div>
       {action(row, i)}
     </li>
@@ -37,7 +36,7 @@ export function Reviews() {
         <p className={css.lead}>Main sampai tamat, tanpa salah dan tanpa bantuan. Setelah {ENOUGH} hari berhasil, pengingatnya berhenti.{behind > 0 && ` Paling banyak ${PER_DAY} per hari, ${behind} lagi menyusul.`}</p>
         <Block id="u-now" title="Hari ini">
           {/* A short round leaves the bookmark alone. A whole lesson only counts from the first part, so there an old one goes. */}
-          <List rows={due} action={({ lesson }, i) => <NavLink variant={i ? "quiet" : "primary"} href={cases[lesson.id] ? `#/ulang/${lesson.id}` : `#/${lesson.id}`} onClick={() => { if (!cases[lesson.id]) place.clear(lesson.id); }}>Mulai<span className="sr"> {lesson.name}</span></NavLink>} />
+          <List rows={due} action={({ lesson }, i) => <NavLink variant={i ? "quiet" : "primary"} href={lesson.load ? `#/ulang/${lesson.id}` : `#/${lesson.id}`} onClick={() => { if (!lesson.load) place.clear(lesson.id); }}>Mulai<span className="sr"> {lesson.name}</span></NavLink>} />
         </Block>
         <div className={css.later}>
           {later.isToday() ? <p>Kamu pilih nanti. Menu mengingatkan lagi besok.</p> : <>

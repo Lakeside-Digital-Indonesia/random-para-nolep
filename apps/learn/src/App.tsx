@@ -5,7 +5,7 @@ import { isOpen, resumeAt } from "./lib/progress";
 import { examId, exams } from "./lessons/kasus-ujian";
 import { Exam } from "./lessons/Ujian";
 import { useJournal } from "./lib/useJournal";
-import { type Lesson, lessons } from "./lessons";
+import { type Lesson, lessons, type Scenes, sizeOf } from "./lessons";
 import { Theory, TheoryBook } from "./lessons/Teori";
 import { Brief } from "./lessons/Brief";
 import { briefings } from "./lessons/briefing";
@@ -13,7 +13,9 @@ import { shotOf, Steps } from "./Steps";
 import { account } from "./lib/account";
 import "./lib/sync";
 import { Ended } from "./Ended";
+import { Fetched } from "./Fetched";
 import { Gate, isGate } from "./Gate";
+import { Leaving } from "./Leaving";
 import { Menu } from "./Menu";
 import { Notes } from "./Notes";
 import { Done, Locked } from "./Posters";
@@ -80,8 +82,10 @@ function Screen({ route }: { route: string }) {
       document.removeEventListener("visibilitychange", refreshDay);
     };
   }, []);
-  const lesson = lessons.find((candidate) => candidate.id === route && candidate.scenes.length);
-  if (lesson) return isOpen(lesson, all) ? <Play key={lesson.id} lesson={lesson} /> : <Locked lesson={lesson} />;
+  const lesson = lessons.find((candidate) => candidate.id === route && sizeOf(candidate));
+  if (lesson) return !isOpen(lesson, all) ? <Locked lesson={lesson} />
+    : lesson.load ? <Fetched key={lesson.id} lesson={lesson} load={lesson.load}>{({ scenes }) => <Play lesson={lesson} scenes={scenes} />}</Fetched>
+    : <Play key={lesson.id} lesson={lesson} scenes={lesson.scenes} />;
   const part = Object.keys(exams).find((one) => examId(one) === route);
   if (part) return <Exam key={part} part={part} />;
   if (isGate(route)) return <Gate route={route} />;
@@ -92,11 +96,11 @@ function Screen({ route }: { route: string }) {
   return route === "skill" || route === "peta" ? <SkillTree /> : <Menu />;
 }
 
-function Play({ lesson }: { lesson: Lesson }) {
+function Play({ lesson, scenes }: { lesson: Lesson; scenes: Scenes }) {
   const [at, setAt] = useState(() => resumeAt(lesson));
   const [run] = useState(() => startLesson(lesson.id, at));
   useEffect(run.listen, [run]);
-  const Current = lesson.scenes[at], brief = briefings[lesson.id];
+  const Current = scenes[at], brief = briefings[lesson.id];
   // The guide opens on the way in, but not for a first visit (straight to playing) or halfway through.
   // The first scene starts over once it is read, so no clock runs behind it.
   const [asking, setAsking] = useState(() => !!brief && at === 0 && journal.all().length > 0);
@@ -107,6 +111,7 @@ function Play({ lesson }: { lesson: Lesson }) {
   const theory = useMemo(() => ({ cards: lesson.theory ?? [], open: setCard }), [lesson]);
   const stage = lesson.stages?.[at];
   const main = useRef<HTMLElement>(null), [shots] = useState(() => new Map<number, HTMLElement>());
+  const [begun, begin] = useState(false);
   useEffect(() => {
     if (card === null) return;
     run.help();
@@ -119,7 +124,11 @@ function Play({ lesson }: { lesson: Lesson }) {
     // Start reading at the top, not at the button.
     guide.current?.querySelector("h1")?.focus();
   }, [asking]);
-  if (!Current) return <Done lesson={lesson} />;
+  const leaving = <Leaving on={begun && !!Current} title="Keluar dari materi?" stay="Lanjut belajar">
+    {at ? "Langkah yang sudah selesai tetap tersimpan. Langkah yang sedang kamu kerjakan nanti dimulai dari awal." : "Kamu masih di langkah pertama, jadi nanti dimulai dari awal."}
+    {run.review && " Tes ulang hari ini juga belum dihitung."}
+  </Leaving>;
+  if (!Current) return <><Done lesson={lesson} />{leaving}</>;
   return (
     <div className="play">
       <header className="bar">
@@ -129,14 +138,14 @@ function Play({ lesson }: { lesson: Lesson }) {
         {lesson.theory && Current && at > 0 && stage !== "Teori" && stage !== "Ingat lagi" && <button type="button" className="help" onClick={() => setCard(0)}>Teori</button>}
         {stage && <span className="stage">{stage}</span>}
         <Steps lesson={lesson} at={at} shots={shots} counts={run.review} onHelp={run.help} onHow={brief && (() => setAsking(true))}
-          replay={(i, done) => { const Earlier = lesson.scenes[i]!; return <Theory.Provider value={theory}><Earlier lesson={lesson.id} onNext={done} /></Theory.Provider>; }} />
+          replay={(i, done) => { const Earlier = scenes[i]!; return <Theory.Provider value={theory}><Earlier lesson={lesson.id} onNext={done} /></Theory.Provider>; }} />
         <SettingsButton />
       </header>
-      <main ref={main}>
+      <main ref={main} onClickCapture={() => begin(true)}>
         <Theory.Provider value={theory}>
         <Current key={`${at}${ready}`} lesson={lesson.id} onNext={() => {
               shots.set(at, shotOf(main.current!));
-              if (at === lesson.scenes.length - 1) {
+              if (at === scenes.length - 1) {
                 place.clear(lesson.id);
                 run.finish();
               } else place.keep(lesson.id, at + 1);
@@ -144,6 +153,7 @@ function Play({ lesson }: { lesson: Lesson }) {
             }} />
         </Theory.Provider>
       </main>
+      {leaving}
       {card !== null && <dialog ref={book} className="guide" aria-label="Teori" onClose={() => setCard(null)}><TheoryBook cards={theory.cards} start={card} onDone={() => book.current?.close()} /></dialog>}
       {asking && brief && <dialog ref={guide} className="guide" aria-label="Cara main" onClose={() => { setAsking(false); setReady(true); }}><Brief name={lesson.name} brief={brief} onDone={() => guide.current?.close()} /></dialog>}
     </div>

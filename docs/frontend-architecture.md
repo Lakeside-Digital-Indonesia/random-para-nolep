@@ -19,7 +19,7 @@ Peta `apps/learn/src`: apa tinggal di mana, siapa boleh mengimpor siapa, dan sia
 
 `lib`, `learning`, `toys` dan `ui` tidak mengenal materi atau layar tertentu, dan tidak ada yang mengimpor `dev` selain `main.tsx`. **Dijaga** `imports.test.ts`, yang juga mencatat tiap pengecualian beserta alasannya. Baris lain di tabel **kebiasaan**. `lib/progress.ts` dan `lib/tree.ts` mengimpor `lessons` karena aturan kunci dihitung dari daftar materi.
 
-`App.tsx` memilih layar dari hash alamat. Layar baru berarti satu baris di sana. Layar akun didaftarkan di `ROUTES` di `Gate.tsx`.
+`App.tsx` memilih layar dari hash alamat. Layar baru berarti satu baris di sana. Materi komputer diunduh satu per satu saat dibuka: `load` di `lessons/index.ts` menunjuk `comic/dasar/<id>.ts`, dan `Fetched.tsx` menunggunya. Berkas yang diimpor langsung dari layar ikut diunduh semua orang. Layar akun didaftarkan di `ROUTES` di `Gate.tsx`.
 
 ## Siapa memegang keadaan
 

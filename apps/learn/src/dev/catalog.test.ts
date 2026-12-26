@@ -12,6 +12,6 @@ test("all shared UI exports have a gallery example", async () => {
 
 test("the menu example counts the lessons there are", async () => {
   const read = (file: string) => Bun.file(`${import.meta.dir}/${file}`).text();
-  const made = [...(await read("../lessons/index.ts")).matchAll(/scenes: \[\s*[A-Z]/g)].length;
+  const made = [...(await read("../lessons/index.ts")).matchAll(/^ {2}\{ id: "[\w-]+", code: "/gm)].length;
   expect(await read("MenuExample.tsx")).toContain(`const made = ${made};`);
 });

@@ -1,4 +1,5 @@
 import { place } from "./lib/place";
+import { sizeOf } from "./lessons";
 import { progressOf, resumeAt } from "./lib/progress";
 import { badgesOf, lookOf, treeOf } from "./lib/tree";
 import { useJournal } from "./lib/useJournal";
@@ -37,7 +38,7 @@ export function Profile() {
         <h2 id="p-materi">Materi</h2>
         {worked.length ? <ul className={css.played}>{worked.map((skill) => {
           const at = resumeAt(skill.lesson), look = lookAt(own.find((one) => one.lesson?.id === skill.lesson.id)!, trunks);
-          return <li key={skill.lesson.id}><a href={`#/${skill.lesson.id}`}><Sign look={look} /><b>{skill.lesson.name}</b><small>{at ? `Bagian ${at + 1} dari ${skill.lesson.scenes.length}` : noteOf({ ...skill, state: look })}</small></a></li>;
+          return <li key={skill.lesson.id}><a href={`#/${skill.lesson.id}`}><Sign look={look} /><b>{skill.lesson.name}</b><small>{at ? `Bagian ${at + 1} dari ${sizeOf(skill.lesson)}` : noteOf({ ...skill, state: look })}</small></a></li>;
         })}</ul> : <p>Belum ada. Materi yang kamu mainkan muncul di sini. <a href="#/">Mulai main</a></p>}
       </section>
     </>
