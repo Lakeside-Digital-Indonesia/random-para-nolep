@@ -14,18 +14,79 @@ type TrunkPlan = { id: string; name: string; mark: string; about: string; at: [x
  * told they master frontend after the first eight lessons.
  */
 const PLAN: TrunkPlan[] = [
-  { id: "wawasan", name: "Cara Kerja", mark: "?!", about: "Apa yang terjadi waktu kamu memencet sebuah link. Tanpa kode sama sekali.", at: [680, -1010], needs: [], subs: [
-    { id: "komputer", name: "Komputer", mark: "PC", about: "Komputer itu pintar, atau cuma nurut?", turn: 198, skills: [{ id: "nurut", name: "Cuma nurut", mark: "1", ask: "Komputer bisa mikir sendiri, atau cuma menjalankan perintah?" }, { id: "aplikasi", name: "Aplikasi itu apa", mark: "2", ask: "Waktu kamu pencet ikon, apa yang sebenarnya dibuka?" }, { id: "simpan-foto", name: "Foto jadi apa", mark: "3", ask: "Kok foto bisa masuk HP, padahal isinya cuma angka?" }] },
-    { id: "ngobrol", name: "Ngobrol", mark: "<>", about: "Gimana dua komputer saling kirim pesan.", turn: 270, skills: [{ id: "pesan", name: "Kirim pesan", mark: "1", ask: "Gimana pesanmu sampai ke HP teman?" }, { id: "nyasar", name: "Kok nggak nyasar", mark: "2", ask: "Di antara jutaan HP, kok pesannya tahu harus ke mana?" }, { id: "ngelag", name: "Kenapa ngelag", mark: "3", ask: "Kenapa game bisa ngelag padahal HP-nya bagus?" }] },
-    { id: "server-itu", name: "Yang menjawab", mark: "24", about: "Siapa yang membalas waktu kamu membuka halaman.", turn: 330, skills: ["penjawab", "ramai"] },
-    { id: "halaman", name: "Halaman", mark: "Aa", about: "Apa yang sebenarnya dikirim, dan siapa yang menggambarnya.", turn: 54, skills: [{ id: "tulisan", name: "Gambar atau tulisan", mark: "1", ask: "Yang dikirim ke HP-mu itu gambar, atau tulisan yang digambar ulang?" }, { id: "bereaksi", name: "Kenapa bereaksi", mark: "2", ask: "Kenapa tombol di web bisa bereaksi waktu dipencet?" }, { id: "ingat", name: "Kok ingat aku", mark: "3", ask: "Kok web masih ingat namamu besok?" }] },
-    { id: "siapa", name: "Siapa mengerjakan apa", mark: "all", about: "Satu klik dilihat dari banyak pekerjaan.", turn: 126, skills: [{ id: "klik", name: "Perjalanan satu klik", mark: "1", ask: "Dari satu klik, siapa saja yang ikut bekerja?" }, { id: "pilih", name: "Pilih jalanmu", mark: "2", ask: "Bagian mana yang paling bikin kamu penasaran?" }] },
+  { id: "wawasan", name: "Komputer & Internet", mark: "01", about: "Mulai dari HP di tanganmu. Coba jalankan perintah, simpan foto, lalu cari tahu bagaimana pesan sampai ke teman.", at: [680, -1650], needs: [], subs: [
+    { id: "komputer", name: "Komputer", mark: "PC", about: "Apa yang terjadi saat kamu menyentuh layar HP?", turn: 180, skills: [
+      "nurut",
+      "io",
+      "hardware",
+      { id: "aplikasi", name: "Aplikasi", mark: "App", ask: "Apa yang dibuka saat kamu mengetuk ikon?" },
+      { id: "kode", name: "Program", mark: "{}", ask: "Dari mana HP tahu langkah berikutnya?" },
+    ] },
+    { id: "angka", name: "Data digital", mark: "01", about: "Dari dua tanda sampai satu foto.", turn: 225, skills: [
+      "data-digital",
+      { id: "simpan-foto", name: "Gambar digital", mark: "▦", ask: "Kok foto bisa disimpan sebagai angka?" },
+      "byte",
+      "biner",
+      "teks",
+      { id: "audio", name: "Suara digital", mark: "♪", ask: "Bagaimana suara bisa direkam?" },
+      { id: "ukuran", name: "Ukuran data", mark: "MB", ask: "Kenapa video lebih berat daripada foto?" },
+    ] },
+    { id: "mesin", name: "Mesin & memori", mark: "M", about: "Ikuti perintah dari tempat penyimpanan sampai layar.", turn: 270, skills: [
+      "prosesor",
+      "memori",
+      "simpan",
+      { id: "cache", name: "Akses cepat", mark: "↻", ask: "Kenapa membuka gambar kedua kali bisa lebih cepat?" },
+      { id: "lokasi", name: "Alamat memori", mark: "@", ask: "Bagaimana menemukan data di tempat kerja?" },
+      { id: "grafis", name: "Pengolah grafis", mark: "GPU", ask: "Siapa yang menggambar jutaan titik di layar?" },
+    ] },
+    { id: "sistem", name: "Sistem operasi", mark: "OS", about: "Siapa yang membagi pekerjaan di HP?", turn: 135, skills: [
+      { id: "proses", name: "Proses", mark: "▶", ask: "Apa bedanya aplikasi terpasang dan berjalan?" },
+      { id: "bagi", name: "Bagi memori", mark: "÷", ask: "Siapa yang mengatur ruang kerja aplikasi?" },
+      { id: "ganda", name: "Banyak tugas", mark: "×2", ask: "Kok bisa main sambil mendengarkan lagu?" },
+      { id: "folder-hp", name: "File & folder", mark: "/", ask: "Ke mana foto pindah saat kamu ganti folder?" },
+      { id: "izin", name: "Izin akses", mark: "✓", ask: "Mengapa kamera perlu izin?" },
+      { id: "instal", name: "Instalasi", mark: "↓", ask: "Apa yang berubah saat memasang aplikasi?" },
+      { id: "boot", name: "Menyalakan HP", mark: "⏻", ask: "Apa yang terjadi sebelum layar utama muncul?" },
+    ] },
+    { id: "ngobrol", name: "Jaringan", mark: "NET", about: "Ikuti pesan dari satu HP ke HP lain.", turn: 0, skills: [
+      { id: "pesan", name: "Paket data", mark: "→", ask: "Bagaimana pesan sampai ke HP teman?" },
+      { id: "nyasar", name: "Alamat jaringan", mark: "IP", ask: "Bagaimana pesan tahu tujuannya?" },
+      { id: "ngelag", name: "Jeda jaringan", mark: "ms", ask: "Kenapa game tersendat meski sinyal penuh?" },
+      { id: "wifi", name: "Wi-Fi", mark: "Wi", ask: "Apakah terhubung ke Wi-Fi berarti bisa internetan?" },
+      { id: "router", name: "Pengarah paket", mark: "↗", ask: "Siapa yang memilih jalan paket?" },
+      { id: "internet", name: "Internet", mark: "WWW", ask: "Bagaimana jaringan di dua kota terhubung?" },
+      { id: "bandwidth", name: "Kapasitas jalur", mark: "Mb", ask: "Berapa banyak data yang bisa lewat sekaligus?" },
+    ] },
+    { id: "server-itu", name: "Layanan web", mark: "24", about: "Siapa yang mengirim halaman ke HP kamu?", turn: 45, skills: [
+      "penjawab",
+      "ramai",
+      { id: "nama-web", name: "Nama situs", mark: "DNS", ask: "Bagaimana nama situs berubah jadi alamat?" },
+      { id: "https", name: "Koneksi aman", mark: "TLS", ask: "Apa arti gembok di dekat alamat situs?" },
+      { id: "kirim", name: "Kirim data", mark: "↑", ask: "Bagaimana foto sampai ke situs?" },
+      { id: "http", name: "Aturan web", mark: "://", ask: "Bagaimana dua perangkat sepakat cara bertukar pesan?" },
+    ] },
+    { id: "halaman", name: "Halaman web", mark: "Aa", about: "Bagaimana halaman muncul dan bereaksi?", turn: 90, skills: [
+      { id: "tulisan", name: "Gambar halaman", mark: "▧", ask: "Apa yang digambar ulang oleh HP?" },
+      { id: "bereaksi", name: "Aksi tombol", mark: "↵", ask: "Kenapa tombol bereaksi saat ditekan?" },
+      { id: "ingat", name: "Ingatan situs", mark: "+1", ask: "Kok situs masih ingat namamu besok?" },
+      { id: "url", name: "Alamat web", mark: "/?", ask: "Bagaimana membuka halaman tertentu?" },
+      { id: "pembuka", name: "Pembuka web", mark: "◉", ask: "Apa tugas aplikasi pembuka web?" },
+      { id: "sesi", name: "Sesi masuk", mark: "ID", ask: "Kapan situs meminta kamu masuk lagi?" },
+    ] },
+    { id: "siapa", name: "Misi digital", mark: "★", about: "Gabungkan beberapa skill untuk memecahkan satu masalah.", turn: 315, skills: [
+      "misi-hp",
+      { id: "klik", name: "Jejak satu klik", mark: "↖", ask: "Siapa saja yang bekerja sejak kamu mengetuk link?" },
+      { id: "pilih", name: "Profesi IT", mark: "IT", ask: "Siapa yang membuat setiap bagian aplikasi?" },
+      { id: "misi-game", name: "Game tersendat", mark: "★", ask: "Kenapa unduhan cepat tapi game tersendat?" },
+      { id: "misi-foto", name: "Foto gagal terkirim", mark: "★", ask: "Ruang habis atau jaringan putus?" },
+      { id: "misi-video", name: "Video macet", mark: "★", ask: "Kenapa video berhenti di tengah jalan?" },
+    ] },
   ] },
   { id: "frontend", name: "Frontend", mark: "FE", about: "Semua yang dilihat dan dipencet orang di halaman web.", at: [0, 0], needs: [], subs: [
     { id: "isi-halaman", name: "Isi halaman", mark: "</>", about: "Menulis isi halaman dan memberi tandanya.", turn: 150, skills: ["isi", "struktur", "alamat"] },
     { id: "tampilan", name: "Tampilan", mark: "{ }", about: "Mengatur jarak dan ukuran, sampai muat di layar mana pun.", turn: 217, skills: ["jarak", "layar"] },
     { id: "interaksi", name: "Interaksi", mark: "( )", about: "Membuat halaman bereaksi waktu dipencet.", turn: 283, skills: [{ id: "logika", name: "Logika", mark: "if", ask: "Gimana cara menyuruh halaman: kalau begini, lakukan itu?" }, { id: "javascript", name: "JavaScript", mark: "JS", ask: "Gimana tombolmu bisa melakukan sesuatu?" }, { id: "baca-error", name: "Membaca error", mark: "x", ask: "Tulisan merah itu sebenarnya mau bilang apa?" }] },
-    { id: "cara-kerja", name: "Cara kerja", mark: "ok", about: "Memeriksa, membetulkan, dan menyimpan pekerjaanmu.", turn: 350, skills: ["periksa-ai", "bengkel", { id: "git", name: "Git", mark: "git", ask: "Kalau kodenya rusak, gimana balik ke yang kemarin?" }] },
+    { id: "cara-kerja", name: "Perawatan kode", mark: "ok", about: "Memeriksa, membetulkan, dan menyimpan pekerjaanmu.", turn: 350, skills: ["periksa-ai", "bengkel", { id: "git", name: "Git", mark: "git", ask: "Kalau kodenya rusak, gimana balik ke yang kemarin?" }] },
   ] },
   { id: "backend", name: "Backend", mark: "BE", about: "Yang bekerja di belakang halaman: server, data, dan penjaganya.", at: [1360, 0], needs: [], subs: [
     { id: "server", name: "Server", mark: "://", about: "Tempat halaman tinggal dan cara orang sampai ke sana.", turn: 190, skills: ["online", { id: "log", name: "Membaca log", mark: "log", ask: "Semalam servernya bermasalah. Jejaknya dicari di mana?" }] },
@@ -41,7 +102,7 @@ const PLAN: TrunkPlan[] = [
 
 type Tally = { passed: number; firm: number; total: number; /** 0 is untouched, 1 is proven: a part by its exam, a parent by its project. */ mastery: number };
 type Point = { key: string; x: number; y: number; name: string; mark: string };
-export type Skill = Point & { kind: "skill"; state: SkillState; due: Date | null; lesson?: Lesson; ask?: string };
+export type Skill = Point & { kind: "skill"; state: SkillState; due: Date | null; reviews: number; lesson?: Lesson; label?: string; ask?: string };
 /** Learning, all skills passed and the exam waiting, or proven by the exam. */
 export type SubState = "learning" | "ready" | "whole";
 export type Sub = Point & Tally & { kind: "sub"; id: string; about: string; skills: Skill[]; /** Whether an exam exists yet. */ exam: boolean; state: SubState };
@@ -53,16 +114,108 @@ const tally = (skills: Skill[]): Tally => {
   return { passed, firm, total: skills.length, mastery: (0.75 * passed) / skills.length };
 };
 
+// Offsets from the field centre for skills shared by several clusters.
+// Keep the first route together even if a group gets more lessons.
+const positions: Record<string, [number, number]> = {
+  nurut: [-470, -165], "data-digital": [-235, -300], prosesor: [-190, -545],
+  simpan: [175, -530], memori: [0, -335], "misi-hp": [295, -175],
+};
+
+const labels: Record<string, [string, string?]> = {
+  penjawab: ["Penyedia web", "Server"], ramai: ["Antrean web", "Queue"],
+  nurut: ["Instruksi"], "data-digital": ["Dua tanda", "Bit"], prosesor: ["Pemroses", "CPU"],
+  simpan: ["Penyimpanan"], memori: ["Memori sementara", "RAM"], "misi-hp": ["★ HP penuh"],
+  // One line for each KOM lesson, by code.
+  io: ["Masuk & keluar", "Input & output"],
+  hardware: ["Perangkat keras", "Hardware"],
+  biner: ["Bilangan 0 dan 1", "Biner"],
+  byte: ["Kelompok delapan", "Byte"],
+  teks: ["Teks digital", "UTF-8"],
+  isi: ["Isi web", "HTML"], struktur: ["Struktur web"], alamat: ["Tautan & foto"],
+  jarak: ["Tata letak", "CSS"], layar: ["Layar adaptif"], "periksa-ai": ["Verifikasi AI"],
+  online: ["Alamat situs", "Domain & DNS"], bengkel: ["Perbaikan web"],
+};
+function skillName(lesson: Lesson, passed: boolean) {
+  const [plain, term] = labels[lesson.id] ?? [lesson.name];
+  return passed && term ? term : plain;
+}
+
+/** Optional links are symmetric. Only Lesson.needs can lock a skill. */
+const pairs = [
+  ["nurut", "aplikasi"], ["nurut", "logika"], ["data-digital", "simpan-foto"],
+  ["simpan", "database"], ["simpan", "ingat"], ["simpan", "folder-hp"],
+  ["memori", "cache"], ["memori", "proses"], ["memori", "database"],
+  ["prosesor", "ganda"], ["prosesor", "grafis"], ["misi-hp", "bagi"],
+  ["ramai", "ngelag"], ["ramai", "ukur"], ["penjawab", "online"], ["penjawab", "api"],
+  ["isi", "tulisan"], ["bereaksi", "javascript"], ["ingat", "login"], ["api", "javascript"],
+  ["misi-game", "ngelag"], ["misi-game", "bandwidth"], ["misi-foto", "ukuran"], ["misi-foto", "kirim"],
+  ["nyasar", "nama-web"], ["url", "alamat"], ["layar", "grafis"], ["aman", "https"],
+] as const;
+/**
+ * Why two skills on the NOL route are joined, and what happens to one side when the other changes.
+ * Both ends show the same text. {memori} becomes the name that skill has for this learner, so RAM only after its lesson.
+ */
+const reasons: Record<string, [why: string, change: string]> = {
+  "nurut data-digital": ["Instruksi yang dijalankan HP juga ditulis dengan {data-digital}.", "Kalau susunannya berubah, yang dilakukan HP bisa ikut berubah."],
+  "data-digital biner": ["Deretan {data-digital} bisa juga dibaca sebagai bilangan.", "Kalau satu tandanya dibalik, bilangannya ikut berubah."],
+  "biner byte": ["{Biner} disimpan dalam kelompok berisi delapan tanda.", "Kalau bilangannya tidak muat di satu kelompok, HP memakai kelompok berikutnya."],
+  "byte teks": ["Tiap huruf disimpan sebagai satu {byte} atau lebih.", "Kalau aturan bacanya diganti, data yang sama muncul sebagai huruf lain."],
+  "nurut prosesor": ["Instruksi menyebut apa yang harus dikerjakan. {Prosesor} yang menjalankannya.", "Kalau satu instruksi terlewat, hasil akhirnya bisa salah."],
+  "data-digital simpan": ["Foto disimpan sebagai deretan {data-digital}.", "Kalau sebagian deretannya berubah, foto yang dibuka bisa rusak."],
+  "prosesor memori": ["{Prosesor} mengambil angka yang mau dihitung dari {memori}, lalu menaruh hasilnya di sana.", "Kalau angka di sana berubah, hitungan berikutnya ikut berubah."],
+  "simpan memori": ["Saat foto dibuka, isinya dibaca dari penyimpanan ke {memori}.", "Kalau fotonya lebih besar, ruang yang dipakai saat dibuka bisa ikut bertambah."],
+  "memori misi-hp": ["Aplikasi yang sedang terbuka memakai {memori}.", "Kalau aplikasi lain ikut dibuka, sisa ruangnya berkurang."],
+  "simpan misi-hp": ["Foto dan video yang sudah disimpan memakai ruang penyimpanan.", "Kalau rekamannya makin panjang, sisa ruangnya makin sedikit."],
+  "nurut io": ["Aplikasi memilih instruksi sesudah sentuhan sampai kepadanya. Hasilnya keluar lewat speaker atau layar.", "Kalau sentuhannya tidak terasa, tidak ada instruksi yang dijalankan."],
+  "io hardware": ["Jalur dari sentuhan ke bunyi melewati bagian yang bisa dipegang: layar sentuh, chip dan speaker.", "Kalau salah satu bagian itu rusak, mengganti aplikasi tidak membetulkannya."],
+  "nurut aplikasi": ["Tiap aplikasi membawa instruksinya sendiri.", "Kalau aplikasinya diperbarui, instruksinya bisa ikut berubah."],
+  "nurut logika": ["Halaman web juga menjalankan instruksi. Sebagian baru jalan kalau syaratnya terpenuhi.", "Kalau syaratnya diganti, instruksi yang jalan bisa lain."],
+  "data-digital simpan-foto": ["Warna tiap titik di foto ditulis dengan {data-digital}.", "Kalau susunannya berubah, warna titiknya ikut berubah."],
+  "simpan database": ["Data sebuah situs ditulis di penyimpanan komputernya.", "Kalau penyimpanannya penuh, data baru gagal disimpan."],
+  "simpan ingat": ["Situs bisa menaruh catatan kecil di penyimpanan HP-mu.", "Kalau catatannya kamu hapus, situs itu lupa pilihanmu."],
+  "simpan folder-hp": ["Foto di penyimpanan dikelompokkan supaya gampang dicari.", "Kalau fotonya pindah kelompok, kamu mencarinya di tempat lain."],
+  "memori cache": ["Isi {memori} yang sering dipakai disalin ke tempat kecil yang lebih dekat ke {prosesor}.", "Kalau isi aslinya berubah, salinannya harus ikut diperbarui."],
+  "memori proses": ["Aplikasi yang sedang berjalan perlu ruang di {memori}.", "Kalau ruangnya kurang, aplikasi bisa tertutup sendiri."],
+  "memori database": ["Data yang sering dicari ditaruh juga di {memori}, supaya cepat dibaca.", "Kalau ruang di sana sempit, lebih banyak data dibaca dari penyimpanan, jadi lebih lama."],
+  "prosesor ganda": ["{Prosesor} mengerjakan beberapa aplikasi bergantian.", "Kalau aplikasinya bertambah, tiap aplikasi bisa menunggu lebih lama."],
+  "prosesor grafis": ["{Prosesor} menentukan apa yang harus digambar. Pengolah grafis menghitung warna titik-titiknya.", "Kalau gambarnya makin rumit, pengolah grafis bekerja lebih berat."],
+  "misi-hp bagi": ["Di misi ini kamu yang mengatur ruang kerja aplikasi. Sehari-hari HP yang membaginya.", "Kalau satu aplikasi minta ruang lebih, HP bisa menutup aplikasi lain."],
+};
+
+export function connections(skills: Skill[]) {
+  const byKey = new Map(skills.map(skill => [skill.key, skill]));
+  const find = (id: string) => byKey.get(`skill/${id}`)!;
+  /** The name on the map, in the case a sentence needs. CPU and RAM stay capitals. */
+  const named = (text: string) => text.replace(/\{([\w-]+)\}/g, (_, id: string) => {
+    const { label, name } = find(id.toLowerCase()), word = label ?? name;
+    return word === word.toUpperCase() ? word : id[0] === id[0]!.toUpperCase() ? word : word.toLowerCase();
+  });
+  const join = (from: string, to: string, required: boolean) => {
+    const reason = reasons[`${from} ${to}`];
+    return { from: find(from), to: find(to), required, reason: reason && { why: named(reason[0]), change: named(reason[1]) } };
+  };
+  return [
+    ...skills.flatMap(({ lesson }) => (lesson?.needs ?? []).map(id => join(id, lesson!.id, true))),
+    ...pairs.map(([a, b]) => join(a, b, false)),
+  ];
+}
+export type Reason = NonNullable<ReturnType<typeof connections>[number]["reason"]>;
+
 export function treeOf(all: Entry[]): Trunk[] {
-  const { skills, cleared } = progressOf(all);
+  const { skills, cleared, passed } = progressOf(all);
   return PLAN.map(({ at: [x, y], ...plan }) => {
     const subs = plan.subs.map((sub): Sub => {
-      const spot = out(x, y, sub.turn, 300), step = sub.skills.length > 2 ? 52 : 60;
+      const foundation = plan.id === "wawasan";
+      const spot = out(x, y, sub.turn, foundation ? 590 : 300), step = sub.skills.length > 2 ? 52 : 60;
       const own = sub.skills.map((leaf, i): Skill => {
-        const place = out(spot.x, spot.y, sub.turn + (i - (sub.skills.length - 1) / 2) * step, 168);
-        if (typeof leaf !== "string") return { kind: "skill", key: `skill/${leaf.id}`, ...place, name: leaf.name, mark: leaf.mark, ask: leaf.ask, state: "none", due: null };
-        const { lesson, state, due } = skills.find((skill) => skill.lesson.id === leaf)!;
-        return { kind: "skill", key: `skill/${leaf}`, ...place, name: lesson.name, mark: lesson.mark, state, due, lesson };
+        // Two arcs leave space between adjacent constellations as the syllabus grows.
+        const offset = positions[typeof leaf === "string" ? leaf : leaf.id];
+        const place = offset ? { x: x + offset[0], y: y + offset[1] } : foundation
+          ? out(x, y, sub.turn + (i < 3 ? (i - 1) * 13 : (i - 4.5) * 10), i < 3 ? 805 : 1010)
+          : out(spot.x, spot.y, sub.turn + (i - (sub.skills.length - 1) / 2) * step, 168);
+        if (typeof leaf !== "string") return { kind: "skill", key: `skill/${leaf.id}`, ...place, name: leaf.name, mark: leaf.mark, ask: leaf.ask, state: "none", due: null, reviews: 0 };
+        const { lesson, state, due, reviews } = skills.find((skill) => skill.lesson.id === leaf)!;
+        return { kind: "skill", key: `skill/${leaf}`, ...place, name: lesson.name, label: skillName(lesson, passed.has(leaf)), mark: lesson.mark, state, due, reviews, lesson };
       });
       const sum = tally(own), exam = sub.id in exams, state = cleared.has(sub.id) ? "whole" : exam && sum.passed === sum.total ? "ready" : "learning";
       return { kind: "sub", key: `${plan.id}/${sub.id}`, id: sub.id, ...spot, name: sub.name, mark: sub.mark, about: sub.about, skills: own, exam, state, ...sum, ...(state === "whole" && { mastery: 1 }) };
@@ -82,7 +235,7 @@ export function badgesOf(all: Entry[]) {
   const { made, passed, skills, cleared } = progressOf(all), firm = skills.filter((skill) => skill.state === "firm").length;
   const web = made.filter((lesson) => lesson.code.startsWith("WEB")), done = web.filter((lesson) => passed.has(lesson.id)).length;
   return [
-    { id: "nempel", mark: "7+", name: "Nempel", got: firm > 0, how: firm ? `${firm} skill lulus lagi setelah seminggu` : "Lulus tes ulang setelah seminggu" },
+    { id: "nempel", mark: "2x", name: "Nempel", got: firm > 0, how: firm ? `${firm} skill selesai dites ulang` : "Berhasil tes ulang di 2 hari berbeda" },
     { id: "ujian", mark: "!", name: "Tanpa contekan", got: passed.has("bengkel"), how: "Lulus Hari ujian tanpa nanya pelanggan" },
     { id: "sub", mark: "ok", name: "Lulus ujian", got: cleared.size > 0, how: cleared.size ? `${cleared.size} sub-induk lulus ujian` : "Lulus ujian satu sub-induk" },
     { id: "proyek", mark: "h1", name: "Halaman sendiri", got: done === web.length, how: done === web.length ? "Semua materi web pertama lulus" : `Luluskan semua materi web, baru ${done} dari ${web.length}` },

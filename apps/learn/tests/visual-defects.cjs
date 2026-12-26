@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * The defects U1 to U7, U9 and U12 from docs/design/visual-audit.md, measured so they stay fixed.
+ * The defects U1 to U7 and U9 from docs/design/visual-audit.md, measured so they stay fixed.
+ * U12 was a link in the bar of the sign-in screen. That link now sits under the form, so there is nothing left to measure.
  * The API is made up in the browser, so no server or database is needed besides the app.
  *   node tests/visual-defects.cjs --url http://127.0.0.1:4730
  */
@@ -80,18 +81,12 @@ async function main() {
     job(`proyek menunggu ${view}`, () => visit(view, "/#/proyek/frontend", { signedIn: true }, async (page) => ((await page.getByRole("heading", { name: "Lagi diperiksa" }).count()) === 1 ? [] : ["U3 status harus tampil sekali"])));
     job(`atur ulang ${view}`, () => visit(view, "/#/atur-ulang/contoh", {}, async (page) => ((await page.getByRole("heading", { name: "Semua perangkat keluar" }).count()) === 1 ? [] : ["U3 peringatan harus tampil sekali"])));
   }
-  job("pilihan sendiri", () => visit([1395, 700], "/#/skill", { signedIn: true, late: STATES.exam, tap: "Yang menjawab" }, async (page) => {
+  job("pilihan sendiri", () => visit([1395, 700], "/#/skill", { signedIn: true, late: STATES.exam, tap: "Layanan web" }, async (page) => {
     // Someone who already chose keeps that choice when their progress arrives.
     await page.waitForFunction(() => localStorage.getItem("rpn.learn.journal.v1")?.includes("alamat"));
     const { chosen } = await page.evaluate(tree);
-    return chosen === "Yang menjawab" ? [] : [`U2 pilihan sendiri diganti jadi ${chosen}`];
+    return chosen === "Layanan web" ? [] : [`U2 pilihan sendiri diganti jadi ${chosen}`];
   }));
-  for (const width of [320, 360, 375, 390]) job(`tautan masuk ${width}`, () => visit([width, 740], "/#/masuk", {}, (page) => page.evaluate(() => {
-    const range = document.createRange();
-    range.selectNodeContents(document.querySelector('header [href="#/daftar"]'));
-    const gap = document.querySelector("header .gear").getBoundingClientRect().left - range.getBoundingClientRect().right;
-    return gap < 4 ? [`U12 jarak ke tombol pengaturan ${Math.round(gap)}`] : [];
-  })));
   job("terkunci", () => visit([942, 472], "/#/bengkel", {}, async (page) => {
     // The needs are rows now, so none can be joined with "dan" twice. Every one has to be there.
     const needs = await page.locator(".form li b").allTextContents(), text = await page.locator(".form").textContent();

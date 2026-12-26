@@ -12,9 +12,9 @@ export type Entry = {
   lesson: string;
   scene: string;
   kind: "guess" | "hint" | "solved" | "passed" | "record";
-  /** For a record: the number that was beaten. */
+  /** For a record: the number that was beaten. For a lesson pass: local date as YYYYMMDD. */
   value?: number;
-  /** For a guess: whether it was right. */
+  /** For a guess: whether it was right. For a daily review: completed independently. */
   ok?: boolean;
   /** For a wrong guess: what the learner thought, and what turned out. */
   thought?: string;
@@ -22,7 +22,8 @@ export type Entry = {
 };
 
 const KEY = "rpn.learn.journal.v1";
-const WEEK = 7 * 24 * 60 * 60 * 1000;
+type Action = Omit<Entry, "id" | "v" | "at">;
+const localActions = new Set<(action: Action) => void>();
 const listeners = new Set<() => void>();
 let entries = read() ?? [];
 /** What the skill tree has already shown. Anything beyond it is news. */
@@ -80,8 +81,9 @@ export const journal = {
     listeners.add(listener);
     return () => listeners.delete(listener);
   },
-  add(entry: Omit<Entry, "id" | "v" | "at">) {
+  add(entry: Action) {
     catchUp();
+    localActions.forEach(listener => listener(entry));
     commit([...entries, { ...entry, id: crypto.randomUUID(), v: 1, at: new Date().toISOString() }]);
   },
   seen: () => seen,
@@ -113,14 +115,78 @@ export const journal = {
   },
 };
 
-/** Guesses that missed and say why, newest first. */
-export const wrongGuesses = (all: Entry[]) => all.filter((entry) => entry.kind === "guess" && !entry.ok && entry.thought).reverse();
+/** Guesses that missed and say why, newest first. A saved file can hold one twice, or a thought that is not text. */
+export function wrongGuesses(all: Entry[]) {
+  const had = new Set<string>();
+  return all.filter((entry) => entry.kind === "guess" && !entry.ok && typeof entry.thought === "string" && !!entry.thought.trim() && !had.has(entry.id) && !!had.add(entry.id)).reverse();
+}
+
+// Store the calendar day of play so syncing from another time zone cannot split a day in two.
+export function localDay(date: Date) {
+  return date.getFullYear()*10000 + (date.getMonth()+1)*100 + date.getDate();
+}
+
+function midnight(day: number) {
+  return new Date(Math.floor(day / 10000), Math.floor(day / 100) % 100 - 1, day % 100);
+}
+
+function hasDay(entry: Entry): entry is Entry & { value: number } {
+  return typeof entry.value === "number" && localDay(midnight(entry.value)) === entry.value;
+}
+
+/** How many separate days a review has to succeed before the reminder stops. */
+export const ENOUGH = 2;
+/** How many reviews one day asks for. The others follow. */
+export const PER_DAY = 3;
 
 export function statusOf(all: Entry[], lesson: string) {
-  const passes = all.filter((entry) => entry.lesson === lesson && entry.kind === "passed");
-  const last = passes.at(-1);
-  if (!last) return { passed: false as const, due: null, firm: false };
-  // Passing again a week or more after the first pass is what counts as staying.
-  const firm = Date.parse(last.at) - Date.parse(passes[0]!.at) >= WEEK;
-  return { passed: true as const, due: firm ? null : new Date(Date.parse(passes[0]!.at) + WEEK), firm };
+  const passes = all.filter(entry => entry.lesson === lesson && entry.kind === "passed").sort((a,b) =>
+    byTime(a,b) || a.id.localeCompare(b.id));
+  const first = passes[0];
+  if (!first) return { passed: false, due: null, firm: false, reviews: 0 };
+  // Only old clients wrote unmarked passes. Never combine one of those with a new pass.
+  const old = passes.filter(entry => entry.value === undefined);
+  if (old.length > 1 && byTime(old.at(-1)!, old[0]!) >= 7*86400000) {
+    return { passed: true, due: null, firm: true, reviews: ENOUGH };
+  }
+  let last = hasDay(first) ? first.value : localDay(new Date(first.at));
+  let reviews = 0;
+  for (const entry of passes) {
+    if (!hasDay(entry) || entry.value <= last || typeof entry.ok !== "boolean") continue;
+    last = entry.value;
+    if (entry.ok) reviews++;
+    if (reviews === ENOUGH) return { passed: true, due: null, firm: true, reviews };
+  }
+  const due = midnight(last);
+  due.setDate(due.getDate()+1);
+  return { passed: true, due, firm: false, reviews };
+}
+
+/** One run from the first scene. Abandoning it writes no review. Only this tab's actions count. */
+export function startLesson(lesson: string, at: number) {
+  const { due } = statusOf(entries, lesson);
+  const review = at === 0 && due !== null && due.getTime() <= Date.now();
+  let evidence = false, helped = false;
+  function observe(action: Action) {
+    if (action.lesson !== lesson) return;
+    if (action.kind === "hint" || (action.kind === "guess" && !action.ok)) helped = true;
+    if (action.kind === "solved" || (action.kind === "guess" && action.ok)) evidence = true;
+  }
+  return {
+    /** Whether finishing this run can count as a day. */
+    review,
+    listen() {
+      if (review) localActions.add(observe);
+      return () => { localActions.delete(observe); };
+    },
+    help() { helped = true; },
+    finish() {
+      journal.refresh();
+      const now = new Date();
+      const pending = statusOf(entries, lesson).due;
+      const count = review && pending && pending <= now && (evidence || helped);
+      journal.add({ lesson, scene: "akhir", kind: "passed", value: localDay(now),
+        ...(count ? { ok: evidence && !helped } : {}) });
+    },
+  };
 }

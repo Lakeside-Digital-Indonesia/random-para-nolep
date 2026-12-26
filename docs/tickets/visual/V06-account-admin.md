@@ -75,7 +75,7 @@ Sertakan contoh galeri lokal untuk setiap komponen bersama yang ditambah atau be
 - Bukti gagalnya ada di `selftest.cjs`: “Selesai” yang ikut tergulir, dan pesan gagal di bawah judul.
 - Kelas `notes`, `admin`, `queue`, `played`, `story`, `trunks`, `badges`, `bars`, `mail`, `picker`, `crop`, `lead`, `empty` dan `file` hilang dari CSS global. `LEGACY_BASELINE` turun tiga warna.
 - Alat yang memakai nama kelas lama disambungkan ke `data-page`, `data-picker`, `data-queue`, `data-decided` dan `data-trunks`: `account/run.cjs`, `visual-defects.cjs`, `responsive/checks.cjs`, `texture-headings.cjs`.
-- Gambar sebelum dan sesudah: `/home/harkon666/.gemini/antigravity/brain/4ca303d2-f18c-4ce7-99f6-d76cc78c670c/scratch/v06/`, kiri sebelum dan kanan sesudah.
+- Gambar sebelum dan sesudah: `~/.gemini/antigravity/brain/4ca303d2-f18c-4ce7-99f6-d76cc78c670c/scratch/v06/`, kiri sebelum dan kanan sesudah.
 - `bun run cek` pertama menemukan tiga cacat, dan ketiganya sudah dibetulkan: nama badge keluar batas di huruf Besar, contoh halaman menutupi kepala galeri, dan dua belas link contoh yang namanya sama. SHA dan hasil ulangnya ada di laporan serah terima.
 
 ### Sesudah review

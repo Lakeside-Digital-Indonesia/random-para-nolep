@@ -38,4 +38,5 @@ Ada dua repo, dan isinya sengaja berbeda.
 - `arsip` adalah repo privat untuk riwayat lengkap `main`.
 - Hanya koordinator yang mengirim ke keduanya, sesudah Bryan setuju untuk pengiriman itu.
 - Perubahan yang masuk lewat GitHub harus dibawa ke `main` di laptop dulu. Kalau tidak, potret berikutnya menimpanya.
+- Setiap rilis situs dicatat di [CHANGELOG.md](CHANGELOG.md) dengan bagian Materi baru, Fitur baru, Peningkatan, Perbaikan bug, dan Untuk yang ikut mengembangkan. Tulis hanya yang sudah tayang. Bug yang tidak pernah sampai ke pengguna tidak masuk Perbaikan bug.
 - Semua yang masuk `main` di luar `deploy/` akan terbaca umum. Jangan menulis alamat server, email pribadi, atau rahasia di kode, dokumen, maupun tiket.

@@ -10,7 +10,9 @@ Tempat belajar IT gratis dan non-profit, buat orang yang lebih nyaman di kamar t
 
 Materinya mulai dari sebabnya dulu, baru kodenya. Kamu menebak hasil, mencari yang keliru, lalu membuktikan jawabanmu. Alasannya: AI bisa menulis kode dengan cepat, tapi kamu tetap harus tahu kalau hasilnya salah.
 
-Yang sudah bisa dimainkan: siapa yang menjawab waktu kamu membuka halaman, isi dan tampilan halaman web, memeriksa kode buatan AI, dan menaruh halaman online. Backend dan Fullstack sebagian besar masih berupa rencana, dan di skill tree kelihatan mana yang belum ada.
+Yang sudah bisa dimainkan: cara kerja HP dan komputer dari nol, siapa yang menjawab waktu kamu membuka halaman, isi dan tampilan halaman web, memeriksa kode buatan AI, dan menaruh halaman online. Backend dan Fullstack sebagian besar masih berupa rencana, dan di skill tree kelihatan mana yang belum ada.
+
+Yang baru dan yang diperbaiki ada di [catatan perubahan](CHANGELOG.md).
 
 ## Menjalankan di laptop
 

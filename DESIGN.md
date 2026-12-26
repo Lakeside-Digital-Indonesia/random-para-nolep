@@ -24,7 +24,11 @@ The shared ones are in `packages/design/tokens/base.css`, the landing page's own
 | `--muted` | `#ccd6ff` | Secondary text |
 | `--line` | `#8792c1` | Quiet borders. In the learn app it is `--line-strong`, because there the lines are the frame |
 | `--accent` | `#47ffff` | The one action, the current choice, "on" |
-| `--signal` | `#ff56e0` | Sparks, wrong answers, small marks. Never a second action colour |
+| `--signal` | `#ff56e0` | Sparks, wrong answers on the exercise board, small marks. Never a second action colour |
+| `--tone-guess` | `#b79bff` | In a comic: a guess that still has to be tried |
+| `--tone-wrong` | `#ff4f7b` | In a comic: a wrong answer. Redder than `--signal`, which fills the storage boxes there |
+| `--tone-right` | `#5dff8f` | In a comic: a right answer |
+| `--tone-hint` | `#ffe93d` | In a comic: a hint, and the piece of the drawing to look at |
 | `--on-accent` | `#080327` | Text on cyan |
 
 Art runs from indigo through violet to blown-out white. Warm yellow (`#ffc46b`) appears only as lamplight from someone's room.
@@ -114,6 +118,24 @@ Two things are called a board. `Board` in `ui/controls` holds a poster's one act
 | `solved` from what was answered | A second flag beside it | The journal, the tick and the way on all follow `solved` |
 | `ActionButton`, `NavLink`, `Submit` from `ui/controls/Action.tsx` | `<button className="go">` | They bring the waiting state |
 | Words and ground set in one rule | One of the two on hover | The other may be taken by a stronger rule, and the sign disappears: `738465d` |
+
+**A comic answers in six ways,** and each can be told without reading: a colour, a shape, a word and how the cat takes it. Give `feedback` to `Frame` and `Actor`. `trials` and `Explore` do it from the assessment. The word sits on the top left edge of the instruction box, so it takes no width from the sentence.
+
+**The learner can look back.** `Explore` keeps the screens that were left. “Tadi” on the right end of the same edge opens them with the answer that was given, to read only. A comic with its own `Frame` gives it a `back`. Every lesson, comic or not, also opens its finished steps from the marks in the bar (`Steps.tsx`). `App` takes the copy when a step is left, so a new scene needs nothing for it. A new kind of lesson that does not run in `App` has to bring both. All six are in the gallery under Umpan balik.
+
+| `feedback` | Word, shape | Use it when |
+|---|---|---|
+| none | Cyan, no word | The learner is free to try, or a new question starts |
+| `guess` | Dugaan, `?` | A guess is asked for or made, until the evidence is in |
+| `seen` | Hasil coba, an eye, in black and white | The machine did something. A game that does not fit is a result, not a mistake |
+| `wrong` | Belum, `×` | An answer was judged. The panels shake once |
+| `right` | Mantap, a tick | An answer was judged. The frame beats once |
+| `hint` | Petunjuk, a lamp | Help was asked for. Point at the piece with `look` |
+
+- **Colour is a verdict.** What was only observed stays without one, and what can be pressed stays cyan in all six.
+- **`seen` is no wrong guess in the journal either.** One wrong guess keeps a day of review from counting, so it may only come from an answer the page called wrong.
+- **The drawing shows what changed.** `spaces` takes `freed` (dashed, with a plus), `waiting` (dashed letters, and what does not fit hangs outside the row) and `look` or `lookSaved` (yellow, with a pointer). Do not mark what the question is about to ask.
+- **A verdict waits for its evidence.** Set `feedback: "guess"` on the step after the guess, and `right` or `wrong` on the one that shows the result.
 
 **A new component** is worth it when a second screen needs the same thing. Put it beside its first user until then. A shared one goes in `ui/controls`, `ui/art` or `learning`, with its styles in a module next to it and an example in `dev/Gallery.tsx`. `dev/catalog.test.ts` reads a fixed list of files. Add a new file to that list, and it fails until `dev/catalog.ts` names what the file exports.
 

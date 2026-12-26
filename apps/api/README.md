@@ -18,6 +18,15 @@ Menjadikan akun lain admin: `cd apps/api && cargo run -- admin <email>`. Di serv
 
 Email nggak keluar dari laptop. Bacanya di http://127.0.0.1:8025.
 
+Masuk dengan Google nyala kalau `GOOGLE_CLIENT_ID` dan `GOOGLE_CLIENT_SECRET` terisi di `.env`. Di laptop, Google baru mau mengembalikan orang kalau `http://127.0.0.1:4500/api/google/callback` ikut didaftarkan sebagai redirect URI. Tesnya nggak butuh itu: `tests/api.rs` memakai Google tiruan.
+
+Aturannya di `src/google.rs`:
+
+- Yang diambil dari Google cuma email dan ID-nya. Nama dan foto nggak disimpan.
+- Email yang belum punya akun langsung dibuatkan akun tanpa kata sandi.
+- Email yang sudah punya akun berkata sandi nggak dibuka oleh Google saja, karena email waktu daftar nggak pernah dibuktikan. Orangnya diminta menulis kata sandi akun itu sekali, lalu Google-nya tersambung. Waktunya 10 menit.
+- Atur ulang kata sandi membatalkan sambungan yang masih menunggu. Sambungan yang sudah jadi tetap ada.
+
 | Port | Isi |
 |---|---|
 | 4500 | App. Alamat ini tetap, karena progres di browser terikat padanya |

@@ -1,0 +1,17 @@
+.lead { max-width:64ch; color:var(--muted); }
+
+.rows li { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px 20px; padding:14px 18px; }
+.rows li + li { border-top:var(--border-thin); }
+.rows li > div { display:grid; flex:1 1 15rem; gap:6px; min-width:0; }
+.rows h3 { margin:0; font:italic 700 1.2rem/1.2 var(--display); letter-spacing:-.02em; overflow-wrap:anywhere; }
+.rows p { color:var(--muted); line-height:1.4; }
+.rows .count { display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; color:var(--text); }
+.rows .count > :first-child { flex:none; width:64px; margin:0; }
+.note { padding:12px 18px 14px; border-top:var(--border-thin); color:var(--muted); }
+
+.later { display:flex; flex-wrap:wrap; align-items:center; gap:10px 18px; }
+.later p { flex:1 1 16rem; max-width:52ch; color:var(--muted); line-height:1.4; }
+
+@media (max-width:699px) {
+  .rows li,.note { padding-inline:16px; }
+}

@@ -5,6 +5,7 @@ export const TOKENS = [
   "--bg", "--surface", "--text", "--muted", "--accent", "--signal", "--on-accent",
   "--ink-strong", "--accent-deep", "--panel", "--line-strong", "--bright",
   "--reply-right", "--reply-wrong", "--code-number", "--made",
+  "--tone-guess", "--tone-guess-back", "--tone-wrong", "--tone-wrong-back", "--tone-right", "--tone-right-back", "--tone-hint", "--tone-hint-back",
   "--skill-none", "--skill-none-fill", "--skill-locked", "--skill-locked-fill", "--skill-open", "--skill-open-fill",
   "--dim", "--complaint", "--code-tag", "--code-tag-bright", "--code-value", "--button-off", "--step-off", "--step-rest", "--row", "--choice-over",
   "--page", "--page-ink", "--page-bar", "--page-line", "--page-soft", "--page-edge", "--page-quiet", "--locked-text",

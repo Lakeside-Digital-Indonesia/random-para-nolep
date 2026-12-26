@@ -78,7 +78,7 @@ Periksa ulang menu V01 terhadap gambar yang dinilai Bryan setelah perubahan.
 
 ### Bukti gambar sebelum vs sesudah (di luar git)
 
-Direktori artefak lokal: `/home/harkon666/.gemini/antigravity/brain/e98eb97f-e067-4f80-ab52-1c5d7a2c1264/scratch/`
+Direktori artefak lokal: `~/.gemini/antigravity/brain/e98eb97f-e067-4f80-ab52-1c5d7a2c1264/scratch/`
 - Sebelum: `d06-before/` (diambil dari `8b8212b`, port `4710`)
 - Sesudah: `d06-after/` (setelah ekstraksi `ui/art/`, port `4712–4713`)
 - Diff piksel: `d06-diff/`

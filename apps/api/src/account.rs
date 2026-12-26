@@ -43,13 +43,16 @@ pub fn random() -> Result<String, Error> {
     getrandom::fill(&mut bytes).map_err(inside)?;
     Ok(hex::encode(bytes))
 }
-fn digest(token: &str) -> Vec<u8> {
+pub(crate) fn digest(token: &str) -> Vec<u8> {
     Sha256::digest(token.as_bytes()).to_vec()
 }
 
-fn token(headers: &HeaderMap) -> Option<&str> {
+pub(crate) fn cookie_of<'a>(headers: &'a HeaderMap, name: &str) -> Option<&'a str> {
     headers.get_all(COOKIE).iter().filter_map(|value| value.to_str().ok()).flat_map(|value| value.split(';'))
-        .find_map(|pair| pair.trim().strip_prefix(NAME)?.strip_prefix('='))
+        .find_map(|pair| pair.trim().strip_prefix(name)?.strip_prefix('='))
+}
+fn token(headers: &HeaderMap) -> Option<&str> {
+    cookie_of(headers, NAME)
 }
 
 /// The person behind the request. Asking for this makes a route private.
@@ -78,12 +81,16 @@ fn cookie(app: &App, value: &str, seconds: i64) -> HeaderValue {
     let secure = if app.settings.local { "" } else { "; Secure" };
     HeaderValue::from_str(&format!("{NAME}={value}; Path=/; HttpOnly; SameSite=Lax; Max-Age={seconds}{secure}")).expect("token is hex")
 }
-/// Always a new token, so one planted beforehand is worth nothing.
-async fn enter(app: &App, id: Uuid) -> Result<Response, Error> {
+/// Always a new token, so one planted beforehand is worth nothing. Returns the cookie that carries it.
+pub(crate) async fn open(app: &App, id: Uuid) -> Result<HeaderValue, Error> {
     let token = random()?;
     sqlx::query("INSERT INTO sessions (token_hash, user_id, expires_at) VALUES ($1, $2, now() + make_interval(days => $3))").bind(digest(&token)).bind(id).bind(DAYS).execute(&app.db).await?;
+    Ok(cookie(app, &token, DAYS as i64 * 86_400))
+}
+pub(crate) async fn enter(app: &App, id: Uuid) -> Result<Response, Error> {
+    let session = open(app, id).await?;
     let user = user(&app.db, id).await?;
-    Ok(([(SET_COOKIE, cookie(app, &token, DAYS as i64 * 86_400))], Json(user)).into_response())
+    Ok(([(SET_COOKIE, session)], Json(user)).into_response())
 }
 
 async fn hash(app: &App, password: String) -> Result<String, Error> {
@@ -92,7 +99,7 @@ async fn hash(app: &App, password: String) -> Result<String, Error> {
 }
 /// Checked when the address is unknown, so both answers take as long.
 static NOBODY: LazyLock<String> = LazyLock::new(|| Argon2::default().hash_password(b"nobody has this password").expect("hash").to_string());
-async fn matches(app: &App, password: String, stored: Option<String>) -> Result<bool, Error> {
+pub(crate) async fn matches(app: &App, password: String, stored: Option<String>) -> Result<bool, Error> {
     let _turn = app.hashing.acquire().await.map_err(inside)?;
     tokio::task::spawn_blocking(move || {
         let known = stored.is_some();
@@ -102,7 +109,7 @@ async fn matches(app: &App, password: String, stored: Option<String>) -> Result<
     }).await.map_err(inside)
 }
 
-fn email(raw: &str) -> Result<String, Error> {
+pub(crate) fn email(raw: &str) -> Result<String, Error> {
     let email = raw.trim().to_lowercase();
     let (name, host) = email.rsplit_once('@').ok_or(Error::Bad)?;
     let fine = !name.is_empty() && host.contains('.') && !host.starts_with('.') && !host.ends_with('.') && email.len() <= 254 && !email.contains(|c: char| c.is_whitespace() || c.is_control());
@@ -128,7 +135,7 @@ pub async fn session(State(app): State<App>, me: Result<Me, Error>) -> Result<Js
         Err(Error::Unauthorized) => None,
         Err(error) => return Err(error),
     };
-    Ok(Json(Session { user, google: false }))
+    Ok(Json(Session { user, google: app.settings.google.is_some() }))
 }
 
 pub async fn signup(State(app): State<App>, From(ip): From, Json(body): Json<Credentials>) -> Result<Response, Error> {
@@ -202,9 +209,10 @@ pub async fn reset(State(app): State<App>, From(ip): From, Json(body): Json<Rese
     tx.commit().await?;
     Ok(StatusCode::NO_CONTENT)
 }
-/// Signs every device out and voids the other reset links.
+/// Signs every device out and voids the other reset links, and a Google account waiting to be joined under the old password.
 async fn close(db: &mut PgConnection, id: Uuid) -> Result<(), Error> {
     sqlx::query("DELETE FROM sessions WHERE user_id = $1").bind(id).execute(&mut *db).await?;
     sqlx::query("DELETE FROM resets WHERE user_id = $1").bind(id).execute(&mut *db).await?;
+    sqlx::query("DELETE FROM joins WHERE user_id = $1").bind(id).execute(&mut *db).await?;
     Ok(())
 }

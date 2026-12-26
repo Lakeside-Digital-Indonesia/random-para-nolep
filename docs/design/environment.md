@@ -4,8 +4,8 @@ Dokumen ini mencatat verifikasi isolasi lingkungan pada worktree Q04/F00 berbasi
 
 ## Worktree dan branch
 
-- Checkout utama: `/home/harkon666/Dev/lakeside/random-para-nolep` (branch `learn-kotak`, SHA `11cc489`).
-- Worktree tiket: `/home/harkon666/Dev/lakeside/random-para-nolep/.worktrees/Q04` (branch `desain/Q04`, SHA dasar `514d19586cc95be376480a2787fdc969e506f0ba`).
+- Checkout utama: `~/Dev/lakeside/random-para-nolep` (branch `learn-kotak`, SHA `11cc489`).
+- Worktree tiket: `~/Dev/lakeside/random-para-nolep/.worktrees/Q04` (branch `desain/Q04`, SHA dasar `514d19586cc95be376480a2787fdc969e506f0ba`).
 - Dependensi JS dipasang offline tanpa mengubah lockfile: `bun install --frozen-lockfile --offline` (202 paket, 208 ms).
 - Binary API (`apps/api/target/debug/rpn-api`) sudah tersedia di checkout utama dan hanya dijalankan lewat `apps/learn/tests/api.sh`.
 

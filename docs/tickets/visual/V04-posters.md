@@ -43,7 +43,7 @@ Sertakan contoh galeri lokal untuk setiap komponen bersama yang ditambah atau be
 
 ## Bukti dan serah terima
 
-**Lampiran** · Gambar sebelum dan sesudah ada di `/home/harkon666/.gemini/antigravity/brain/4ca303d2-f18c-4ce7-99f6-d76cc78c670c/scratch/v04/`, di luar git dan hanya di laptop ini.
+**Lampiran** · Gambar sebelum dan sesudah ada di `~/.gemini/antigravity/brain/4ca303d2-f18c-4ce7-99f6-d76cc78c670c/scratch/v04/`, di luar git dan hanya di laptop ini.
 
 - **REVIEW** · Claude, branch `desain/V04`, dasar `7b6c4f5`.
 - **Bryan setuju** dengan arahnya, 25 Desember 2026, dari gambar masuk, terkunci dan tamat di 1395×700, 360×740 dan 375×553. Termasuk menjadikan “Lanjut” aksi utama di layar tamat, di atas ajakan bikin akun.

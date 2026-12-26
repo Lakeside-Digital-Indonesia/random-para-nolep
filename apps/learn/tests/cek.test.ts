@@ -85,6 +85,11 @@ test("the exam is played when it, its cases or its frame change", () => {
   expect(plan("src/lessons/struktur.tsx").exam).toBe(false);
   expect(plan("tests/ujian.cjs").lessons.size).toBe(0);
 });
+test("a review round is played when it, a case or its frame changes", () => {
+  for (const file of ["src/ReviewRound.tsx", "src/lessons/kasus-ulang.tsx", "src/comic/dasar/memori-ulang.tsx", "src/lessons/Experiment.tsx", "src/lib/journal.ts", "tests/ulang.cjs"]) expect([file, plan(file).review]).toEqual([file, true]);
+  // One case is no reason to play every lesson.
+  expect([plan("src/comic/dasar/memori-ulang.tsx").lessons.size, plan("tests/ulang.cjs").lessons.size, plan("src/lessons/isi.tsx").review]).toEqual([0, 0, false]);
+});
 test("a stylesheet is held against the old build, on the states that can show it", () => {
   for (const file of ["src/styles/layout.css", "src/main.tsx", "src/styles/index.ts", "/packages/design/tokens/base.css"]) expect([file, plan(file).cascade, plan(file).cascadeGroups]).toEqual([file, true, null]);
   expect(plan("src/lessons/isi.module.css")).toMatchObject({ cascade: true, cascadeGroups: ["lesson:isi"] });

@@ -11,8 +11,8 @@ beforeEach(() => { store.clear(); full = shut = false; });
 
 const tab = async () => {
   const which = `?tab=${n++}`;
-  const [{ journal }, { place }] = await Promise.all([import(`./journal${which}`) as Promise<typeof import("./journal")>, import(`./place${which}`) as Promise<typeof import("./place")>]);
-  return { journal, place };
+  const [events, { place }] = await Promise.all([import(`./journal${which}`) as Promise<typeof import("./journal")>, import(`./place${which}`) as Promise<typeof import("./place")>]);
+  return { ...events, place };
 };
 const play = (lesson: string) => ({ lesson, scene: "akhir", kind: "passed" as const });
 const entry = (id: string, lesson = id): Entry => ({ id, v: 1, at: new Date().toISOString(), ...play(lesson) });
@@ -105,4 +105,48 @@ test("what could not be saved goes when the browser became someone else's", asyn
   two.journal.add(play("layar"));
   one.journal.refresh(true);
   expect(lessons(one.journal.all())).toEqual(["layar"]);
+});
+
+test("a review counts only on completion, with evidence from the current tab", async () => {
+  const { journal, startLesson, statusOf } = await tab();
+  const first = { ...entry("first","isi"), at: new Date(Date.now()-9*86400000).toISOString() };
+  journal.merge([first]);
+  const run = (at = 0) => {
+    const session = startLesson("isi", at);
+    const leave = session.listen();
+    return { leave, finish() { session.finish(); leave(); } };
+  };
+  const partial = run();
+  journal.add({ lesson: "isi", scene: "a", kind: "guess", ok: false });
+  partial.leave();
+  run(1).finish();
+  run().finish();
+  expect(statusOf(journal.all(),"isi").reviews).toBe(0);
+  const complete = run();
+  journal.merge([{ ...entry("other","isi"), kind: "hint" }]);
+  journal.add({ lesson: "isi", scene: "a", kind: "guess", ok: true });
+  complete.finish();
+  expect(statusOf(journal.all(),"isi").reviews).toBe(1);
+  const saved = journal.export();
+  store.clear();
+  const copy = await tab();
+  copy.journal.import(saved);
+  expect(copy.journal.import(saved)).toBe(0);
+  expect(statusOf(copy.journal.all(),"isi").reviews).toBe(1);
+});
+
+test("a hint or a miss makes the whole completed run assisted, even after a correct retry", async () => {
+  for (const kind of ["guess", "hint"] as const) {
+    const { journal, startLesson, statusOf } = await tab();
+    journal.merge([{ ...entry(kind), at: new Date(Date.now()-9*86400000).toISOString() }]);
+    const session = startLesson(kind, 0);
+    const leave = session.listen();
+    journal.add({ lesson: kind, scene: "a", kind, ok: false });
+    journal.add({ lesson: kind, scene: "a", kind: "guess", ok: true });
+    session.finish();
+    leave();
+    const status = statusOf(journal.all(), kind);
+    expect(status.reviews).toBe(0);
+    expect(status.due!.getTime()).toBeGreaterThan(Date.now());
+  }
 });

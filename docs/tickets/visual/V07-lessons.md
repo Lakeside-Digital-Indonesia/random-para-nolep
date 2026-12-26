@@ -107,7 +107,7 @@ Ditemukan reviewer, bukan tes, dan sudah dikembalikan di `f2bbd68`:
 - **Ukuran** · Enam untuk tiap materi. Layar dan Bengkel tetap sepuluh, karena 568×320 dan 320×568 Huruf Besar menemukan cacat yang tidak muncul di ukuran lain. Alamat ditambah 942×472 Huruf Besar karena alasan yang sama. `--semua-ukuran` menjalankan sepuluh ukuran untuk semua materi. `cek` tanpa `--semua` hanya memeriksa papan materi yang berubah.
 - **Interaksi** · “Tarik sampai lega” di 1395×700 dan 360×740: sekali ketuk + menambah 4 px, ditahan 0,8 detik menambah 20 px dan berhenti saat dilepas, angka bisa diketik, Enter di tombol + menambah 4 px, panah di pegangan mengubah 1 px, dan tarikan 10 px mengubah 10 px.
 - **Tayang** · `2a90fa1` di learn.randomparanolep.org, 25 Desember 2026, atas permintaan Bryan. Hanya app belajar yang naik. Diperiksa di browser bersih: menu, `#/skill`, `#/masuk`, `#/catatan`, materi pertama dan `/api/session`, tanpa galat. Jurnal dengan isi, struktur dan alamat lulus tetap utuh, dan materi yang syaratnya terpenuhi terbuka.
-- **Mengembalikan** · Versi sebelumnya ada di `/opt/rpn/www/learn.lama`. Di `/opt/rpn/www`: `mv learn learn.gagal && mv learn.lama learn`.
+- **Mengembalikan** · Versi sebelumnya ada di server sebagai `learn.lama`. Di folder web-nya: `mv learn learn.gagal && mv learn.lama learn`.
 
 ### Sesudah tayang
 

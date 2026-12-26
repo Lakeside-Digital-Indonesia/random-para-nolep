@@ -1,6 +1,7 @@
 //! The learn app's server: accounts, photos and progress.
 pub mod account;
 pub mod error;
+pub mod google;
 pub mod limit;
 pub mod mail;
 pub mod photo;
@@ -19,6 +20,8 @@ pub struct Settings {
     pub local: bool,
     pub trust_proxy: bool,
     pub limit_scale: u32,
+    /// Left out, nobody is offered Google and its routes do not exist.
+    pub google: Option<google::Google>,
 }
 
 pub struct Inner {
@@ -43,6 +46,9 @@ pub fn router(app: App) -> Router {
         .route("/api/username", post(account::username))
         .route("/api/forgot", post(account::forgot))
         .route("/api/reset", post(account::reset))
+        .route("/api/google/start", get(google::start))
+        .route("/api/google/callback", get(google::callback))
+        .route("/api/google/join", get(google::waiting).post(google::join))
         .route("/api/sync", post(sync::sync).layer(DefaultBodyLimit::max(1_000_000)))
         .route("/api/photo", put(photo::put).delete(photo::delete).layer(DefaultBodyLimit::max(1_000_000)))
         .route("/api/photo/{id}", get(photo::get))
@@ -58,7 +64,7 @@ pub fn router(app: App) -> Router {
 /// Clears what has run out, once an hour.
 pub async fn sweep(db: PgPool) {
     loop {
-        for query in ["DELETE FROM sessions WHERE expires_at < now()", "DELETE FROM resets WHERE expires_at < now()", "DELETE FROM mails WHERE expires_at < now()"] {
+        for query in ["DELETE FROM sessions WHERE expires_at < now()", "DELETE FROM resets WHERE expires_at < now()", "DELETE FROM mails WHERE expires_at < now()", "DELETE FROM joins WHERE expires_at < now()"] {
             if let Err(error) = sqlx::query(query).execute(&db).await {
                 tracing::warn!(%error, "sweep failed");
             }

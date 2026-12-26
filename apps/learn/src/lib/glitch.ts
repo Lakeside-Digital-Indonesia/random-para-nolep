@@ -89,6 +89,9 @@ export function mountGlitch(canvas: HTMLCanvasElement, isCalm: () => boolean, co
   }
   /** Lost pixels drifting around a parent, fewer as it is mastered. */
   function dust(node: Torn, seed: number) {
+    // A whole cloud is at most 480 units from its centre, plus 13 of drift.
+    if (Math.abs(node.x - view.x) * view.k > w/2 + 493*view.k + 20 ||
+        Math.abs(node.y - view.y) * view.k > h/2 + 480*view.k + 20) return;
     const harm = shown.get(node.key)!.harm, count = Math.round(harm * 90);
     for (let i = 0; i < count; i++) {
       const often = 6 + Math.floor(roll(seed, i, 71) * 30), turn = Math.floor(tick / often), angle = roll(seed, i, 72) * 6.283, far = 120 + roll(seed, i, 73) * 360;

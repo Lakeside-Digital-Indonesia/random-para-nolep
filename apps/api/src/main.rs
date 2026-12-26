@@ -1,7 +1,7 @@
 use std::{env, net::SocketAddr, time::Duration};
 
 use lettre::{AsyncSmtpTransport, Tokio1Executor};
-use rpn_api::{Settings, app, mail, router, samples, sweep};
+use rpn_api::{Settings, app, google::Google, mail, router, samples, sweep};
 use sqlx::postgres::PgPoolOptions;
 
 type Outcome = Result<(), Box<dyn std::error::Error + Send + Sync>>;
@@ -45,11 +45,19 @@ async fn main() -> Outcome {
     tokio::spawn(mail::deliver(db.clone(), post, need("MAIL_FROM").parse()?));
     tokio::spawn(sweep(db.clone()));
 
+    let filled = |name: &str| env::var(name).ok().filter(|value| !value.is_empty());
+    let google = match (filled("GOOGLE_CLIENT_ID"), filled("GOOGLE_CLIENT_SECRET")) {
+        (Some(id), Some(secret)) => Some(Google::new(id, secret)?),
+        (None, None) => None,
+        _ => return Err("GOOGLE_CLIENT_ID dan GOOGLE_CLIENT_SECRET harus terisi dua-duanya atau kosong dua-duanya.".into()),
+    };
+    tracing::info!("masuk dengan Google {}", if google.is_some() { "nyala" } else { "mati" });
     let settings = Settings {
         app_url: need("APP_URL").trim_end_matches('/').to_owned(),
         local,
         trust_proxy: env::var("TRUST_PROXY").is_ok_and(|value| value == "1"),
         limit_scale: env::var("LIMIT_SCALE").ok().and_then(|value| value.parse().ok()).unwrap_or(1),
+        google,
     };
     let listener = tokio::net::TcpListener::bind(need("LISTEN")).await?;
     tracing::info!("listening on {}", listener.local_addr()?);

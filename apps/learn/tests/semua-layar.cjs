@@ -32,7 +32,11 @@ const SCREENS = {
   "menu pengaturan": ["", {}, press("Pengaturan tampilan")],
   "skill tree": ["skill", { saved: known }], "skill tree baru": ["skill"], "skill daftar": ["skill", { saved: known }, press("Versi teks")],
   "catatan kosong": ["catatan"], "catatan": ["catatan", { saved: [...known, note("isi", "judul", "guess", { ok: false, thought: "Judul ditulis pakai p", truth: "Judul utama pakai h1" })] }],
+  "ulang kosong": ["ulang"], ulang: ["ulang", { saved: [...known, { ...passed("ramai")[0], at: days(0) }], places: at("isi", 3) }],
+  "putaran ulang": ["ulang/memori", { saved: passed("memori") }],
+  "putaran ulang selesai": ["ulang/memori", { saved: passed("memori") }, press("Tutup cerita (C)", "Cari sebabnya", "2 kosong + 2 dilepas", "Lanjut")],
   masuk: ["masuk"], daftar: ["daftar"], lupa: ["lupa"], "atur ulang": ["atur-ulang/contoh"], kenalan: ["kenalan", { user: { ...me, username: null } }], "server mati": ["masuk", { down: true }],
+  "masuk google gagal": ["masuk/google-gagal"], "sambung google": ["masuk/google-sambung", { api: { "google/join": json({ email: "kucing_yang_alamatnya_panjang@contoh.test" }) } }],
   "masuk salah": ["masuk", {}, async (page) => { await page.getByRole("button", { name: "Masuk", exact: true }).click(); await page.locator("[aria-invalid=true]").first().waitFor(); }],
   akun: ["akun", { user: boss, saved: known }],
   "admin kosong": admin([]), admin: admin([sent("waiting"), sent("waiting", null, "p2")]),
@@ -125,6 +129,8 @@ Object.assign(tests, {
     for (let i = 1; i <= 6; i++) {
       await page.locator(".instruction .task", { hasText: `Kasus ${i} dari 6.` }).waitFor();
       const now = await state(page);
+      // Thirty presses take 26 ms. While the preview is still loading they all land in it, and no person is that fast.
+      await page.waitForFunction(() => document.querySelector("main iframe")?.contentDocument?.body?.childElementCount > 0);
       assert.equal(now.focus, "Ujian Tampilan"); assert.match(now.about, new RegExp(`^Kasus ${i} dari 6\\. .+Benerin kodenya\\.$`));
       await tabTo(page, i < 6 ? "Kunci jawaban" : "Kumpulkan"); await page.keyboard.press("Enter");
     }

@@ -1,36 +1,29 @@
 import { type ChangeEvent, useState } from "react";
 import { NavLink } from "./Form";
-import { lessons } from "./lessons";
-import { examId, exams } from "./lessons/kasus-ujian";
 import { useAccount } from "./lib/account";
-import { type Entry, journal, wrongGuesses } from "./lib/journal";
-import { progressOf } from "./lib/progress";
+import { journal } from "./lib/journal";
+import { progressOf, resumeAt } from "./lib/progress";
 import { useJournal } from "./lib/useJournal";
+import { groupsOf, type Trace } from "./mistakes";
 import { Block, Empty, Page } from "./Page";
 import css from "./Notes.module.css";
 
-type Guess = { thought: string; truth: string; times: number };
-type Group = { id: string; name: string; guesses: Guess[] };
+const day = new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "long" });
+const Day = ({ at }: { at: string }) => <time dateTime={at}>{day.format(new Date(at))}</time>;
 
-const nameOf = (id: string) => {
-  const part = Object.keys(exams).find((one) => examId(one) === id);
-  return part ? `Ujian ${exams[part]!.name}` : lessons.find((lesson) => lesson.id === id)?.name ?? "Materi lama";
-};
-/** By lesson, the newest first. The same mistake made twice is one row that says so. */
-export function groupsOf(wrong: Entry[]): Group[] {
-  const groups = new Map<string, Group>();
-  for (const { lesson, thought = "", truth = "" } of wrong) {
-    const group = groups.get(lesson) ?? { id: lesson, name: nameOf(lesson), guesses: [] };
-    groups.set(lesson, group);
-    const same = group.guesses.find((one) => one.thought === thought && one.truth === truth);
-    if (same) same.times++; else group.guesses.push({ thought, truth, times: 1 });
-  }
-  return [...groups.values()];
+/** What the journal knows about this mistake, so whoever reads it can judge whether it was a slip. */
+function Facts({ times, trace: { part, last, since } }: { times: number; trace: Trace }) {
+  return <div className={css.facts}>
+    {part && <strong>{part}</strong>}
+    <span>{times > 1 ? "Terakhir meleset" : "Meleset sekali,"} <Day at={last} />.</span>
+    {part && <span>{since.state === "clean" ? <>Bagian ini selesai lagi <Day at={since.at} />, tanpa meleset atau petunjuk.</>
+      : since.state === "done" ? "Sesudah itu bagian ini selesai." : "Bagian ini belum selesai sejak itu."}</span>}
+  </div>;
 }
 
 /** Guesses that missed, and the file that carries progress to another device. */
 export function Notes() {
-  const { user } = useAccount(), all = useJournal(), groups = groupsOf(wrongGuesses(all)), { next } = progressOf(all);
+  const { user } = useAccount(), all = useJournal(), groups = groupsOf(all), { next } = progressOf(all);
   const [message, setMessage] = useState("");
   function save() {
     const url = URL.createObjectURL(new Blob([journal.export()], { type: "application/json" }));
@@ -53,12 +46,15 @@ export function Notes() {
     <Page bar={<a href="#/">Menu</a>} title={<>Kukira, <em>ternyata</em></>}>
       {groups.length ? <>
         <p className={css.lead}>Tebakanmu yang meleset. Ini bagian paling berguna buat dibaca lagi.</p>
+        {groups.some((group) => group.nol) && <p className={css.lead}>Tebakan yang sama persis dijadikan satu. Yang berulang dan belum beres ada di atas. Yang cuma sekali bisa jadi salah tekan.</p>}
         {groups.map((group) => (
           <Block key={group.id} id={`n-${group.id}`} title={group.name} aside={group.name !== "Materi lama" && <NavLink href={`#/${group.id}`}>Main lagi<span className="sr"> {group.name}</span></NavLink>}>
+            {group.nol && <p className={css.about}>{group.nol.code}. {group.nol.about}{resumeAt(group.nol) > 0 && ` Kamu berhenti di bagian ${group.nol.stages?.[resumeAt(group.nol)]}.`}</p>}
             <ul className={css.guesses}>{group.guesses.map((one) => (
-              <li key={one.thought + one.truth}>
+              <li key={JSON.stringify([one.trace?.scene, one.thought, one.truth])}>
                 <p><b>Kukira</b>{one.thought}{one.times > 1 && <small>{one.times} kali</small>}</p>
-                <p><b>Ternyata</b>{one.truth}</p>
+                {one.truth && <p><b>Ternyata</b>{one.truth}</p>}
+                {one.trace && <Facts times={one.times} trace={one.trace} />}
               </li>
             ))}</ul>
           </Block>

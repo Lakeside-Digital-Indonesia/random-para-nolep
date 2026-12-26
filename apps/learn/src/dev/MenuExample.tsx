@@ -2,7 +2,7 @@ import { type Item, MenuView } from "../MenuView";
 import { Steps } from "../Side";
 
 /** Written out, since the list of lessons would bring the journal into the gallery. catalog.test.ts compares it. */
-const made = 10;
+const made = 21;
 
 export function MenuExample({ state }: { state: string }) {
   const fresh = state === "Baru", done = state === "Tamat";

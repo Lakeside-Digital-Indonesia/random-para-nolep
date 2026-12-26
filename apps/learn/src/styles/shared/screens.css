@@ -65,7 +65,3 @@
   .home .top:has(.me,[href="#/catatan"]) .brand span { display:none; }
   .home .me span { max-width:12rem; }
 }
-@media (max-width:389px) {
-  /* "Bikin akun" is the longest link here, and would run under the settings button. */
-  .home .top:has([href="#/daftar"]) .brand span { display:none; }
-}

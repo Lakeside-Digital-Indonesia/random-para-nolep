@@ -2,10 +2,14 @@ import { type ReactNode, type RefObject, useLayoutEffect, useRef } from "react";
 import { isCalm, useSettings } from "../lib/settings";
 import { Portrait } from "./Portrait";
 import type { Cat, Mood } from "./draw";
+import { type Feedback, Mark, Tag } from "./Feedback";
+import tones from "./Feedback.module.css";
 import css from "./Comic.module.css";
 
-export function Actor({cat,mood,children}:{cat:Cat;mood:Mood;children:ReactNode}) {
+/** With feedback, its mark stands large behind the cat. */
+export function Actor({cat,mood,feedback,children}:{cat:Cat;mood:Mood;feedback?:Feedback;children:ReactNode}) {
   return <section className={cat==="Dini"?css.dini:css.raka} data-mood={mood}>
+    {feedback && <Mark of={feedback} className={css.behind}/>}
     <p><b>{cat}</b>{children}</p>
     <div className={css.actor}><Portrait cat={cat} mood={mood}/></div>
   </section>;
@@ -21,21 +25,39 @@ type FrameProps = {
   actions:ReactNode;
   /** When this changes, the first button is the next thing to press. Null leaves the focus alone. */
   focus:string|null;
+  /** Counts what was pressed, for a page where a press can leave the task as it is, such as a switch. */
+  turn?:number;
+  /** Colours the page and names what the last press was. Leave it out while the learner is free to try. */
+  feedback?:Feedback;
   /** More buttons than one, so a phone held sideways puts them next to the picture. */
   tools?:boolean;
+  /** Opens the screen before this one. Leave it out when there is none. */
+  back?:() => void;
   /** Mostly text. */
   reading?:boolean;
 };
 /** The page of a comic: panels, then the boxed instruction and what can be pressed. */
-export function Frame({part,shot,stage,children,status,actions,focus,tools,reading}:FrameProps) {
-  const buttons=useRef<HTMLDivElement>(null);
+export function Frame({part,shot,stage,children,status,actions,focus,turn,feedback,tools,back,reading}:FrameProps) {
+  const buttons=useRef<HTMLDivElement>(null), page=useRef<HTMLElement>(null);
   useLayoutEffect(()=>{
     if(focus!==null && !document.querySelector("dialog[open]")) buttons.current?.querySelector("button")?.focus({preventScroll:true});
   },[focus]);
-  return <article className={css.comic} data-comic={part} data-tools={tools || undefined} data-reading={reading || undefined}>
+  // The same words can come back with other buttons. The one that was pressed is gone then, and the focus with it.
+  useLayoutEffect(()=>{
+    if(focus!==null && document.activeElement===document.body && !document.querySelector("dialog[open]")) buttons.current?.querySelector("button")?.focus({preventScroll:true});
+  },[focus,turn]);
+  // The browser moves the panels when the feedback changes. A second wrong answer in a row changes nothing, so start it again.
+  useLayoutEffect(()=>{
+    const panels=page.current!.firstElementChild as HTMLElement;
+    panels.style.animation="none";
+    void panels.offsetWidth;
+    panels.style.animation="";
+  },[focus,turn]);
+  return <article ref={page} className={`${css.comic} ${tones.tones}`} data-comic={part} data-feedback={feedback} data-tools={tools || undefined} data-reading={reading || undefined} data-back={back ? true : undefined}>
     <div ref={stage} className={css.panels} data-shot={shot}>{children}</div>
     <div className={css.dock}>
-      <div role="status">{status}</div>
+      <div role="status">{feedback && <Tag key={turn ?? focus} of={feedback}/>}{status}
+        {back && <button type="button" className={css.back} aria-label="Tadi, lihat layar sebelumnya" onClick={back}><span>‹ Tadi</span></button>}</div>
       <div ref={buttons} className={css.actions}>{actions}</div>
     </div>
   </article>;

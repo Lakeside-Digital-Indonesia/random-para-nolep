@@ -2,7 +2,7 @@ import { type CSSProperties, type KeyboardEvent, type PointerEvent, useCallback,
 import sapa from "./assets/kucing-sapa.avif";
 import { journal } from "./lib/journal";
 import { knownIn, type Next, passedIn, progressOf, resumeAt } from "./lib/progress";
-import { lookOf, type Skill, type Sub, treeOf, type Trunk } from "./lib/tree";
+import { connections, lookOf, type Skill, type Sub, treeOf, type Trunk } from "./lib/tree";
 import { useJournal } from "./lib/useJournal";
 import { mountGlitch, type Torn } from "./lib/glitch";
 import { isCalm, useSettings } from "./lib/settings";
@@ -24,9 +24,9 @@ export const Hex = ({ mark, broken, className = "" }: { mark: string; broken?: n
 const MEANING: [look: Look, note: string][] = [
   ["open", "Sudah bisa dimainkan."],
   ["locked", "Ada syarat yang belum lulus."],
-  ["done", "Materinya sudah tamat."],
-  ["again", "Sudah lewat seminggu. Masih bisa?"],
-  ["firm", "Lulus lagi setelah seminggu."],
+  ["done", "Tamat. Nanti dites lagi."],
+  ["again", "Waktunya mencoba lagi."],
+  ["firm", "Tes ulang selesai."],
   ["proven", "Dikuasai tanpa main materinya."],
   ["none", "Materinya lagi dibuat."],
 ];
@@ -36,9 +36,56 @@ const Legend = ({ open }: { open: boolean }) => (
   </ul>
 );
 
+/** On long paths both ends need a direction, even when only one end fits on screen.
+ * Place the arrow on the quadratic curve and rotate it along the tangent there. */
+function routeBetween(from: Skill, to: Skill) {
+  const dx = to.x - from.x, dy = to.y - from.y, distance = Math.hypot(dx, dy);
+  // Fan out the two exits from the first lesson, clear of the caption underneath.
+  const bend = from.lesson?.id === "penjawab" ? (distance < 340 ? -0.14 : 0.32) : Math.min(0.18, 110 / distance);
+  const cx = from.x + dx / 2 - dy * bend, cy = from.y + dy / 2 + dx * bend;
+  const stops = distance > 340 ? [118 / distance, 1 - 118 / distance] : [dy > 100 ? 0.63 : 0.5];
+  const arrows = stops.map(t => {
+    const lift = 2 * t * (1 - t) * bend, slope = 2 * (1 - 2 * t) * bend;
+    const x = from.x + t * dx - lift * dy, y = from.y + t * dy + lift * dx;
+    const angle = Math.atan2(dy + slope * dx, dx - slope * dy) * 180 / Math.PI;
+    return `translate(${x} ${y}) rotate(${angle})`;
+  });
+  // The control point and both ends bound the entire curve, including its bend.
+  const extent = [Math.min(from.x, cx, to.x), Math.min(from.y, cy, to.y), Math.max(from.x, cx, to.x), Math.max(from.y, cy, to.y)];
+  return { extent, path: `M${from.x} ${from.y} Q${cx} ${cy} ${to.x} ${to.y}`, arrows };
+}
+
 const labelScale = (zoom: number) => String(Math.max(1, Math.min(3.6, 0.85 / zoom)));
 const [FARTHEST, CLOSEST] = [0.03, 1.7];
 type View = { x: number; y: number; k: number };
+const chevrons = "M-23 -14H-12L-1 0L-12 14H-23L-12 0ZM-5 -14H6L18 0L6 14H-5L7 0Z";
+
+/** Cache coordinates on commit. Camera frames only change the items crossing
+ * the padded boundary. Endpoints alone would miss lines through the screen. */
+function mapItems(sheet: HTMLElement) {
+  return Array.from(sheet.querySelectorAll<SVGElement | HTMLButtonElement>(":scope > svg > *, :scope > .skill, :scope > .sub"), element => {
+    const outside = element.hasAttribute("data-outside");
+    if (element instanceof HTMLButtonElement) {
+      const x = parseFloat(element.style.left), y = parseFloat(element.style.top);
+      return { element, outside, left: x - 100, right: x + 100, top: y - 70, bottom: y + 160 };
+    }
+    const values = element.dataset.extent?.split(" ").map(Number) ??
+      ["x1", "y1", "x2", "y2"].map(name => Number(element.getAttribute(name)));
+    const [x1, y1, x2, y2] = values as [number, number, number, number];
+    return { element, left: Math.min(x1, x2), right: Math.max(x1, x2), top: Math.min(y1, y2), bottom: Math.max(y1, y2),
+      outside };
+  });
+}
+
+function cull(items: ReturnType<typeof mapItems>, { x, y, k }: View, w: number, h: number) {
+  const dx = w/k + 64, dy = h/k + 64;
+  for (const item of items) {
+    const outside = item.right < x-dx || item.left > x+dx || item.bottom < y-dy || item.top > y+dy;
+    if (outside === item.outside) continue;
+    item.outside = outside;
+    item.element.toggleAttribute("data-outside", outside);
+  }
+}
 
 /**
  * The skill tree: parent skills, their parts, and the skills inside, on a
@@ -84,9 +131,12 @@ function Tree({ onStale }: { onStale: () => void }) {
   }, [all, progress]);
   /** Nothing is chosen after a tap on the background; the panel is then away. */
   const spot = spots.find((one) => one.key === picked);
-  const [list, setList] = useState(false), [legend, setLegend] = useState(false);
   /** Counts choices, so choosing again sends the light again. Zero until someone does. */
   const [sent, setSent] = useState(0);
+  const links = connections(skills);
+  const focus = spot?.kind === "skill" ? spot : null;
+  const near = new Set(links.flatMap(({ from, to }) => from === focus ? [to] : to === focus ? [from] : []));
+  const [list, setList] = useState(false), [legend, setLegend] = useState(false);
   const lights = currents(trunks, earlier.passed, passed, sent ? picked ?? "" : null);
   const pane = useRef<HTMLDivElement>(null), world = useRef<HTMLDivElement>(null);
   const view = useRef<View>({ x: 0, y: 0, k: 0.8 }), flight = useRef(0);
@@ -95,18 +145,32 @@ function Tree({ onStale }: { onStale: () => void }) {
 
   const colours = usePalette();
   const paper = useRef<HTMLCanvasElement>(null), tears = useRef<ReturnType<typeof mountGlitch> | null>(null);
+  // Positions are fixed across progress changes. Include outer skills in the pan limits.
+  const [bounds] = useState(() => {
+    const xs = spots.map(spot => spot.x), ys = spots.map(spot => spot.y);
+    return { left: Math.min(...xs) - 200, right: Math.max(...xs) + 200, top: Math.min(...ys) - 200, bottom: Math.max(...ys) + 200 };
+  });
   /** Where the camera stands. Nothing on screen moves yet. */
   const put = useCallback((to: View) => {
     if (!pane.current || !world.current) return;
-    const all = treeOf([]).flatMap((trunk) => [trunk, ...trunk.subs]);
-    const hold = (n: number, of: number[]) => Math.max(Math.min(...of) - 200, Math.min(Math.max(...of) + 200, n));
-    view.current = { x: hold(to.x, all.map((one) => one.x)), y: hold(to.y, all.map((one) => one.y)), k: Math.max(FARTHEST, Math.min(CLOSEST, to.k)) };
-  }, []);
+    view.current = {
+      x: Math.max(bounds.left, Math.min(bounds.right, to.x)),
+      y: Math.max(bounds.top, Math.min(bounds.bottom, to.y)),
+      k: Math.max(FARTHEST, Math.min(CLOSEST, to.k)),
+    };
+  }, [bounds]);
+  const items = useRef<ReturnType<typeof mapItems>>([]);
+  useLayoutEffect(() => {
+    const sheet = world.current, box = pane.current;
+    items.current = sheet ? mapItems(sheet) : [];
+    if (box) cull(items.current, view.current, box.clientWidth/2, box.clientHeight/2);
+  });
   const draw = useCallback(() => {
     const box = pane.current, sheet = world.current;
     if (!box || !sheet) return;
     const k = view.current.k;
     const w = box.clientWidth / 2, h = box.clientHeight / 2, { offsetLeft: toolsLeft, offsetTop: toolsTop } = box.querySelector<HTMLElement>(".tools")!;
+    cull(items.current, view.current, w, h);
     sheet.style.transform = `translate(${w - view.current.x * k}px,${h - view.current.y * k}px) scale(${k})`;
     tears.current?.look(view.current, 2 * w, 2 * h);
     // Names stay readable from far away, where only the parents carry one.
@@ -114,6 +178,7 @@ function Tree({ onStale }: { onStale: () => void }) {
     // Scope the inherited value to its consumers instead of the whole map.
     sheet.querySelectorAll<HTMLElement>(".trunk .name, .guide-cat span, .node:focus").forEach(node => node.style.setProperty("--up", up));
     sheet.toggleAttribute("data-far", k < 0.5);
+    sheet.toggleAttribute("data-overview", k < 0.31);
     // Points at the cat when it is out of view.
     const sign = pointer.current, to_ = target.current;
     if (!sign) return;
@@ -126,8 +191,8 @@ function Tree({ onStale }: { onStale: () => void }) {
       const by = Math.min((w - 34) / Math.abs(dx || 1), (h - 34) / Math.abs(dy || 1));
       const top = Math.max(66, Math.min(h * 2 - 92, h + dy * by));
       // Beside the column of buttons, not under it.
-      sign.style.left = `${toolsLeft > w && top + 30 > toolsTop ? Math.min(toolsLeft - 32, w + dx * by) : w + dx * by}px`;
-      sign.style.top = `${top}px`;
+      const left = toolsLeft > w && top + 30 > toolsTop ? Math.min(toolsLeft - 32, w + dx * by) : w + dx * by;
+      sign.style.transform = `translate(${left}px,${top}px)`;
       sign.style.setProperty("--way", `${Math.atan2(dy, dx)}rad`);
     }
   }, []);
@@ -172,7 +237,7 @@ function Tree({ onStale }: { onStale: () => void }) {
     const cat = one.key === guide?.key, side = cat ? sideOf(one, trunks) : undefined, hex = { trunk: 190, sub: 104, skill: 64 }[one.kind];
     const name = world.current!.querySelector<HTMLElement>(`[data-key="${one.key}"] .name`)!;
     // Only a parent's name changes size with the zoom.
-    const grown = one.kind === "trunk" ? Number(labelScale(k)) / Number(labelScale(view.current.k)) : 1, half = Math.max(hex, name.offsetWidth * grown) / 2;
+    const grown = one.kind === "trunk" ? Number(labelScale(k)) : 1, half = Math.max(hex, name.offsetWidth * grown) / 2;
     return {
       left: side === "left" ? 122 : half, right: side === "right" ? 146 : half,
       up: side ? 85 : hex * 0.54 + (cat ? 76 : 0), down: hex * 0.54 + 2 + name.offsetHeight * grown,
@@ -199,6 +264,8 @@ function Tree({ onStale }: { onStale: () => void }) {
   };
   /** Where a choice wants to go. Worked out once the panel has taken its room, which changes the size of the map. */
   const aim = useRef<(() => View) | null>(null);
+  /** The links followed in the panel, each with where the map stood, and what gets the focus once the next panel is there. */
+  const trail = useRef<{ from: string; to: string; view: View }[]>([]), land = useRef<string | null>(null);
 
   const torn = spots.map((one): Torn => {
     const wide = one.kind !== "skill", look = wide ? lookOf(one) : lookAt(one, trunks);
@@ -256,6 +323,12 @@ function Tree({ onStale }: { onStale: () => void }) {
     if (!pane.current || !one || !sent) return;
     // Otherwise the map stays where the hand left it, unless the panel opened over the skill just chosen.
     const to = wish?.() ?? (one.kind === "skill" ? framed(one, view.current, 20) : view.current);
+    // Between reading the sizes and moving the map, since the panel may have to scroll for it.
+    if (land.current !== null) {
+      const about = pane.current?.parentElement?.querySelector(".about"), row = land.current && about?.querySelector<HTMLElement>(`[data-to="${land.current}"]`);
+      (row || about?.querySelector<HTMLElement>("h2"))?.focus();
+      land.current = null;
+    }
     if (to.x !== view.current.x || to.y !== view.current.y || to.k !== view.current.k) fly(to);
   }, [picked, sent]);
 
@@ -281,14 +354,20 @@ function Tree({ onStale }: { onStale: () => void }) {
   const up = (event: PointerEvent) => { fingers.current.delete(event.pointerId); };
 
   /** Every way to choose goes through here, so the legend never stays open over what was chosen. */
-  const choose = (one: Trunk | Sub | Skill, to: (() => View) | null) => { aim.current = to; setLegend(false); setPicked(one.key); setSent((count) => count + 1); };
+  const choose = (one: Trunk | Sub | Skill, to: (() => View) | null, way: typeof trail.current = []) => { aim.current = to; trail.current = way; setLegend(false); setPicked(one.key); setSent((count) => count + 1); };
   const pick = (one: Trunk | Sub | Skill) => {
     if (moved.current) return;
     // From far off, a parent opens up. Up close, the tree stays where the hand left it.
     choose(one, one.kind !== "skill" || view.current.k < 0.5 ? () => centred(one, one.kind === "trunk" ? 0.62 : 0.85) : null);
   };
-  /** From the panel: the tree moves along to what was named there. */
-  const goTo = (one: Trunk | Sub | Skill) => { moved.current = false; choose(one, () => centred(one, one.kind === "trunk" ? 0.62 : 0.85)); };
+  /** From the panel: the tree moves along to what was named there. Back to where the link came from, the map and the focus are as they were left. */
+  const goTo = (one: Trunk | Sub | Skill) => {
+    moved.current = false;
+    const way = trail.current, last = way.at(-1), back = last?.from === one.key && last.to === picked;
+    land.current = back ? last.to : "";
+    if (back) choose(one, () => framed(one, last.view), way.slice(0, -1));
+    else choose(one, () => centred(one, one.kind === "trunk" ? 0.62 : 0.85), [...way, { from: picked!, to: one.key, view: view.current }]);
+  };
   /** Arrow keys go to the closest skill that way. */
   const steer = (event: KeyboardEvent) => {
     if (event.key === "Escape") return legend ? setLegend(false) : setPicked(null);
@@ -310,10 +389,10 @@ function Tree({ onStale }: { onStale: () => void }) {
     return (
       <button type="button" key={one.key} data-key={one.key} className={`node ${one.kind} ${css.node} ${css[one.kind] ?? ""}`} tabIndex={(picked ?? home.key) === one.key ? 0 : -1} aria-pressed={picked === one.key}
         onFocus={event => event.currentTarget.style.setProperty("--up", labelScale(view.current.k))}
-        data-state={look} data-fresh={fresh || undefined} style={{ left: one.x, top: one.y, "--lag": `${(spots.indexOf(one) * 0.71) % 4.6}s` } as CSSProperties} onClick={() => pick(one)}>
+        data-distant={!wide && sent > 0 && focus && near.size > 0 && one !== focus && !near.has(one) || undefined} data-state={look} data-fresh={fresh || undefined} style={{ left: one.x, top: one.y, "--lag": `${(spots.indexOf(one) * 0.71) % 4.6}s` } as CSSProperties} onClick={() => pick(one)}>
         <Hex mark={one.mark} broken={wide ? brokenOf(one) : undefined} />
         {!wide && look !== "none" && <span className={css.badge} data-look={look}><Sign look={look} /></span>}
-        <span className={`name ${css.name}`}>{one.name}{wide && <small>{one.kind === "sub" && one.state !== "learning" ? { ready: "siap ujian", whole: "lulus" }[one.state] : one.kind === "trunk" && one.mastery === 1 ? "dikuasai" : one.kind === "trunk" && one.ready ? "proyek" : `${one.passed}/${one.total}`}</small>}</span>
+        <span className={`name ${css.name}`}>{wide ? one.name : one.label ?? one.name}{wide && <small>{one.kind === "sub" && one.state !== "learning" ? { ready: "siap ujian", whole: "lulus" }[one.state] : one.kind === "trunk" && one.mastery === 1 ? "dikuasai" : one.kind === "trunk" && one.ready ? "proyek" : `${one.passed}/${one.total}`}</small>}</span>
         <span className="sr">{wide ? `. ${one.kind === "trunk" ? "Skill induk" : "Sub-induk"}` : `, ${noteOf({ ...one, state: look as Look })}`}</span>
       </button>
     );
@@ -336,6 +415,24 @@ function Tree({ onStale }: { onStale: () => void }) {
                   const on = !!skill.lesson && passed.has(skill.lesson.id);
                   return <line key={skill.key} x1={sub.x} y1={sub.y} x2={skill.x} y2={skill.y} data-on={on || undefined} />;
                 }))}
+                {links.map(({ from, to, required }) => {
+                  const direct = focus === from || focus === to;
+                  const learned = (from.lesson && passed.has(from.lesson.id)) || (!required && to.lesson && passed.has(to.lesson.id));
+                  if (!required && focus && !direct && !learned) return null;
+                  const curve = routeBetween(from, to);
+                  return <g key={from.key + to.key} className={css.link} data-extent={curve.extent.join(" ")} data-direct={direct || undefined}
+                    data-learned={learned || undefined} data-required={required || undefined}>
+                    <path d={curve.path} />
+                    {required && curve.arrows.map((transform, i) => (
+                      <g key={i} transform={transform}>
+                        <g key={direct ? sent : 0} className={css.arrow}>
+                          {direct && <path d={chevrons} transform="translate(-3 3)" fill="var(--signal)" />}
+                          <path d={chevrons} />
+                        </g>
+                      </g>
+                    ))}
+                  </g>;
+                })}
                 {/* Beads on every joined line, and the light that runs along them towards the parent. */}
                 {lines(trunks, passed).map(([from, to, kind]) => <line key={`b${from.key}${to.key}`} className={`${css.beads} ${css[kind] ?? ""}`} x1={from.x} y1={from.y} x2={to.x} y2={to.y} />)}
                 {lights.map(({ from, to, kind, turn, fresh }) => <line key={`l${sent}${from.key}${to.key}`} className={`light ${css.light} ${css[kind] ?? ""}`} data-once={fresh || undefined} pathLength={100} x1={from.x} y1={from.y} x2={to.x} y2={to.y} style={{ "--turn": turn } as CSSProperties} />)}

@@ -3,7 +3,7 @@ import { catalog } from "./catalog";
 
 test("all shared UI exports have a gallery example", async () => {
   const names = [];
-  for (const file of ["Top", "Page", "Form", "ui/controls/Action", "ui/controls/Board", "ui/controls/Field", "ui/art/Machine", "ui/art/Panel", "ui/art/Stamp", "ui/art/Strip", "ui/art/Wall", "MenuView", "learning/Frame", "learning/Theory", "learning/Made", "learning/Pane", "toys/Cells"]) {
+  for (const file of ["Top", "Page", "Form", "ui/controls/Action", "ui/controls/Board", "ui/controls/Field", "ui/art/Machine", "ui/art/Panel", "ui/art/Stamp", "ui/art/Strip", "ui/art/Wall", "MenuView", "learning/Frame", "learning/Theory", "learning/Made", "learning/Pane", "toys/Cells", "comic/Feedback"]) {
     const source = await Bun.file(`${import.meta.dir}/../${file}.tsx`).text();
     for (const match of source.matchAll(/^export (?:function|const) ([A-Z]\w*)/gm)) names.push(match[1]);
   }

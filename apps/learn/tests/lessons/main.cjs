@@ -19,7 +19,7 @@
  *   node tests/lessons/main.cjs --url http://127.0.0.1:4710 --only alamat,jarak
  */
 const assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path");
-const { parseCli, readRegistry, launchChromium, createLessonContext, getJournal, openLesson, tapButton, checkNoHorizontalOverflow, checkInstructionBox, testHint, testTheoryDialogFromHelp, playTheory, testMidExitAndResume, playRecall, verifyCompletionAndReload } = require("./common.cjs");
+const { parseCli, readRegistry, launchChromium, createLessonContext, getJournal, openLesson, tapButton, checkNoHorizontalOverflow, checkInstructionBox, testHint, testTheoryDialogFromHelp, playTheory, testMidExitAndResume, testLookBack, playRecall, verifyCompletionAndReload } = require("./common.cjs");
 
 const { press, write, then } = require("./gerak.cjs");
 
@@ -133,6 +133,7 @@ async function play(browser, opts, id) {
       try {
         if (at && at === key.resume) await testMidExitAndResume(page, opts.url, id, at, meta.sceneCount);
         await playPart(page, id, part, at + 1);
+        if (at < key.parts.length - 1) await testLookBack(page, at);
       } catch (error) {
         // The lesson writes down where a guess, a hint or a solution happened. The name of another part there means the parts were moved.
         const here = (await getJournal(page).catch(() => [])).slice(before).filter((one) => one.lesson === id).map((one) => one.scene).find(elsewhere);

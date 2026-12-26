@@ -48,6 +48,7 @@ Satu keadaan punya satu pemilik. Yang lain membaca atau menghitung darinya.
 | Kapan jadi komponen bersama? | Waktu layar kedua membutuhkannya | `dev/catalog.test.ts` untuk contohnya di galeri |
 | Boleh warna mentah? | Cuma isi pelajaran, logo, atau gambar yang tidak bisa membaca token. Tulis di `ALLOWLIST` beserta alasannya | `design.test.ts`: `bun test src/design.test.ts` dari `apps/learn` |
 | Canvas, atau elemen biasa? | Elemen biasa, dengan CSS atau SVG. Canvas untuk banyak bentuk yang bergerak bersama, dan tidak pernah untuk teks atau tombol | [canvas-2d.md](canvas-2d.md), `tests/performance` |
+| Sesuatu mengikuti jari, roda mouse atau seretan? | Handler cuma menyimpan keadaan, layar digambar sekali per frame. Baca ukuran sebelum menulis style | "Aturan interaksi" di [canvas-2d.md](canvas-2d.md). `pinch-low` di `tests/performance` cuma menjaga cubit di skill tree |
 
 ## Antipola
 

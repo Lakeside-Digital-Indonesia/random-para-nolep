@@ -2,7 +2,7 @@
 use axum::{Router, body::Body, http::{Request, StatusCode, header}};
 use http_body_util::BodyExt;
 use lettre::{AsyncSmtpTransport, Tokio1Executor};
-use rpn_api::{Settings, app, mail, router, samples};
+use rpn_api::{Settings, app, google::Google, mail, router, samples};
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use tower::ServiceExt;
@@ -10,9 +10,9 @@ use tower::ServiceExt;
 const PASS: &str = "kucing suka ngoding";
 
 fn server(db: &PgPool, scale: u32) -> Router {
-    router(app(db.clone(), Settings { app_url: "http://app.test".into(), local: false, trust_proxy: true, limit_scale: scale }))
+    router(app(db.clone(), Settings { app_url: "http://app.test".into(), local: false, trust_proxy: true, limit_scale: scale, google: None }))
 }
-struct Answer { status: StatusCode, cookie: Option<String>, header: String, cache: String, bytes: Vec<u8> }
+struct Answer { status: StatusCode, cookie: Option<String>, header: String, cache: String, to: String, bytes: Vec<u8> }
 impl Answer {
     fn json(&self) -> Value { serde_json::from_slice(&self.bytes).unwrap_or(Value::Null) }
 }
@@ -21,10 +21,12 @@ async fn send(app: &Router, method: &str, path: &str, cookie: Option<&str>, kind
     if let Some(cookie) = cookie { request = request.header(header::COOKIE, format!("lain=1; {cookie}")); }
     let answer = app.clone().oneshot(request.body(Body::from(body)).unwrap()).await.unwrap();
     let status = answer.status();
-    let header = answer.headers().get(header::SET_COOKIE).map(|value| value.to_str().unwrap().to_owned()).unwrap_or_default();
+    // Every cookie in the answer, the first one first.
+    let header = answer.headers().get_all(header::SET_COOKIE).iter().map(|value| value.to_str().unwrap()).collect::<Vec<_>>().join(" | ");
     let cache = answer.headers().get(header::CACHE_CONTROL).map(|value| value.to_str().unwrap().to_owned()).unwrap_or_default();
     let cookie = header.split(';').next().filter(|pair| pair.len() > 12).map(str::to_owned);
-    Answer { status, cookie, header, cache, bytes: answer.into_body().collect().await.unwrap().to_bytes().to_vec() }
+    let to = answer.headers().get(header::LOCATION).map(|value| value.to_str().unwrap().to_owned()).unwrap_or_default();
+    Answer { status, cookie, header, cache, to, bytes: answer.into_body().collect().await.unwrap().to_bytes().to_vec() }
 }
 async fn post(app: &Router, path: &str, cookie: Option<&str>, body: Value) -> Answer {
     send(app, "POST", path, cookie, "application/json", body.to_string().into_bytes()).await
@@ -371,4 +373,172 @@ async fn a_waiting_project_can_be_taken_back_by_its_sender_only(db: PgPool) {
     assert_eq!(get(&app, "/api/admin/projects", Some(&admin)).await.json().as_array().unwrap().len(), 1);
     assert_eq!(send(&app, "DELETE", &path, Some(&me), "", vec![]).await.status, 204);
     assert_eq!(post(&app, "/api/projects", Some(&me), work()).await.status, 201);
+}
+
+/// Stands in for Google. The code says who comes back, and carries the challenge sent along at the start, as Google would remember it.
+async fn pretend_google() -> String {
+    use axum::{Form, Json, routing::post};
+    use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
+    use sha2::{Digest, Sha256};
+    async fn token(Form(sent): Form<std::collections::HashMap<String, String>>) -> Result<Json<Value>, (StatusCode, Json<Value>)> {
+        let has = |name: &str, value: &str| sent.get(name).is_some_and(|got| got == value);
+        let (code, challenge) = sent["code"].split_once('~').unwrap();
+        let proven = sent.get("code_verifier").is_some_and(|kept| URL_SAFE_NO_PAD.encode(Sha256::digest(kept.as_bytes())) == challenge);
+        let asked_right = has("client_id", "kita") && has("client_secret", "rahasia") && has("grant_type", "authorization_code") && has("redirect_uri", "http://app.test/api/google/callback") && proven;
+        if !asked_right || code == "sudah-dipakai" { return Err((StatusCode::BAD_REQUEST, Json(json!({ "error": "invalid_grant" })))); }
+        let (aud, iss, exp, checked) = (if code == "untuk-orang-lain" { "bukan-kita" } else { "kita" }, if code == "dari-orang-lain" { "https://bukan.google.test" } else { "https://accounts.google.com" }, if code == "basi" { 1_000_000_000i64 } else { 4_102_444_800 }, code != "belum-dicek");
+        let who = code.strip_suffix("-lagi").unwrap_or(code);
+        let claims = json!({ "iss": iss, "aud": aud, "sub": format!("g-{code}"), "exp": exp, "email": format!("{who}@Contoh.TEST"), "email_verified": checked, "name": "Nama Asli", "picture": "https://foto.test/x.jpg" });
+        Ok(Json(json!({ "access_token": "x", "id_token": format!("kepala.{}.tanda", URL_SAFE_NO_PAD.encode(claims.to_string())) })))
+    }
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let at = listener.local_addr().unwrap();
+    tokio::spawn(async move { axum::serve(listener, Router::new().route("/token", post(token))).await.unwrap() });
+    format!("http://{at}/token")
+}
+async fn with_google(db: &PgPool, scale: u32) -> Router {
+    let mut google = Google::new("kita".into(), "rahasia".into()).unwrap();
+    google.token_url = pretend_google().await;
+    router(app(db.clone(), Settings { app_url: "http://app.test".into(), local: false, trust_proxy: true, limit_scale: scale, google: Some(google) }))
+}
+fn sent_along<'a>(to: &'a str, name: &str) -> &'a str { to.split(&format!("{name}=")).nth(1).unwrap().split('&').next().unwrap() }
+/// Goes to Google and comes back with `code`, in one browser.
+async fn through_google(app: &Router, code: &str) -> Answer {
+    let sent = get(app, "/api/google/start", None).await;
+    get(app, &format!("/api/google/callback?code={code}~{}&state={}", sent_along(&sent.to, "code_challenge"), sent_along(&sent.to, "state")), sent.cookie.as_deref()).await
+}
+async fn count(db: &PgPool, table: &str) -> i64 {
+    let rows = match table { "users" => "SELECT count(*) FROM users", "sessions" => "SELECT count(*) FROM sessions", "joins" => "SELECT count(*) FROM joins", other => panic!("{other}") };
+    sqlx::query_scalar(rows).fetch_one(db).await.unwrap()
+}
+
+#[sqlx::test]
+async fn google_brings_someone_in_with_their_address_only(db: PgPool) {
+    let off = server(&db, 1);
+    assert_eq!(get(&off, "/api/session", None).await.json()["google"], false);
+    for path in ["/api/google/start", "/api/google/callback?code=x&state=y", "/api/google/join"] { assert_eq!(get(&off, path, None).await.status, 404, "{path}"); }
+
+    let app = with_google(&db, 1).await;
+    assert_eq!(get(&app, "/api/session", None).await.json()["google"], true);
+    let sent = get(&app, "/api/google/start", None).await;
+    assert_eq!(sent.status, 303);
+    for part in ["https://accounts.google.com/o/oauth2/v2/auth?", "client_id=kita", "redirect_uri=http%3A%2F%2Fapp.test%2Fapi%2Fgoogle%2Fcallback", "scope=openid+email", "code_challenge_method=S256"] { assert!(sent.to.contains(part), "{part} in {}", sent.to); }
+    assert!(!sent.to.contains("rahasia"));
+    for part in ["rpn_google=", "HttpOnly", "SameSite=Lax", "Secure", "Path=/api/google", "Max-Age=600"] { assert!(sent.header.contains(part), "{part}"); }
+
+    let home = through_google(&app, "moci").await;
+    assert_eq!((home.status, home.to.as_str()), (StatusCode::SEE_OTHER, "http://app.test/#/masuk"));
+    for part in ["rpn_sesi=", "HttpOnly", "SameSite=Lax", "Secure", "Path=/;", "rpn_google=; Path=/api/google; HttpOnly; SameSite=Lax; Max-Age=0"] { assert!(home.header.contains(part), "{part} in {}", home.header); }
+    let me = get(&app, "/api/session", home.cookie.as_deref()).await.json();
+    assert_eq!((&me["user"]["email"], &me["user"]["username"], &me["user"]["photo"]), (&json!("moci@contoh.test"), &Value::Null, &Value::Null));
+    // No password to guess, and nothing of the name or the picture.
+    let kept: Vec<(Option<String>, Option<String>, Option<String>)> = sqlx::query_as("SELECT password_hash, google_sub, username FROM users").fetch_all(&db).await.unwrap();
+    assert_eq!(kept, [(None, Some("g-moci".into()), None)]);
+    assert_eq!(post(&app, "/api/login", None, json!({ "email": "moci@contoh.test", "password": "" })).await.status, 401);
+
+    // The same person again is the same account, also when two of their tabs come back at once.
+    let (one, two) = tokio::join!(through_google(&app, "moci"), through_google(&app, "moci"));
+    for again in [one, two] { assert_eq!(get(&app, "/api/session", again.cookie.as_deref()).await.json()["user"]["id"], me["user"]["id"]); }
+    let (new, twin) = tokio::join!(through_google(&app, "baru"), through_google(&app, "baru"));
+    assert_eq!(get(&app, "/api/session", new.cookie.as_deref()).await.json()["user"]["id"], get(&app, "/api/session", twin.cookie.as_deref()).await.json()["user"]["id"]);
+    assert_eq!(count(&db, "users").await, 2);
+}
+
+#[sqlx::test]
+async fn google_opens_nothing_it_should_not(db: PgPool) {
+    let app = with_google(&db, 100).await;
+    let turned_back = |answer: &Answer, to: &str| assert_eq!((answer.status, answer.to.as_str()), (StatusCode::SEE_OTHER, to));
+
+    // A link made in another browser, an answer for another browser, and no answer at all.
+    let sent = get(&app, "/api/google/start", None).await;
+    let (state, challenge) = (sent_along(&sent.to, "state"), sent_along(&sent.to, "code_challenge"));
+    turned_back(&get(&app, &format!("/api/google/callback?code=moci~{challenge}&state={state}"), None).await, "http://app.test/#/masuk/google-gagal");
+    turned_back(&get(&app, &format!("/api/google/callback?code=moci~{challenge}&state={}", "0".repeat(64)), sent.cookie.as_deref()).await, "http://app.test/#/masuk/google-gagal");
+    turned_back(&get(&app, &format!("/api/google/callback?code=moci~{challenge}"), sent.cookie.as_deref()).await, "http://app.test/#/masuk/google-gagal");
+    turned_back(&get(&app, &format!("/api/google/callback?error=access_denied&state={state}"), sent.cookie.as_deref()).await, "http://app.test/#/masuk");
+    // A code that does not belong to what this browser was sent with.
+    turned_back(&get(&app, &format!("/api/google/callback?code=moci~{}&state={state}", "A".repeat(43)), sent.cookie.as_deref()).await, "http://app.test/#/masuk/google-gagal");
+
+    // What Google refuses, an address it has not checked, and answers that are not for us, not from it, or out of date.
+    for code in ["sudah-dipakai", "belum-dicek", "untuk-orang-lain", "dari-orang-lain", "basi"] { turned_back(&through_google(&app, code).await, "http://app.test/#/masuk/google-gagal"); }
+    assert_eq!((count(&db, "users").await, count(&db, "sessions").await), (0, 0));
+}
+
+#[sqlx::test]
+async fn an_account_with_a_password_is_joined_to_google_only_with_that_password(db: PgPool) {
+    let app = with_google(&db, 100).await;
+    let mine = join(&app, "lama@contoh.test").await;
+    let before = count(&db, "sessions").await;
+
+    // Google vouches for the address. That alone opens nothing.
+    let back = through_google(&app, "lama").await;
+    assert_eq!((back.status, back.to.as_str()), (StatusCode::SEE_OTHER, "http://app.test/#/masuk/google-sambung"));
+    assert!(back.header.contains("rpn_sambung=") && back.header.contains("Path=/api/google; HttpOnly; SameSite=Lax; Max-Age=600; Secure") && !back.header.contains("rpn_sesi"), "{}", back.header);
+    let waiting = back.header.split(" | ").find(|one| one.starts_with("rpn_sambung=")).unwrap().split(';').next().unwrap().to_owned();
+    assert_eq!(count(&db, "sessions").await, before);
+    assert_eq!(get(&app, "/api/google/join", Some(&waiting)).await.json()["email"], "lama@contoh.test");
+
+    // Not without the browser that came back from Google, and not without the password.
+    assert_eq!(get(&app, "/api/google/join", None).await.status, 410);
+    assert_eq!(post(&app, "/api/google/join", None, json!({ "password": PASS })).await.status, 410);
+    assert_eq!(post(&app, "/api/google/join", Some("rpn_sambung=0000000000000000000000000000000000000000000000000000000000000000"), json!({ "password": PASS })).await.status, 410);
+    assert_eq!(post(&app, "/api/google/join", Some(&waiting), json!({ "password": "bukan yang ini" })).await.status, 401);
+    let kept: Vec<(bool, Option<String>)> = sqlx::query_as("SELECT password_hash IS NOT NULL, google_sub FROM users").fetch_all(&db).await.unwrap();
+    assert_eq!((kept, count(&db, "sessions").await), (vec![(true, None)], before));
+
+    // With both, pressed twice: joined once, and signed in.
+    let (one, two) = tokio::join!(post(&app, "/api/google/join", Some(&waiting), json!({ "password": PASS })), post(&app, "/api/google/join", Some(&waiting), json!({ "password": PASS })));
+    let mut seen = [one.status.as_u16(), two.status.as_u16()]; seen.sort();
+    assert_eq!(seen, [200, 410]);
+    let joined = if one.status == 200 { one } else { two };
+    assert_eq!(joined.json()["email"], "lama@contoh.test");
+    assert!(joined.header.contains("rpn_sesi=") && joined.header.contains("rpn_sambung=; Path=/api/google; HttpOnly; SameSite=Lax; Max-Age=0"), "{}", joined.header);
+    let kept: Vec<(bool, Option<String>)> = sqlx::query_as("SELECT password_hash IS NOT NULL, google_sub FROM users").fetch_all(&db).await.unwrap();
+    assert_eq!((kept, count(&db, "joins").await), (vec![(true, Some("g-lama".into()))], 0));
+
+    // From now on both ways lead into the one account, and the earlier session still stands.
+    let via_google = through_google(&app, "lama").await;
+    assert_eq!(via_google.to, "http://app.test/#/masuk");
+    let id = get(&app, "/api/session", Some(&mine)).await.json()["user"]["id"].clone();
+    assert_eq!(get(&app, "/api/session", via_google.cookie.as_deref()).await.json()["user"]["id"], id);
+    assert_eq!(post(&app, "/api/login", None, json!({ "email": "lama@contoh.test", "password": PASS })).await.json()["id"], id);
+    assert_eq!(count(&db, "users").await, 1);
+
+    // Another Google account with the same address finds the place taken, and is not asked for a password.
+    assert_eq!(through_google(&app, "lama-lagi").await.to, "http://app.test/#/masuk/google-gagal");
+}
+
+#[sqlx::test]
+async fn a_join_runs_out_and_a_new_password_voids_it(db: PgPool) {
+    let app = with_google(&db, 100).await;
+    join(&app, "lama@contoh.test").await;
+    let waiting_of = |answer: Answer| answer.header.split(" | ").find(|one| one.starts_with("rpn_sambung=")).unwrap().split(';').next().unwrap().to_owned();
+
+    let late = waiting_of(through_google(&app, "lama").await);
+    sqlx::query("UPDATE joins SET expires_at = now() - interval '1 second'").execute(&db).await.unwrap();
+    assert_eq!(get(&app, "/api/google/join", Some(&late)).await.status, 410);
+    assert_eq!(post(&app, "/api/google/join", Some(&late), json!({ "password": PASS })).await.status, 410);
+
+    // Whoever resets the password proves the mailbox is theirs. A join that waited under the old password is gone with it.
+    let waiting = waiting_of(through_google(&app, "lama").await);
+    assert_eq!(post(&app, "/api/forgot", None, json!({ "email": "lama@contoh.test" })).await.status, 204);
+    let body: String = sqlx::query_scalar("SELECT body FROM mails").fetch_one(&db).await.unwrap();
+    let token = body.split("/#/atur-ulang/").nth(1).unwrap().split_whitespace().next().unwrap();
+    assert_eq!(post(&app, "/api/reset", None, json!({ "token": token, "password": "kata sandi baru" })).await.status, 204);
+    assert_eq!(post(&app, "/api/google/join", Some(&waiting), json!({ "password": "kata sandi baru" })).await.status, 410);
+    assert_eq!(sqlx::query_scalar::<_, Option<String>>("SELECT google_sub FROM users").fetch_one(&db).await.unwrap(), None);
+}
+
+#[sqlx::test]
+async fn guessing_through_a_join_is_slowed_down(db: PgPool) {
+    let app = with_google(&db, 1).await;
+    join(&app, "lama@contoh.test").await;
+    let mut last = StatusCode::OK;
+    // A fresh trip to Google each time buys no more guesses.
+    for _ in 0..11 {
+        let back = through_google(&app, "lama").await;
+        let waiting = back.header.split(" | ").find(|one| one.starts_with("rpn_sambung=")).unwrap().split(';').next().unwrap().to_owned();
+        last = post(&app, "/api/google/join", Some(&waiting), json!({ "password": "tebakan ngawur" })).await.status;
+    }
+    assert_eq!(last, 429);
 }

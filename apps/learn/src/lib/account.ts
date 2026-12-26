@@ -50,6 +50,9 @@ export const account = {
   },
   signup: (email: string, password: string) => enter(call("POST", "signup", { email, password })),
   login: (email: string, password: string) => enter(call("POST", "login", { email, password })),
+  /** Whose account waits to be joined to the Google account this browser just came back with. */
+  waiting: () => call("GET", "google/join") as Promise<{ email: string }>,
+  join: (password: string) => enter(call("POST", "google/join", { password })),
   async logout() { await call("POST", "logout"); moves++; set({ user: null }); },
   username: (username: string) => enter(call("POST", "username", { username })),
   photo: (photo: Blob | null) => enter(photo ? call("PUT", "photo", photo) : call("DELETE", "photo")),

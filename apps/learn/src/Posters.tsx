@@ -5,14 +5,12 @@ import { briefings } from "./lessons/briefing";
 import { exams } from "./lessons/kasus-ujian";
 import { tasks } from "./lessons/proyek";
 import { useAccount } from "./lib/account";
-import { statusOf } from "./lib/journal";
+import { localDay, statusOf } from "./lib/journal";
 import { firstStep, knownIn, progressOf } from "./lib/progress";
 import { treeOf } from "./lib/tree";
 import { useJournal } from "./lib/useJournal";
-import { lookAt, Sign, WORDS } from "./Sign";
+import { countOf, lookAt, Sign, whenOf, WORDS } from "./Sign";
 import css from "./Posters.module.css";
-
-const day = new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "long" });
 
 /** Someone followed a link to a lesson that is still locked. */
 export function Locked({ lesson }: { lesson: Lesson }) {
@@ -35,7 +33,13 @@ const LATER = "rpn.learn.offer.v1";
 
 export function Done({ lesson }: { lesson: Lesson }) {
   const all = useJournal();
-  const { due, firm } = statusOf(all, lesson.id), { next } = progressOf(all);
+  const { due, firm, reviews } = statusOf(all, lesson.id), { next, skills } = progressOf(all);
+  const last = all.filter((entry) => entry.lesson === lesson.id && entry.kind === "passed").at(-1);
+  /** Set when the run that just ended was a review: true on their own, false with help. */
+  const ok = last?.ok;
+  /** Still due after a run of today means it did not count. On a screen left open since yesterday it is simply the next turn. */
+  const today = !!last && localDay(new Date(last.at)) === localDay(new Date());
+  const left = skills.filter((skill) => skill.state === "again").length, open = !!due && due.getTime() <= Date.now();
   const { status, user } = useAccount();
   const [later, setLater] = useState(() => { try { return !!localStorage.getItem(LATER); } catch { return false; } });
   const offer = status === "ready" && !user && !later, can = briefings[lesson.id]?.can ?? lesson.can, nailed = firm || !due;
@@ -43,9 +47,12 @@ export function Done({ lesson }: { lesson: Lesson }) {
   return (
     <Screen name={`tamat-${lesson.id}`} tone="lanjut" mark={lesson.code.slice(-2)} pose="keren" title={firm ? "Ini udah nempel." : "Bisa. Hari ini."} bar={<a href="#/">Menu</a>} kind="end" tape={{ front: `Lulus ${lesson.name}`, back: lesson.code }}
       detail={<><p className="serial">{lesson.code}</p><h2>{lesson.name}</h2><p>{lesson.about}</p></>}>
-      <Board action={<NavLink variant="primary" href={door?.href ?? "#/skill"}>{door?.text ?? "Lihat di skill tree"}</NavLink>} more={door && <NavLink href="#/skill">Lihat di skill tree</NavLink>}>
+      <Board action={<NavLink variant="primary" href={door?.href ?? "#/skill"}>{door?.text ?? "Lihat di skill tree"}</NavLink>} more={left && (open || ok !== undefined) ? <NavLink href="#/ulang">Tes ulang, {left} lagi</NavLink> : door && <NavLink href="#/skill">Lihat di skill tree</NavLink>}>
         <p className={css.lead}>{can ? `Kamu bisa ${can}` : lesson.about}</p>
-        <p className={css.aside}><Sign look={nailed ? "firm" : "done"} />{nailed ? "Kamu masih bisa setelah lebih dari seminggu." : `Tes ulang mulai ${day.format(due!).replace(" ", "\u00a0")}. Yang nempel beneran baru ketahuan nanti.`}</p>
+        <p className={css.aside}><Sign look={nailed ? "firm" : open ? "again" : "done"} />{nailed ? "Tes ulang selesai. Nggak diingatkan lagi, tapi kamu tetap boleh main."
+          : open && !today ? `Waktunya tes ulang, ${countOf(reviews)}.`
+          : open ? `Belum dihitung, karena tes ulang harus dari awal sampai tamat. Masih bisa hari ini, ${countOf(reviews)}.`
+          : `${ok === false ? "Tadi ada yang meleset atau pakai bantuan, jadi hari ini belum dihitung. " : ""}Tes ulang ${whenOf(skills.find((skill) => skill.lesson.id === lesson.id)!.due)}, ${countOf(reviews)}.`}</p>
       </Board>
       {offer && <section className={css.offer} aria-labelledby="offer">
         <h2 id="offer">Simpan progres ini?</h2>

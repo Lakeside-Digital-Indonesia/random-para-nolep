@@ -6,9 +6,9 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs"), path = require("node:path"), { stripTypeScriptTypes } = require("node:module");
 const source = stripTypeScriptTypes(fs.readFileSync(path.join(__dirname, "../src/lib/istilah.ts"), "utf8"));
 const { terms, parts } = new Function(`${source.replace(/^export /gm, "")}\nreturn { terms, parts };`)();
-const PARTS = ["kejadian", "coba-sendiri", "namanya", "kejadian-lain", "kesimpulan"];
 
 function watchWords(page, lesson) {
+  const orderOf = parts.filter(one => one.id.startsWith(lesson + "/"));
   let part = "", seen = new Set();
   /** Call it on every new screen, before pressing on. */
   return async () => {
@@ -18,7 +18,7 @@ function watchWords(page, lesson) {
       for (const one of plain.querySelectorAll("[data-istilah], svg, .sr")) one.replaceWith(" ");
       return { at: [...document.querySelectorAll(".bar ol li")].findIndex((one) => one.dataset.state === "now"), text: plain.textContent, marked: marked.map((one) => ({ name: one.dataset.istilah, shown: one.querySelector("button").textContent, means: one.querySelector("[popover]").textContent })) };
     });
-    const id = `${lesson}/${PARTS[now.at]}`, order = parts.findIndex((one) => one.id === id);
+    const { id } = orderOf[now.at], order = parts.findIndex((one) => one.id === id);
     if (id !== part) { part = id; seen = new Set(); }
     const has = (word) => new RegExp(`(?<![\\w-])${word}(?!\\w)`, "i").test(now.text);
     for (const { name, shown, means } of now.marked) {

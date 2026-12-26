@@ -145,9 +145,11 @@ Vite hanya mengizinkan satu server dev dan satu preview per folder. Yang kedua m
 | Kerangka latihan di tiap keadaan: petunjuk, salah, benar, kembali dari teori, keluhan berikutnya | `node tests/lessons/keadaan.cjs --url http://127.0.0.1:4710` |
 | Kartu teori di lima ukuran, dan arti tiap istilah | `node tests/lessons/teori.cjs --url http://127.0.0.1:4710` |
 | Ujian dimainkan sampai nilai keluar di HP dan laptop. Dengan `--selftest`, bukti bahwa tesnya bisa gagal, di server dev | `node tests/ujian.cjs --url http://127.0.0.1:4651` |
+| Melihat lagi langkah yang sudah selesai: ikut diperiksa di tiap langkah semua materi web | `node tests/lessons/run.cjs --url http://127.0.0.1:4710` |
 | Materi manga dimainkan utuh | `V03B_PORT=4651 node tests/penjawab.cjs` |
 | “Seribu orang bareng” dimainkan utuh | `RAMAI_PORT=4651 node tests/ramai.cjs` |
 | Poster akun, terkunci dan tamat: aksi terlihat, mengetik di atas keyboard HP, pengalihan | `node tests/poster.cjs --url http://127.0.0.1:4651` |
+| Tes ulang pendek NOL: yang mandiri dihitung, yang dibantu atau ditinggal tidak, dan kasusnya berganti | `node tests/ulang.cjs --url http://127.0.0.1:4651` |
 | Akun, foto, antrean admin, catatan, pengaturan dan sesi yang habis: gagal bisa diulang, fokus kembali, daftar panjang dan kosong muat, axe bersih | `node tests/akun.cjs --url http://127.0.0.1:4651` |
 | Semua layar di HP rebah, laptop di-zoom 200%, 280 px dan huruf browser 150%, axe, ujian lewat keyboard, dan warna paksa Windows. Sekitar satu menit | `node tests/semua-layar.cjs --url http://127.0.0.1:4651` |
 | Cacat dari audit visual tidak kembali | `node tests/visual-defects.cjs --url http://127.0.0.1:4651` |

@@ -38,7 +38,7 @@ Nagih, bukan kecanduan: orang balik karena penasaran, dan bisa berhenti dengan e
 |---|---|---|
 | Detik | terus-menerus | Lihat situasi, pilih, lihat akibat |
 | Match | 5–10 menit | Beberapa situasi dicampur, lalu bedah satu kesalahan |
-| Hari | besok dan seminggu lagi | Ketemu lagi dalam bentuk lain, yang sering salah lebih sering muncul |
+| Hari | mulai besok, sampai dua hari berhasil | Ketemu lagi dalam bentuk lain, yang sering salah lebih sering muncul |
 | Jembatan | beberapa hari kemudian | Pola yang sama di bidang lain. Orang mencoba dulu, lalu **menjajarkan** kedua kasus: apa yang sama, apa yang beda. Diulang di bidang ketiga |
 
 Urutan satu skill: **rusak → tebak → utak-atik → paham → periksa AI → kasus baru sendiri → balik lagi di hari lain.** Sesi ditutup dengan misteri, bukan hadiah.
@@ -155,7 +155,16 @@ Lantai 5 butuh laptop. Orang bisa mulai di HP lalu melanjutkan di laptop dari te
 
 Angka utama: dari 10 orang yang menyelesaikan skill, berapa yang masih bisa seminggu kemudian tanpa AI. Orang yang nggak kembali ikut dihitung dan dilaporkan terpisah. Untuk satu bidang, angkanya: berapa orang yang sampai proyek 4. Waktu di aplikasi dan jumlah materi selesai cuma catatan.
 
-Pengingat tes seminggu hanya untuk yang memintanya.
+**Jadwal latihan dan pengukuran itu dua hal berbeda.**
+
+| | Tes ulang di aplikasi | Pengukuran seminggu |
+|---|---|---|
+| Gunanya | Latihan | Mengetahui apakah materinya bertahan |
+| Kapan | Mulai besok, berhenti setelah dua hari berhasil | Sekitar seminggu kemudian, sekali |
+| Untuk siapa | Semua yang menamatkan materi | Hanya peserta yang bersedia |
+| Di mana | [Aturan skill tree](skill-tree.md#tes-ulang) | Di luar aplikasi, tidak menyalakan pengingat lagi |
+
+Label Nempel di aplikasi berarti jadwal latihannya selesai. Label itu belum membuktikan **Nempel** pada daftar di atas, dan tidak dipakai untuk angka utama.
 
 ## Pola yang jadi tulang punggung
 
@@ -245,7 +254,7 @@ Sumber dibaca lewat ringkasan pencarian, belum paper penuhnya. Cek lagi sebelum 
 
 1. Isi keputusan terbuka di bawah.
 2. Susun satu materi di atas kertas, lima lantai lengkap.
-3. Bangun **bengkel**: satu mainan kasar, catatan salah tebak, pengingat tes seminggu.
+3. Bangun **bengkel**: satu mainan kasar, catatan salah tebak, pengingat tes ulang.
 4. Bryan belajar di sana, lalu dites seminggu kemudian.
 5. Coba ke sekitar 5 orang untuk menemukan yang membingungkan. Satu materi sampai tuntas dulu, bukan tujuh.
 6. Buat proyek 1 jalur Web sampai orang punya halaman yang online.

@@ -2,21 +2,21 @@ import { ASKED, exams } from "./lessons/kasus-ujian";
 import { tasks } from "./lessons/proyek";
 import { useAccount } from "./lib/account";
 import { wrongGuesses } from "./lib/journal";
+import { later } from "./lib/later";
 import { progressOf, resumeAt } from "./lib/progress";
 import { useJournal } from "./lib/useJournal";
 import { Steps } from "./Side";
+import { countOf, whenOf } from "./Sign";
 import { type Item, MenuView } from "./MenuView";
 import css from "./Menu.module.css";
-
-const day = new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "long" });
 
 /** The first screen: pick where to go. The chosen line grows and its side of the screen follows. */
 export function Menu() {
   const all = useJournal();
-  const { made, passed, next, skills } = progressOf(all);
+  const { made, passed, next, skills, behind } = progressOf(all);
   const { status, user } = useAccount();
   const fresh = !all.length;
-  const due = skills.filter((skill) => skill.state === "again");
+  const due = skills.filter((skill) => skill.state === "again"), quiet = later.isToday();
   const waiting = skills.filter((skill) => skill.state === "done" && skill.due).sort((a, b) => a.due!.getTime() - b.due!.getTime())[0];
   const wrong = wrongGuesses(all);
   const lesson = next?.kind === "lesson" ? next.lesson : undefined, at = lesson ? resumeAt(lesson) : 0;
@@ -48,19 +48,18 @@ export function Menu() {
         : <p>{lesson.about}</p>}
     </>,
   });
-  if (due.length) items.push({
-    id: "ulang", word: "Tes ulang", href: `#/${due[0]!.lesson.id}`, count: [`${due.length}`, `${due.length} skill`], mark: due[0]!.lesson.code.slice(-2), pose: "tanya", tape: { front: due[0]!.lesson.name, back: "Lewat seminggu", label: due[0]!.lesson.code },
-    detail: <>
-      <p className="serial">{due[0]!.lesson.code}</p>
-      <h2>{due[0]!.lesson.name}</h2>
-      <p>Udah lewat seminggu. Coba lagi tanpa contekan.{due.length > 1 && ` Habis ini masih ada ${due.length - 1} lagi.`}</p>
-    </>,
-  });
+  const review: Item | undefined = due[0] && {
+    id: "ulang", word: "Tes ulang", href: "#/ulang", ...(!quiet && { count: [`${due.length}`, `${due.length} skill`] as [string, string] }), mark: `${due.length}x`, pose: "tanya", tape: { front: due[0].lesson.name, back: "Latihan harian", label: "TES ULANG" },
+    detail: quiet ? <><h2>Tes ulang</h2><p>Kamu pilih nanti. Besok diingatkan lagi.</p></>
+      : due.length > 1 ? <><h2>{due.length} skill</h2><p>Pilih mana dulu. Coba lagi tanpa salah dan tanpa bantuan.</p></>
+      : <><p className="serial">{due[0].lesson.code}</p><h2>{due[0].lesson.name}</h2><p>Coba lagi tanpa salah dan tanpa bantuan. {countOf(due[0].reviews)}.</p></>,
+  };
+  if (review && !quiet) items.push(review);
   items.push({
     id: "peta", word: "Skill", href: "#/skill", count: [`${passed.size}/${made.length}`, `${passed.size} dari ${made.length} lulus`], mark: `${passed.size}/${made.length}`, pose: "keren", tape: { front: "Skill tree", back: `${passed.size} dari ${made.length} lulus`, label: `SKILL ${passed.size}/${made.length}` }, fill: passed.size / made.length,
     detail: <>
       <h2>Skill tree</h2>
-      <p>{passed.size === made.length && waiting ? `Semua materi lulus. Tes ulang mulai ${day.format(waiting.due!).replace(" ", "\u00a0")}.` : `${passed.size} dari ${made.length} materi yang ada sudah lulus`}</p>
+      <p>{passed.size === made.length ? "Semua materi lulus" : `${passed.size} dari ${made.length} materi yang ada sudah lulus`}{!due.length && (waiting ? `. Tes ulang ${whenOf(waiting.due)}.` : behind > 0 && ". Tes ulang besok.")}</p>
       <Steps at={passed.size} of={made.length} />
     </>,
   });
@@ -70,6 +69,8 @@ export function Menu() {
       ? <><h2>Kukira, ternyata</h2><p className={css.guessed}><b>Kukira</b> {wrong[0]!.thought}</p><p className={css.guessed}><b>Ternyata</b> {wrong[0]!.truth}</p></>
       : <><h2>Kukira, ternyata</h2><p>Belum ada tebakan yang meleset. Simpan progres ke file juga dari sini.</p></>,
   });
+  // Put off for today: still there, but last and without a count.
+  if (review && quiet) items.push(review);
 
   return (
     <MenuView items={items} fresh={fresh}>

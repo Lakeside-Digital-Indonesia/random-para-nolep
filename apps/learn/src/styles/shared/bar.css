@@ -7,6 +7,13 @@
 .bar li { flex:0 1 46px; min-width:7px; height:12px; background:var(--step-off); transform:skewX(-16deg); }
 .bar li[data-state=done] { background:var(--accent); }
 .bar li[data-state=now] { background:var(--text); }
+/* In a lesson the marks are a button that opens the list of steps. The button lies over them, so they stay a list. */
+.steps { position:relative; display:flex; align-items:center; flex:1; min-width:44px; height:36px; padding:0 8px; border:var(--border-thin); background:var(--ink-strong); }
+.steps::after { content:""; flex:none; width:8px; height:8px; margin:-4px 2px 0 9px; border:solid var(--accent); border-width:0 2px 2px 0; transform:rotate(45deg); }
+.steps:hover { background:var(--panel); }
+.steps button { position:absolute; inset:-6px -2px; border:0; background:none; }
+.steps b { display:none; flex:1; font:600 .95rem var(--mono); text-align:center; }
+.bar:has(.stage) .steps { flex:0 1 330px; }
 .help { min-width:44px; min-height:44px; padding:0 14px; border:0; background:none; color:var(--accent); font-weight:600; text-decoration:underline; text-underline-offset:5px; }
 .help:hover { color:var(--bright); }
 .stage { margin-left:auto; padding:3px 10px; color:var(--text); font-weight:600; white-space:nowrap; }
@@ -26,7 +33,7 @@ a.brand { color:var(--text); text-decoration:none; }
   .bar:has(.help) .serial { display:none; }
   .help { padding:0; white-space:nowrap; }
   .stage { display:none; }
-  .bar:has(.stage) ol { flex:1; }
+  .bar:has(.stage) :is(ol,.steps) { flex:1; }
   .bar { gap:13px; }
 }
 .top { gap:14px; }
@@ -43,16 +50,23 @@ a.brand { color:var(--text); text-decoration:none; }
   /* Without room the marks are cut off, never drawn over the words. */
   .play .bar ol { min-width:0; gap:4px; overflow:hidden; }
   .play .bar li { min-width:4px; }
+  /* Beside other buttons the marks would be too thin to read, so they are counted. The guide is in the list as well. */
+  .bar:has(.help) .steps { flex:1 0 auto; padding:0 5px; }
+  .bar:has(.help) .steps ol { position:absolute; inset:0; opacity:0; }
+  .bar:has(.help) .steps b { display:block; }
+  .bar:has(.help) .steps::after { margin-left:5px; }
+  [data-size=big] .play .bar [data-how] { display:none; }
 }
 @media (max-width:22.44em) {
   .top .brand span { display:none; }
   .play .bar ol { gap:2px; }
   .play .bar li { min-width:2px; }
+  .play .bar [data-how] { display:none; }
   [data-size=big] .play .bar { gap:8px; padding-inline:8px; }
 }
 /* On the narrowest phones the edges give way before the marks run into the words. */
 @media (max-width:19em) { .play .bar { gap:4px; padding-inline:6px; } }
 @media (max-width:17em) {
   .play .bar { flex-wrap:wrap; gap:4px 8px; padding-inline:8px; }
-  .play .bar ol { flex:1 0 100%; order:1; }
+  .play .bar:not(:has(.steps)) ol,.play .bar .steps { flex:1 0 100%; order:1; }
 }

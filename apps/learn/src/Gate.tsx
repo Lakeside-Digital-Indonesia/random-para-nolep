@@ -36,7 +36,9 @@ export function Gate({ route }: { route: string }) {
   if (name === "kenalan") return <Meet />;
   if (name === "proyek") return <ProjectPage key={user!.id} trunk={route.split("/")[1] ?? ""} />;
   if (name === "admin") return <AdminPage key={user!.id} />;
-  return name === "akun" ? <Mine /> : <Login />;
+  if (name === "akun") return <Mine />;
+  const came = route.split("/")[1] ?? "";
+  return came === "google-sambung" ? <Join /> : <Login came={came} />;
 }
 
 function Off() {
@@ -66,15 +68,22 @@ const Google = () => {
     <p className="or">atau pakai email</p>
   </>;
 };
+/** Why Google sent someone back here without signing them in. The server picks the case, in apps/api/src/google.rs. */
+const GOOGLE_SAYS: Record<string, string> = {
+  "google-gagal": "Masuk lewat Google belum berhasil. Coba lagi, atau pakai email dan kata sandi.",
+  "google-sering": "Kebanyakan percobaan. Tunggu beberapa menit, lalu coba lagi.",
+};
+/** The way to the other of the two screens, under the form, where people look for it. */
+const Other = ({ ask, href, children }: { ask: string; href: string; children: string }) => <p>{ask} <NavLink href={href}>{children}</NavLink></p>;
 
 function Signup() {
   const all = useJournal(), { made, passed } = progressOf(all);
   const { errors, busy, props } = useForm((read) => ({ email: mailError(read("email")), password: passError(read("password")) }), (read) => account.signup(read("email"), read("password")),
     (code) => (code === 409 ? { email: "Email ini nggak bisa dipakai daftar. Kalau sudah punya akun, masuk saja." } : {}));
   return (
-    <Screen name="daftar" tone="lanjut" mark={`${passed.size}/${made.length}`} pose="sapa" title={all.length ? "Simpan progresmu" : "Bikin akun"} bar={<a href="#/masuk">Masuk</a>}
+    <Screen name="daftar" tone="lanjut" mark={`${passed.size}/${made.length}`} pose="sapa" title={all.length ? "Simpan progresmu" : "Bikin akun"}
       head={all.length ? "Ini yang disimpan" : "Mulai dari nol"} detail={<><p>{all.length ? `${passed.size} dari ${made.length} materi lulus, plus catatanmu.` : "Main dulu tanpa akun juga boleh."}</p>{all.length > 0 && <Steps at={passed.size} of={made.length} />}</>}>
-      <Board form={props} action={<Submit busy={busy}>Bikin akun</Submit>}>
+      <Board form={props} action={<Submit busy={busy}>Bikin akun</Submit>} more={<Other ask="Sudah punya akun?" href="#/masuk">Masuk</Other>}>
         <Google />
         <Field label="Email" name="email" type="email" autoComplete="email" error={errors.email} />
         <Field label="Kata sandi" name="password" type="password" autoComplete="new-password" hint="Minimal 8 huruf. Kalimat pendek juga boleh." error={errors.password} />
@@ -84,18 +93,48 @@ function Signup() {
   );
 }
 
-function Login() {
+function Login({ came = "" }: { came?: string }) {
   const { errors, busy, props } = useForm((read) => ({ email: mailError(read("email")), password: read("password") ? undefined : "Tulis kata sandimu dulu." }), (read) => account.login(read("email"), read("password")),
     (code) => (code === 401 ? { form: "Email atau kata sandinya nggak cocok." } : {}));
   return (
-    <Screen name="masuk" tone="peta" mark="Hai" pose="keren" title="Masuk" bar={<a href="#/daftar">Bikin akun</a>}
+    <Screen name="masuk" tone="peta" mark="Hai" pose="keren" title="Masuk"
       head="Main tanpa akun bisa" detail={<p>Akun cuma buat menyimpan progres dan pindah perangkat.</p>}>
-      <Board form={props} action={<Submit busy={busy}>Masuk</Submit>} more={<NavLink href="#/lupa">Lupa kata sandi</NavLink>}>
+      <Board form={props} action={<Submit busy={busy}>Masuk</Submit>} more={<><NavLink href="#/lupa">Lupa kata sandi</NavLink><Other ask="Belum punya akun?" href="#/daftar">Bikin akun</Other></>}>
         {drafts.any() && <p role="status">Kamu sudah keluar dari akun. Catatan proyek yang belum kamu kirim masih ada di tab ini. Masuk lagi untuk melanjutkannya.</p>}
+        <Alert>{Object.hasOwn(GOOGLE_SAYS, came) && GOOGLE_SAYS[came]}</Alert>
         <Google />
         <Field label="Email" name="email" type="email" autoComplete="username" error={errors.email} />
         <Field label="Kata sandi" name="password" type="password" autoComplete="current-password" error={errors.password} />
         <Alert>{errors.form}</Alert>
+      </Board>
+    </Screen>
+  );
+}
+
+/** Someone Google vouched for, whose address already has an account with a password. That password joins the two. */
+function Join() {
+  /** Not known yet, the address, or null once the ten minutes are over. */
+  const [email, setEmail] = useState<string | null>();
+  useEffect(() => { account.waiting().then((one) => setEmail(one.email), () => setEmail(null)); }, []);
+  const { errors, busy, props } = useForm((read) => ({ password: read("password") ? undefined : "Tulis kata sandimu dulu." }), async (read) => {
+    try { await account.join(read("password")); } catch (error) {
+      if (error instanceof Refused && error.code === 410) return setEmail(null);
+      throw error;
+    }
+  }, (code) => (code === 401 ? { password: "Kata sandinya nggak cocok." } : code === 409 ? { form: "Akun ini sudah tersambung ke akun Google lain." } : {}));
+  return (
+    <Screen name="sambung" tone="lanjut" mark="+" pose="fokus" title="Sambungkan Google" told head="Cukup sekali" detail={<p>Habis ini kamu bisa masuk pakai Google atau kata sandi.</p>}>
+      <Board form={props} action={email === null ? <NavLink variant="primary" href="#/masuk">Balik ke Masuk</NavLink> : <Submit busy={busy}>Sambungkan</Submit>}
+        more={email !== null && <><NavLink href="#/lupa">Lupa kata sandi</NavLink><NavLink href="#/masuk">Batal</NavLink></>}>
+        <div role="status">
+          {email === undefined && <p>Sebentar...</p>}
+          {email === null && <p>Waktunya habis. Ulangi dari tombol Google di layar Masuk.</p>}
+        </div>
+        {email && <>
+          <p><b>{email}</b> sudah punya akun di sini. Tulis kata sandi akun itu, dan Google-mu tersambung ke sana.</p>
+          <Field label="Kata sandi" name="password" type="password" autoComplete="current-password" error={errors.password} />
+          <Alert>{errors.form}</Alert>
+        </>}
       </Board>
     </Screen>
   );

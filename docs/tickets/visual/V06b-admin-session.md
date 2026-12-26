@@ -33,7 +33,7 @@ Rancangan awal di V06 menahan layar admin selama ada catatan yang belum terkirim
 
 - Pemilik: sesi "Audit visual F01". Branch `desain/sesi-admin`, dari `b3f5f51`.
 - `tests/akun.cjs`: empat tes baru. Sesi habis lalu masuk lagi dengan akun yang sama, admin lain, dan bukan admin; akun yang berganti di tab lain; keluar dengan sengaja, berhasil dan gagal; server yang sempat mati. Tes pertama memeriksa seluruh HTML, localStorage dan sessionStorage, dan gagal di `b3f5f51`.
-- Gambar layar Masuk: `/home/harkon666/.gemini/antigravity/brain/4ca303d2-f18c-4ce7-99f6-d76cc78c670c/scratch/v06/masuk-sesi-habis.png`.
+- Gambar layar Masuk: `~/.gemini/antigravity/brain/4ca303d2-f18c-4ce7-99f6-d76cc78c670c/scratch/v06/masuk-sesi-habis.png`.
 - “main ujian” sekali gagal di `b3f5f51` karena galat lama di `Pane.tsx`, yang sudah dibetulkan V05 (`6bd8712`).
 
 ### Sesudah review

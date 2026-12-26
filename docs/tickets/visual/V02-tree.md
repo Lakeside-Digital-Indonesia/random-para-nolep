@@ -41,7 +41,7 @@ Cek status, pemilik, aturan lingkungan dan matriks uji di [roadmap](../../roadma
 
 ## Bukti dan serah terima
 
-**Lampiran** · Gambar tiap status, sebelum dan sesudah, serta JSON performa ada di `/home/harkon666/.gemini/antigravity/brain/4ca303d2-f18c-4ce7-99f6-d76cc78c670c/scratch/v02/`. Di luar git dan hanya di laptop ini.
+**Lampiran** · Gambar tiap status, sebelum dan sesudah, serta JSON performa ada di `~/.gemini/antigravity/brain/4ca303d2-f18c-4ce7-99f6-d76cc78c670c/scratch/v02/`. Di luar git dan hanya di laptop ini.
 
 - **REVIEW** · Claude, branch `desain/V02`, dasar `707eade`, lalu digabung dengan `desain-codex` `55df85c`.
 - **Bryan setuju** dengan arahnya dari gambar 1395×700 dan 360×740, 25 Desember 2026. P02 dan P04 ditunda atas keputusannya, jadi tiket ini jalan tanpa keduanya.

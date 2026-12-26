@@ -42,11 +42,11 @@ Sertakan contoh galeri lokal untuk setiap komponen bersama yang ditambah atau be
 ## Bukti dan serah terima
 
 **Lampiran** · Contoh ukuran aktual, panjang baris dan gambar dua ekstrem tersimpan di luar repo:
-`/home/harkon666/.gemini/antigravity/brain/edcf2f84-3287-4cd0-990a-b822778bc7cb/scratch/d04-evidence/`
+`~/.gemini/antigravity/brain/edcf2f84-3287-4cd0-990a-b822778bc7cb/scratch/d04-evidence/`
 (`looks-before/`, `looks-after/`, `looks-after-recheck/`, `png-diffs/`, `audit-before/`, `audit-after/`, `responsive-before/`, `responsive-after/`, `a11y-after/`, `perf-after/`).
 
 - **Pemilik, branch dan SHA dasar** · Flash 1 (`D04`), branch `desain/D04`, worktree `.worktrees/D04`, SHA dasar `914c8bd7ef98905bf3df11438dea1e90908a8885` (`desain-codex`), alokasi port `4720–4729`.
-- **Commit hasil dan lokasi bukti** · Commit lokal di branch `desain/D04` (lihat `git log -1` sesudah commit; tidak di-merge/push). Bukti di `/home/harkon666/.gemini/antigravity/brain/edcf2f84-3287-4cd0-990a-b822778bc7cb/scratch/d04-evidence/`.
+- **Commit hasil dan lokasi bukti** · Commit lokal di branch `desain/D04` (lihat `git log -1` sesudah commit; tidak di-merge/push). Bukti di `~/.gemini/antigravity/brain/edcf2f84-3287-4cd0-990a-b822778bc7cb/scratch/d04-evidence/`.
 - **Perubahan file (ketat dalam batas)**
   - `apps/learn/src/styles/typography.css` (baru, di `@layer foundation`) — memetakan `--display` (Chakra Petch 700 italic) ke `h1`, `h2`, `h4`–`h6`; `--body` (IBM Plex Sans) ke `body`, `blockquote`, `figcaption`; `--mono` (IBM Plex Mono 600) ke `code`, `pre`, `kbd`, `samp`. Tanpa font baru, warna mentah, `:root` custom property baru, atau kelas global baru. `h3` sengaja belum dipetakan di dasar karena `.listed h3` masih mewarisi Plex hingga V08.
   - `apps/learn/src/styles/layout.css` (baru, di `@layer foundation`) — mendokumentasikan aturan lebar bacaan (`.lead`, `.told p`, `.say`, `.notes main`, `.desk.alone .options`), lipatan kontrol (`.moves`, `.line`, `@media (max-width: 359px)`), dan ruang vertikal layar pendek (`max-height: 679px`, `640px`, `560px`) memakai kelas yang sudah ada di `globals.json` dan token eksisting.

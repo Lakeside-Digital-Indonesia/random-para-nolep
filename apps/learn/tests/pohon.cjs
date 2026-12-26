@@ -7,7 +7,7 @@
 const assert = require("node:assert/strict");
 const { safeUrl, openAs, runTests } = require("./browser.cjs");
 const url = safeUrl(process.argv[process.argv.indexOf("--url") + 1]), { origin } = new URL(url);
-const AT = "2026-12-01T03:00:00.000Z", EXAM = "Isi halaman", FIRST = "Siapa yang menjawab?";
+const AT = "2026-12-01T03:00:00.000Z", EXAM = "Isi halaman", FIRST = "Penyedia web";
 const pass = (lesson) => ({ id: `${lesson}-passed`, v: 1, at: AT, lesson, scene: "akhir", kind: "passed" });
 const passed = ["penjawab", "ramai", "isi", "struktur", "alamat", "jarak", "layar", "periksa-ai", "online", "bengkel"].map(pass);
 const user = { id: "u1", username: "contoh", email: "contoh@example.test", photo: null, admin: false };
@@ -23,7 +23,7 @@ async function open(browser, { width = 1395, height = 700, account = false, ...r
 }
 /** One of every state: twice passed, due again, passed, open, covered by an exam, locked and not made. */
 const ago = (lesson, days) => ({ ...pass(lesson), id: `${lesson}-${days}`, at: new Date(Date.now() - days * 86_400_000).toISOString() });
-const mixed = [ago("penjawab", 20), ago("penjawab", 10), ago("isi", 9), ago("struktur", 1), ago("ujian-tampilan", 1)];
+const mixed = [ago("penjawab", 20), ago("penjawab", 10), ago("isi", 9), ago("struktur", 0), ago("ujian-tampilan", 1)];
 const STATES = { penjawab: "firm", ramai: "now", isi: "again", struktur: "done", alamat: "open", jarak: "proven", layar: "proven", bengkel: "locked", git: "none" };
 const title = (page) => page.locator(".about h2").textContent();
 
@@ -41,8 +41,9 @@ const tests = {
   async "progress that arrives later leaves a choice alone"(browser) {
     const { page, arrived, close } = await open(browser, { account: true });
     await page.locator(".about .needed button", { hasText: "Rebut halamannya" }).click();
+    assert.equal(await title(page), "Isi web");
     await arrived();
-    assert.equal(await title(page), "Rebut halamannya");
+    assert.equal(await title(page), "HTML");
     await close();
   },
   async "progress that arrives later leaves a closed panel closed"(browser) {
@@ -131,7 +132,7 @@ const tests = {
     await page.evaluate(() => document.querySelector('.node[data-key="frontend"]').click());
     assert.deepEqual(await go(), ["Kerjakan Siapa yang menjawab?", "#/penjawab"]);
     await page.evaluate(() => document.querySelector('.node[data-key="skill/jarak"]').click());
-    assert.equal(await title(page), "Tarik sampai lega");
+    assert.equal(await title(page), "Tata letak");
     assert.deepEqual(await go(), ["Mulai", "#/jarak"]);
     await close();
     // Halfway through is another matter: that is what someone is doing now.
@@ -142,7 +143,7 @@ const tests = {
   },
   async "a parent with nothing left to do says that it is all mastered"(browser) {
     const said = (page) => page.locator(".about .soon").textContent();
-    const { page, close } = await open(browser, { saved: [...passed, ago("ujian-isi-halaman", 1), ago("ujian-tampilan", 1)].map((one) => ({ ...one, at: ago("x", 1).at })) });
+    const { page, close } = await open(browser, { saved: [...passed, ago("ujian-isi-halaman", 1), ago("ujian-tampilan", 1)].map((one) => ({ ...one, at: ago("x", 0).at })) });
     await page.evaluate(() => document.querySelector('.node[data-key="frontend"]').click());
     assert.equal(await said(page), "Semua yang sudah jadi di sini sudah kamu kuasai. Sisanya lagi disiapkan.");
     await page.evaluate(() => document.querySelector('.node[data-key="fullstack"]').click());
@@ -159,6 +160,34 @@ const tests = {
       await page.getByRole("button", { name: "Semua" }).click(); await page.waitForTimeout(500);
     }
     await close();
+  },
+  async "a link in the panel can be followed and taken back from the keyboard, with the map and the focus as they were"(browser) {
+    const route = ["nurut", "data-digital", "prosesor", "simpan", "memori"].map((lesson) => ago(lesson, 0));
+    for (const [width, height, motion] of [[1395, 700, "on"], [360, 740, "off"]]) {
+      const { page, close } = await open(browser, { width, height, motion, saved: route });
+      const stand = () => page.evaluate(() => { const { a, e, f } = new DOMMatrix(document.querySelector(".world").style.transform); return [a, e, f].map((one) => Math.round(one * 100) / 100); });
+      const held = () => page.evaluate(() => [document.activeElement.tagName, document.activeElement.textContent, document.activeElement.dataset.to ?? null]);
+      const kept = () => page.evaluate(() => [localStorage.getItem("rpn.learn.journal.v1"), ...[...document.querySelectorAll(".node")].map((one) => one.dataset.state)]);
+      await page.evaluate(() => document.querySelector('.node[data-key="skill/memori"]').click()); await page.waitForTimeout(450);
+      // Somewhere of the learner's own, not where a choice would put it.
+      await page.getByRole("button", { name: "Perkecil" }).click(); await page.waitForTimeout(100);
+      const [from, before] = [await stand(), await kept()];
+      const link = (to) => page.locator(`.about [data-to="skill/${to}"]`);
+      for (const [to, name] of [["cache", "Akses cepat"], ["database", "Database"], ["prosesor", "CPU"]]) {
+        assert.ok((await link(to).evaluate((one) => document.getElementById(one.getAttribute("aria-describedby")).textContent)).length > 40, `no reason beside ${name}`);
+        await link(to).focus(); await page.keyboard.press("Enter"); await page.waitForTimeout(450);
+        assert.deepEqual(await held(), ["H2", name, null]);
+        assert.notDeepEqual(await stand(), from, "the map did not go along");
+        for (let i = 0; i < 12 && (await held())[2] !== "skill/memori"; i++) await page.keyboard.press("Tab");
+        assert.equal((await held())[2], "skill/memori", `no way back from ${name}`);
+        await page.keyboard.press("Enter"); await page.waitForTimeout(450);
+        assert.equal(await title(page), "RAM");
+        assert.equal((await held())[2], `skill/${to}`);
+        assert.deepEqual(await stand(), from, `the map stands elsewhere after ${name}`);
+      }
+      assert.deepEqual(await kept(), before);
+      await close();
+    }
   },
   async "the old address still opens the tree"(browser) {
     const { page, close } = await open(browser, {});

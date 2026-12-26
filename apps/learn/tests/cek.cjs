@@ -104,9 +104,9 @@ function lessonsOf(graph, index, text) {
 function planFor(changed, { graph, indexText, all = false, owned = () => false, reorders = () => false }) {
   const index = `${SRC}lessons/index.ts`, lessons = lessonsOf(graph, index, indexText);
   const root = (name) => reach(graph, [`${SRC}${name}`], index);
-  const pages = { menu: root("Menu.tsx"), tree: root("SkillTree.tsx"), notes: root("Notes.tsx"), gate: root("Gate.tsx"), gallery: root("dev/Gallery.tsx") }, app = root("App.tsx"), styles = root("styles/index.ts"), exam = root("lessons/Ujian.tsx");
-  const plan = { code: all, screens: new Set(), lessons: new Set(), layers: all, tools: all, moves: all, palette: all, account: all, tabs: all, exam: all, looks: all, cascade: false, docs: [], landing: all, api: all, why: [] };
-  const everything = (why) => { SCREENS.forEach((one) => plan.screens.add(one)); lessons.forEach((_, id) => plan.lessons.add(id)); plan.exam = true; plan.why.push(why); };
+  const pages = { menu: root("Menu.tsx"), tree: root("SkillTree.tsx"), notes: root("Notes.tsx"), gate: root("Gate.tsx"), gallery: root("dev/Gallery.tsx") }, app = root("App.tsx"), styles = root("styles/index.ts"), exam = root("lessons/Ujian.tsx"), review = root("ReviewRound.tsx");
+  const plan = { code: all, screens: new Set(), lessons: new Set(), layers: all, tools: all, moves: all, palette: all, account: all, tabs: all, exam: all, review: all, looks: all, cascade: false, docs: [], landing: all, api: all, why: [] };
+  const everything = (why) => { SCREENS.forEach((one) => plan.screens.add(one)); lessons.forEach((_, id) => plan.lessons.add(id)); plan.exam = plan.review = true; plan.why.push(why); };
   if (all) everything("--semua");
   for (const file of changed) {
     if (file.endsWith(".md")) { plan.docs.push(file); continue; }
@@ -123,6 +123,7 @@ function planFor(changed, { graph, indexText, all = false, owned = () => false, 
       // A test of the tools themselves runs without a browser, in bun test.
       if (["cek.cjs", "palet.cjs"].includes(name) || name.endsWith(".test.ts")) continue;
       if (name === "ujian.cjs") plan.exam = true;
+      else if (name === "ulang.cjs") plan.review = true;
       else if (name === "dua-tab.cjs") plan.tabs = true;
       else if (lessons.has(own)) plan.lessons.add(own);
       else if (name.startsWith("lessons/")) lessons.forEach((_, id) => plan.lessons.add(id));
@@ -145,6 +146,7 @@ function planFor(changed, { graph, indexText, all = false, owned = () => false, 
     if (pages.gate.has(file) && !pages.menu.has(file) || /\/lib\/(account|sync|place|projects)\.ts$/.test(file)) plan.account = true;
     if (/\/lib\/(account|sync|place|journal)\.ts$/.test(file)) plan.tabs = true;
     if (exam.has(file)) plan.exam = true;
+    if (review.has(file)) plan.review = found = true;
     // Used by the app but by no single screen, or by nothing this tool can see.
     if (!found || file === `${SRC}App.tsx`) everything(`${file}${app.has(file) ? "" : " (nggak ketemu dipakai di mana)"}`);
   }
@@ -361,7 +363,7 @@ async function main() {
   const hashes = { menu: "#/", tree: "#/skill", notes: "#/catatan", lesson: "#/penjawab" }, pages = [...presets.map((one) => hashes[one]).filter(Boolean), ...(routes.length ? ["#/masuk"] : [])];
   // Nothing to hold against when no state shows the change, as with a module only the gallery uses.
   const cascade = plan.cascade && (!plan.cascadeGroups || plan.cascadeGroups.some((one) => one !== "gallery"));
-  const looksAt = presets.length || routes.length, browser = cascade || looksAt || plan.lessons.size || plan.exam || plan.tabs || plan.layers || plan.tools || plan.moves || plan.palette;
+  const looksAt = presets.length || routes.length, browser = cascade || looksAt || plan.lessons.size || plan.exam || plan.review || plan.tabs || plan.layers || plan.tools || plan.moves || plan.palette;
 
   const out = path.join(os.tmpdir(), `rpn-cek-${process.pid}`), [devPort, prodPort, basePort, ...spare] = browser ? await freePorts(5) : [];
   const dev = `http://127.0.0.1:${devPort}`, prod = `http://127.0.0.1:${prodPort}`, tool = (name) => path.join(__dirname, name), node = process.execPath;
@@ -388,6 +390,7 @@ async function main() {
   if (plan.screens.has("gate") || plan.screens.has("notes")) shown.push({ name: "akun, admin, catatan dan pengaturan", timed: true, run: [node, tool("akun.cjs"), "--url", prod] });
   if (plan.screens.has("tree") || plan.screens.has("gate")) shown.push({ name: "cacat audit visual", run: [node, tool("visual-defects.cjs"), "--url", prod] });
   if (plan.screens.has("gate")) shown.push({ name: "formulir akun", run: [node, tool("formulir.cjs"), "--url", prod] });
+  if (plan.review) shown.push({ name: "tes ulang pendek: dihitung, dibantu, ditinggal", run: [node, tool("ulang.cjs"), "--url", prod] });
   if (plan.tabs) shown.push({ name: "dua tab: progres nggak tertukar dan nggak hilang", timed: true, run: [node, tool("dua-tab.cjs"), "--url", prod] });
   if (plan.palette) shown.push({ name: "ganti tema saat dipakai", run: [node, tool("palet.cjs"), "--url", prod] });
   // Recorded once per old build and tool, and shared by every worktree.

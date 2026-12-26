@@ -31,7 +31,7 @@ Sesi A bisa habis tanpa ia menekan Keluar. Sesudah itu app menganggapnya tamu, d
 
 - Pemilik: sesi "Audit visual F01". Branch `desain/sesi-habis`, dari `e70909d`.
 - `tests/akun.cjs`: delapan tes "sesi habis". Enam layar di 320×568, 360×740, 640×320 dan 1395×700, huruf Biasa dan Besar, dengan axe. Tes "silent" gagal kalau syarat sisa miliknya atau syarat menunggu jawaban server dicabut.
-- Gambar, kiri sebelum dan kanan sesudah: `/home/harkon666/.gemini/antigravity/brain/4ca303d2-f18c-4ce7-99f6-d76cc78c670c/scratch/sesi-habis/`.
+- Gambar, kiri sebelum dan kanan sesudah: `~/.gemini/antigravity/brain/4ca303d2-f18c-4ce7-99f6-d76cc78c670c/scratch/sesi-habis/`.
 - **Tampilannya disetujui Bryan**, 25 Desember 2026: "tampilannya sudah ok". `cek --tanpa-performa` lolos 20 dari 20 di `90906d5`.
 
 ### Susulan

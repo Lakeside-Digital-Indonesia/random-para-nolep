@@ -53,6 +53,7 @@ async function fail(page) {
 }
 const SCREENS = {
   masuk: ["masuk"], daftar: ["daftar"], lupa: ["lupa"], "atur ulang": ["atur-ulang/contoh"], kenalan: ["kenalan", { user: newcomer }], "server mati": ["masuk", { down: true }],
+  "sambung google": ["masuk/google-sambung", { api: { "google/join": (to) => to.fulfill({ json: { email: "kucing_yang_alamatnya_panjang@contoh.test" } }) } }],
   terkunci: ["bengkel"], tamat: ["isi", lastPart, finish],
   "pintu ujian": ["ujian-tampilan", { saved: known }], "pintu ujian lagi": ["ujian-tampilan", { saved: tried }], "hasil ujian": ["ujian-tampilan", { saved: known }, fail],
   "proyek belum bisa": project([], known), "proyek siap": project([]), "proyek menunggu": project([sent("waiting")]), "proyek perlu perbaikan": project([sent("returned", REMARK)]), "proyek diterima": project([sent("accepted", "Rapi.")], accepted),
@@ -76,7 +77,7 @@ for (const [name, [route, options, act]] of Object.entries(SCREENS)) tests[`${na
   }
   assert.deepEqual(wrong, []);
 };
-const TYPED = ["masuk", "daftar", "lupa", "atur ulang", "kenalan", "proyek siap", "proyek perlu perbaikan"];
+const TYPED = ["masuk", "daftar", "lupa", "atur ulang", "kenalan", "sambung google", "proyek siap", "proyek perlu perbaikan"];
 for (const [name, [route, options]] of TYPED.map((one) => [one, SCREENS[one]])) for (const [width, tall, low] of [[412, 800, 500], [375, 812, 553]]) tests[`${name}: typing above the keyboard, ${width}x${tall} to ${low}`] = async (browser) => {
   const { page, close } = await open(browser, route, { ...options, width, height: tall });
   const words = { email: "aku@contoh.test", password: "kucing suka ngoding", username: "kucing_kode", live_url: "contoh.test", code_url: "contoh.test", story: "Menunya susah." }, wrong = [];
@@ -188,7 +189,7 @@ Object.assign(tests, {
     await fresh.close();
     // Covered by an exam counts, and the way on is one of the needs itself.
     const near = await open(browser, "bengkel", { saved: [...passed(["penjawab"]), ...passed(["isi", "struktur"]), ...passed(["ujian-tampilan"])] });
-    assert.deepEqual(await look(near.page), { said: "Syaratnya, 2 dari 3 beres", needs: [["Pecah yang numpuk", "Lulus", true], ["Foto yang hilang", "Bisa", true], ["Muat di HP teman", "Lewat ujian", true]], go: "#/alamat", aside: [] });
+    assert.deepEqual(await look(near.page), { said: "Syaratnya, 2 dari 3 beres", needs: [["Pecah yang numpuk", "Tes ulang", true], ["Foto yang hilang", "Bisa", true], ["Muat di HP teman", "Lewat ujian", true]], go: "#/alamat", aside: [] });
     await near.close();
     const single = await open(browser, "isi");
     assert.deepEqual((await look(single.page)).needs, [["Siapa yang menjawab?", "Bisa", true]]);
@@ -198,8 +199,16 @@ Object.assign(tests, {
     const { page, close } = await open(browser, "isi", { ...lastPart, width: 360, height: 740 });
     await finish(page);
     assert.equal(await page.getByText("Kamu bisa mengganti isi halaman lewat kodenya.").filter({ visible: true }).count(), 1);
-    assert.match(await page.locator("[data-board]").textContent(), /Tes ulang mulai \d+\s\w+\./);
+    assert.match(await page.locator("[data-board]").textContent(), /Tes ulang besok, 0 dari 2 hari berhasil\./);
     assert.deepEqual(await page.locator(ACTION).evaluate((one) => [one.textContent, one.getAttribute("href")]), ["Lanjut: Seribu orang bareng", "#/ramai"]);
+    // Left open overnight. The run of yesterday did count, so it may not say otherwise.
+    await page.evaluate(() => {
+      const Real = Date, DAY = 86_400_000;
+      window.Date = class extends Real { constructor(...given) { super(...(given.length ? given : [Real.now() + DAY])); } static now() { return Real.now() + DAY; } };
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+    await page.getByText("Waktunya tes ulang, 0 dari 2 hari berhasil.").waitFor();
+    assert.equal(await page.getByText("Belum dihitung").count(), 0);
     // Asked once: "Nanti aja" is remembered.
     await page.getByRole("button", { name: "Nanti aja" }).click();
     assert.equal(await page.getByText("Simpan progres ini?").count(), 0);
@@ -222,10 +231,13 @@ Object.assign(tests, {
     const part = passed(["penjawab", "ramai", "struktur", "alamat"]);
     assert.deepEqual((await ends(part)).go, ["Ikut ujian Isi halaman", "#/ujian-isi-halaman"]);
     assert.deepEqual((await ends([...part, ...passed(["isi-halaman", "tampilan", "interaksi", "cara-kerja"].map((one) => `ujian-${one}`))])).go, ["Kirim proyek Frontend", "#/proyek/frontend"]);
-    const again = await ends(passed(["penjawab", "isi"], 10));
+    const partial = await ends(passed(["penjawab", "isi"], 10));
+    // Picked up at the last part, so it is no whole run and today's turn is still there.
+    assert.match(partial.said, /Belum dihitung.*Masih bisa hari ini, 0 dari 2 hari/);
+    const again = await ends([...passed(["penjawab", "isi"], 10), ...passed(["isi"], 2)]);
     assert.equal(again.title, "Ini udah nempel.");
-    assert.match(again.said, /masih bisa setelah lebih dari seminggu/);
-    assert.doesNotMatch(again.said, /Tes ulang mulai/);
+    assert.match(again.said, /Tes ulang selesai/);
+    assert.doesNotMatch(again.said, /besok|hari ini/);
   },
   async "everyone is sent where they belong"(browser) {
     for (const [route, user, to] of [["akun", null, "#/masuk"], ["kenalan", null, "#/masuk"], ["proyek/frontend", null, "#/masuk"], ["masuk", newcomer, "#/kenalan"], ["akun", newcomer, "#/kenalan"], ["masuk", someone, "#/"], ["daftar", someone, "#/"], ["lupa", someone, "#/"], ["kenalan", someone, "#/"]]) {

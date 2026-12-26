@@ -8,7 +8,7 @@ import { useProjects } from "./lib/projects";
 import { type Entry, journal } from "./lib/journal";
 import { place } from "./lib/place";
 import { examResult, firstStep, knownIn, resumeAt } from "./lib/progress";
-import { lookOf, type Skill, type Sub, type Trunk } from "./lib/tree";
+import { connections, lookOf, type Reason, type Skill, type Sub, type Trunk } from "./lib/tree";
 import type { Lesson } from "./lessons";
 import { ASKED, examId, exams } from "./lessons/kasus-ujian";
 import { tasks } from "./lessons/proyek";
@@ -27,7 +27,7 @@ const doorOf = (lesson: Lesson, state: string) => (resumeAt(lesson) ? "Lanjut" :
 const chipOf = (spot: Spot, trunks: Trunk[]): [look: string, text: string] => {
   if (spot.kind === "skill") { const look = lookAt(spot, trunks); return [look, WORDS[look]]; }
   const look = lookOf(spot);
-  return [look, look === "whole" ? "Lulus" : look === "ready" ? (spot.kind === "sub" ? "Siap ujian" : "Proyek") : look === "none" ? "Segera" : `${spot.passed}/${spot.total}`];
+  return [look, look === "whole" ? "Lulus" : look === "ready" ? (spot.kind === "sub" ? "Siap ujian" : "Proyek") : look === "none" ? WORDS.none : `${spot.passed}/${spot.total}`];
 };
 
 /** What is chosen in the tree: what it is, how it stands, and always one way to go on. */
@@ -48,15 +48,15 @@ const Head = ({ tag, spot, cells, trunks }: { tag: string; spot: Spot; cells?: S
     <header className={`head ${css.head}`} data-look={look}>
       <Wall /><b aria-hidden="true">{spot.mark}</b>
       <p className={css.tags}><span className="serial">{tag}</span><span className={`chip ${css.chip}`}><Sign look={look} />{chip}</span></p>
-      <h2>{spot.name}</h2>
+      <h2 tabIndex={-1}>{spot.kind === "skill" ? spot.label ?? spot.name : spot.name}</h2>
       {cells && <div className={`meter ${css.meter}`} aria-hidden="true">{cells.map((skill) => <i key={skill.key} data-look={lookAt(skill, trunks)} />)}</div>}
     </header>
   );
 };
-/** Everything named here can be pressed to go and see it in the tree. */
-const Rows = ({ title, items, trunks, onPick }: { title: string; items: { spot: Spot; done: boolean }[]; trunks: Trunk[]; onPick: OnPick }) => (
+/** Everything named here can be pressed to go and see it in the tree. `data-to` is how SkillTree finds the row again on the way back. With a reason a skill goes by its name on the map, since the reason uses that name. */
+const Rows = ({ title, items, trunks, onPick }: { title: string; items: { spot: Spot; done: boolean; reason?: Reason }[]; trunks: Trunk[]; onPick: OnPick }) => (
   <div className={css.rows}><h3>{title}</h3>
-    <ul className={`needed ${css.needed}`}>{items.map(({ spot, done }) => { const [look, chip] = chipOf(spot, trunks); return <li key={spot.key} data-done={done} data-look={look}><button type="button" onClick={() => onPick(spot)}><span>{spot.name}</span><small><Sign look={look} />{chip}</small></button></li>; })}</ul>
+    <ul className={`needed ${css.needed}`}>{items.map(({ spot, done, reason }) => { const [look, chip] = chipOf(spot, trunks), why = reason && `why-${spot.key}`; return <li key={spot.key} data-done={done} data-look={look}><button type="button" data-to={spot.key} aria-describedby={why} onClick={() => onPick(spot)}><span>{reason && spot.kind === "skill" ? spot.label ?? spot.name : spot.name}</span><small><Sign look={look} />{chip}</small></button>{reason && <p id={why} className={css.why}>{reason.why} <span>{reason.change}</span></p>}</li>; })}</ul>
   </div>
 );
 /** The parts of a lesson, with those already behind you filled in. */
@@ -134,19 +134,25 @@ function AboutSub({ sub, trunks, all, next, onPick }: { sub: Sub } & Shared) {
 
 function AboutSkill({ skill, skills, trunks, all, next, onPick }: { skill: Skill } & Shared) {
   const { lesson, state } = skill;
+  const links = connections(skills);
+  const related = links.flatMap(({ from, to, required, reason }) =>
+    required ? [] : from === skill ? [{ spot: to, reason }] : to === skill ? [{ spot: from, reason }] : []);
+  const more = related.length > 0 && <Rows title="Garis putus-putus · terkait" items={related.map(one => ({ ...one, done: isDone(one.spot) }))} trunks={trunks} onPick={onPick} />;
   const sub = trunks.flatMap((trunk) => trunk.subs).find((one) => one.skills.some((own) => own.key === skill.key))!;
   if (!lesson) return <><Head tag={sub.name.toUpperCase()} trunks={trunks} spot={skill} />
     <div className={css.askBig}><p>Nanti kamu bisa menjawab</p><blockquote>{skill.ask}</blockquote></div>
     <Rows title={`Sebagian dari ${sub.name}`} items={sub.skills.filter((one) => one.key !== skill.key).map((spot) => ({ spot, done: isDone(spot) }))} trunks={trunks} onPick={onPick} />
-    <Foot pose="tanya" label="SEGERA"><Instead next={next} say="Skill ini lagi disiapkan." /></Foot></>;
-  const known = knownIn(all), at = resumeAt(lesson), look = lookAt(skill, trunks), opens = skills.filter((other) => other.lesson?.needs.includes(lesson.id));
+    {more}
+    <Foot pose="tanya" label={WORDS.none.toUpperCase()}><Instead next={next} say="Skill ini lagi disiapkan." /></Foot></>;
+  const known = knownIn(all), at = resumeAt(lesson), look = lookAt(skill, trunks), opens = links.filter(({ from, required }) => required && from === skill), needs = links.filter(({ to, required }) => required && to === skill), told = needs.filter(({ reason }) => reason);
   if (state === "locked") {
     const first = firstStep(lesson, all, known);
     return (
       <>
         <Head tag={lesson.code} trunks={trunks} spot={skill} />
-        <p>{lesson.about}</p>
-        <Rows title={`Syaratnya, ${lesson.needs.filter((id) => known.has(id)).length} dari ${lesson.needs.length} beres`} items={lesson.needs.map((id) => ({ spot: skills.find((one) => one.lesson?.id === id)!, done: known.has(id) }))} trunks={trunks} onPick={onPick} />
+        <p><strong>{lesson.name}</strong> · {lesson.about}</p>
+        <Rows title={`Syaratnya, ${lesson.needs.filter((id) => known.has(id)).length} dari ${lesson.needs.length} beres`} items={needs.map(({ from, reason }) => ({ spot: from, done: known.has(from.lesson!.id), reason }))} trunks={trunks} onPick={onPick} />
+        {more}
         <Parts lesson={lesson} at={0} />
         <Foot pose="fokus" label={lesson.code}>
           <a className="go" href={`#/${first.id}`}>Kerjakan {first.name}</a>
@@ -158,10 +164,13 @@ function AboutSkill({ skill, skills, trunks, all, next, onPick }: { skill: Skill
   return (
     <>
       <Head tag={lesson.code} trunks={trunks} spot={skill} />
-      <p>{lesson.about}</p>
-      {(at > 0 || !["open", "now"].includes(look)) && <p className={css.where}>{at ? `Berhenti di bagian ${at + 1} dari ${lesson.scenes.length}` : noteOf({ ...skill, state: look })}</p>}
+      <p><strong>{lesson.name}</strong> · {lesson.about}</p>
+      {(at > 0 || !["open", "now"].includes(look)) && <p className={css.where}>{at ? `Berhenti di bagian ${at + 1} dari ${lesson.scenes.length}${state === "again" ? ". Tes ulang dihitung kalau main dari awal" : ""}` : noteOf({ ...skill, state: look })}</p>}
+      {lesson.id === "penjawab" && !known.has("nurut") && <Rows title="Baru kenal komputer? Mulai dari nol" items={[{ spot: skills.find(one => one.lesson?.id === "nurut")!, done: false }]} trunks={trunks} onPick={onPick} />}
       <Parts lesson={lesson} at={isDone(skill) && !at ? lesson.scenes.length : at} />
-      {opens.length > 0 && <Rows title="Membuka" items={opens.map((spot) => ({ spot, done: isDone(spot) }))} trunks={trunks} onPick={onPick} />}
+      {told.length > 0 && <Rows title="Lanjutan dari" items={told.map(({ from, reason }) => ({ spot: from, done: isDone(from), reason }))} trunks={trunks} onPick={onPick} />}
+      {opens.length > 0 && <Rows title="Membuka" items={opens.map(({ to, reason }) => ({ spot: to, done: isDone(to), reason }))} trunks={trunks} onPick={onPick} />}
+      {more}
       <Foot pose={isDone(skill) ? "keren" : "sapa"} label={lesson.code}>
         <a className="go" href={`#/${lesson.id}`}>{doorOf(lesson, state)}</a>
         {at > 0 && <a className={css.over} href={`#/${lesson.id}`} onClick={() => place.clear(lesson.id)}>Ulang dari awal</a>}

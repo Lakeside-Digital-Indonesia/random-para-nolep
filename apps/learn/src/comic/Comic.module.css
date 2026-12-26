@@ -1,10 +1,10 @@
 .comic { width:min(96%,1130px); margin:auto; line-height:1.25; }
 .comic { height:min(78svh,650px); display:grid; grid-template-rows:minmax(0,1fr) auto; gap:16px; }
-.panels { display:grid; grid-template-columns:29fr 42fr 29fr; gap:6px; background:var(--ink-strong); padding:5px; outline:2px solid var(--text); }
+.panels { display:grid; grid-template-columns:29fr 42fr 29fr; gap:6px; background:var(--ink-strong); padding:5px; outline:2px solid var(--tone,var(--text)); }
 .panels[data-shot=phone] { grid-template-columns:58fr 42fr; }
 .panels[data-shot=laptop] { grid-template-columns:55fr 45fr; }
 .panels section { position:relative; overflow:hidden; isolation:isolate; color:var(--ink-strong); background:var(--text); min-width:0; }
-.panels .dini { background:var(--accent); }
+.panels .dini { background:var(--tone,var(--accent)); }
 .panels .raka { background:var(--muted); }
 .panels section::before,.panels section::after { content:""; position:absolute; inset:0; z-index:-1; }
 .panels section::before { opacity:.2; background:radial-gradient(currentColor 1px,transparent 1.5px) 0 0/6px 6px; }
@@ -27,7 +27,7 @@
 .labels span:only-child { margin:auto; }
 .snap { position:absolute; top:16%; left:21%; transform:rotate(-12deg); color:var(--ink-strong); font:italic 700 clamp(2rem,6vw,5rem) var(--display); text-shadow:4px 4px var(--accent); }
 .dock { display:flex; align-items:center; gap:14px; }
-.dock [role=status] { flex:1; padding:14px; background:var(--panel); border:2px solid var(--line); font-size:1.12rem; font-weight:600; }
+.dock [role=status] { position:relative; flex:1; padding:14px; background:var(--tone-back,var(--panel)); border:2px solid var(--tone,var(--line)); font-size:1.12rem; font-weight:600; }
 .hint { margin-top:6px; font-size:1rem; }
 .actions { display:grid; gap:8px; }
 .actions button { min-height:46px; border:none; background:var(--accent); color:var(--ink-strong); font-weight:700; text-align:center; padding:8px 20px; }
@@ -94,6 +94,19 @@
   .panels[data-shot=phone] .actor { transform:none; }
 }
 
+/* The strip of labels grows with the letters, so the drawing ends above it in the same measure. */
+.panels[data-shot=duo] .devices:has(.labels) .camera { bottom:max(12%,2rem); }
+
+/* ---- what the last press was. The colours come from Feedback.module.css */
+.behind { position:absolute; z-index:-1; right:3%; bottom:3%; width:24%; max-height:40%; }
+/* Beside its words the cat leaves room, so the mark can be as large as the panel. */
+@media(max-width:700px) { .behind { right:-6%; bottom:-4%; width:78%; max-height:none; opacity:.24; } }
+.comic[data-feedback=wrong] .panels { animation:shake .26s steps(6); }
+.comic[data-feedback=right] .panels { animation:beat .42s steps(7); }
+@keyframes shake { 20%,60% { transform:translateX(-5px); } 40%,80% { transform:translateX(5px); } }
+@keyframes beat { 40% { outline-width:9px; } }
+@media(prefers-reduced-motion:reduce) { .comic[data-feedback] .panels { animation:none; } }
+
 /* ---- the parts after the first */
 .panels[data-shot=duo] { grid-template-columns:58fr 42fr; }
 .panels .night { background:var(--accent-deep); color:var(--text); display:flex; flex-direction:column; align-items:center; }
@@ -140,6 +153,13 @@
   .comic[data-reading] .actions button { padding:6px 10px; }
   .dock .told .more { line-height:1.3; }
   .comic .pair button { font-size:.92rem; }
+  /* Three buttons leave little height. The boxes are what the question is about, so Dini only speaks. */
+  .comic:has(.actions button:nth-child(3)) .panels[data-shot=duo]:has(.labels) { grid-template-rows:minmax(0,1fr) auto; }
+  .comic:has(.actions button:nth-child(3)) .panels[data-shot=duo]:has(.labels) :is(.dini,.raka) { justify-content:center; padding:3px; }
+  .comic:has(.actions button:nth-child(3)) .panels[data-shot=duo]:has(.labels) :is(.dini,.raka) p { max-width:100%; padding:2px 10px; }
+  .comic:has(.actions button:nth-child(3)) .panels[data-shot=duo]:has(.labels) :is(.dini,.raka) :is(b,.actor),
+  .comic:has(.actions button:nth-child(3)) .panels[data-shot=duo]:has(.labels) .behind,
+  .comic:has(.actions button:nth-child(3)) .panels[data-shot=duo]:has(.labels) :is(.dini,.raka) p::after { display:none; }
 }
 @media(min-width:520px) and (max-width:1000px) and (max-height:440px) {
   :global(.play) .comic:is([data-tools],[data-reading]) { grid-template-columns:minmax(0,1fr) 47%; grid-template-rows:minmax(0,1fr); }
@@ -160,6 +180,17 @@
   .comic[data-tools] .panels[data-shot=wide] .devices { grid-area:2/1/3/3; }
   .comic[data-tools] .labels { font-size:.66rem; padding:2px 6px; white-space:nowrap; }
 }
+
+/* The word of the last press hangs half over the edge. After the sizes above, which set this too. */
+.comic:is([data-feedback],[data-back]) .dock [role=status] { padding-top:16px; }
+@media(max-height:440px),(max-width:700px) { .comic:is([data-feedback],[data-back]) .dock [role=status] { padding-top:13px; } }
+/* The way back hangs on the other end of that edge. Only its middle is drawn, the rest is room for a finger. */
+.back { position:absolute; top:-1px; right:14px; transform:translateY(-50%); display:grid; place-items:center; min-width:44px; height:44px; padding:0; border:none; background:none; }
+.back > span { padding:0 .5em; border:2px solid var(--tone,var(--line)); background:var(--ink-strong); color:var(--text); font:700 .9rem/1.35 var(--mono); text-transform:uppercase; white-space:nowrap; }
+.back:hover > span { background:var(--text); color:var(--ink-strong); }
+@media(max-height:440px),(max-width:700px) { .back { right:8px; } .back > span { font-size:.8rem; } }
+/* Two ways to walk through what was. */
+.walk { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:8px; }
 
 /* ---- a thousand at once */
 .line { position:absolute; inset:0 0 30px; display:grid; grid-template-columns:minmax(0,1fr) 32%; }

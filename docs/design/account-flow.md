@@ -98,7 +98,7 @@ Hasil ulang di `desain/Q04`: `run.cjs` 17 PASS, 0 FAIL, 2 SKIP. `selftest.cjs` 1
 
 ## Lampiran bukti run
 
-Lokasi artefak lokal (di luar commit repo): `/home/harkon666/.gemini/antigravity/brain/b9fd669b-50af-4bc9-b6b1-e490359df3da/scratch/q04-final-run/`
+Lokasi artefak lokal (di luar commit repo): `~/.gemini/antigravity/brain/b9fd669b-50af-4bc9-b6b1-e490359df3da/scratch/q04-final-run/`
 - `account-report.json`
 - `01-guest-tamat-isi.png`
 - `02-account-photo.png`

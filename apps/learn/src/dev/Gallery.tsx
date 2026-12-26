@@ -3,10 +3,13 @@ import { Comic } from "./comic/Comic";
 import { useState } from "react";
 import { ActionButton, Alert, Area, Board, Field, NavLink, Screen, Submit } from "../Form";
 import { Block, Empty, Page } from "../Page";
-import { Top } from "../Top";
+import { predict } from "../comic/dasar/memori-coba";
+import { Explore } from "../lessons/Experiment";
+import { SettingsButton, Top } from "../Top";
 import { Barcode, Steps, Strip, Wall } from "../ui/art";
 import { catalog, type Group } from "./catalog";
 import { ExerciseExample } from "./ExerciseExample";
+import { FeedbackExample } from "./FeedbackExample";
 import { MenuExample } from "./MenuExample";
 import tree from "../SkillTree.module.css";
 import css from "./Gallery.module.css";
@@ -49,7 +52,21 @@ function ProgressExample({ state }: { state: string }) {
   </main></>;
 }
 
-const examples = { Menu: MenuExample, Formulir: FormExample, Latihan: ExerciseExample, Halaman: PageExample, Progres: ProgressExample } satisfies Record<Group, unknown>;
+const examples = { Menu: MenuExample, Formulir: FormExample, Latihan: ExerciseExample, "Umpan balik": FeedbackExample, Halaman: PageExample, Progres: ProgressExample } satisfies Record<Group, unknown>;
+
+function RamPilot() {
+  const [run, reset] = useState(0);
+  const restart = () => reset(run + 1);
+  return <div className="play">
+    <header className="bar">
+      <a href="./#/gaya">Galeri</a>
+      <span className="serial">Pilot RAM</span>
+      <button className="help" onClick={restart}>Ulangi</button>
+      <SettingsButton />
+    </header>
+    <main><Explore key={run} start={predict} part="coba" number={3} finish={restart} /></main>
+  </div>;
+}
 
 export function Gallery() {
   const [group, select] = useState<Group>("Menu");
@@ -57,6 +74,7 @@ export function Gallery() {
   const [notice, tell] = useState("");
   const [playing, play] = useState(() => new URLSearchParams(location.search).get("komik") === "penjawab");
   const [sheet, showSheet] = useState(() => new URLSearchParams(location.search).get("komik") === "karakter");
+  if (new URLSearchParams(location.search).get("komik") === "memori") return <RamPilot />;
   if (sheet) return <Sheet exit={() => {
     history.replaceState(null, "", location.pathname + location.hash);
     showSheet(false);

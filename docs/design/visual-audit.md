@@ -5,12 +5,12 @@
 > Ini adalah potret **kondisi `desain-codex` saat dipotret** (pasca D01, D02, V01, V03c, dan V03d), **bukan** SHA pra-D01.
 
 - **Tanggal potret:** 25 Desember 2026, menggantikan potret 24 Desember
-- **Folder bukti, di luar git:** `/home/harkon666/.gemini/antigravity/brain/4ca303d2-f18c-4ce7-99f6-d76cc78c670c/scratch/f01-screenshots-2/`
+- **Folder bukti, di luar git:** `~/.gemini/antigravity/brain/4ca303d2-f18c-4ce7-99f6-d76cc78c670c/scratch/f01-screenshots-2/`
 - **Indeks:** `index.json` di folder yang sama, berisi berkas, SHA, waktu, ukuran, rute, akun, data, preferensi, overflow dan langkah. SHA di dalamnya `54fee57`. Isi `apps/learn/src` di commit itu sama persis dengan `914c8bd`.
 - **Jumlah:** 180 PNG, yaitu 45 keadaan × 4 ukuran (`942×472`, `1395×700`, `360×740`, `320×568`). Tidak ada SKIP atau galat.
 - **Overflow horizontal halaman:** 0 dari 180. Angka ini tidak melihat isi yang terpotong di dalam panel yang bisa digulir, lihat U1.
 - **Skrip:** [`apps/learn/tests/visual-audit.cjs`](../../apps/learn/tests/visual-audit.cjs), terpisah dari `bun test`, menolak port `4500` dan `4600`.
-- **Potret lama** 24 Desember masih ada di `/home/harkon666/.gemini/antigravity/brain/4ca303d2-f18c-4ce7-99f6-d76cc78c670c/scratch/f01-screenshots/`. Jangan dipakai sebagai gambar awal, karena sebagian diambil saat animasi masuk belum selesai.
+- **Potret lama** 24 Desember masih ada di `~/.gemini/antigravity/brain/4ca303d2-f18c-4ce7-99f6-d76cc78c670c/scratch/f01-screenshots/`. Jangan dipakai sebagai gambar awal, karena sebagian diambil saat animasi masuk belum selesai.
 
 ## Cara mereproduksi
 
@@ -34,7 +34,7 @@ node apps/learn/tests/visual-audit.cjs \
   --prod-url http://127.0.0.1:4730 \
   --dev-url http://127.0.0.1:4732 \
   --api-port 4731 \
-  --out /home/harkon666/.gemini/antigravity/brain/4ca303d2-f18c-4ce7-99f6-d76cc78c670c/scratch/f01-screenshots-2
+  --out ~/.gemini/antigravity/brain/4ca303d2-f18c-4ce7-99f6-d76cc78c670c/scratch/f01-screenshots-2
 ```
 
 Kasus ujian diacak, jadi teks soal di `ujian-soal` dan `ujian-hasil` berbeda di tiap pemotretan. Bandingkan tata letaknya.
@@ -167,7 +167,7 @@ U1 sampai U12 diperbaiki di branch `desain/F01b`, 25 Desember 2026. U1 dan U2 me
 | U11 | Ekspresi tersusun 3 dan 3. |
 | U12 | Ditemukan saat memperbaiki: tautan `Bikin akun` di layar Masuk masuk 11 ke bawah tombol pengaturan pada layar 360. Nama situs sekarang disembunyikan di bawah 390 pada layar itu. |
 
-`node tests/visual-defects.cjs --url <preview>` mengukur U1 sampai U7, U9 dan U12. `node tests/pohon.cjs --url <preview>` membuka setiap skill untuk U1 dan U2. Keduanya ikut `bun run cek`.
+`node tests/visual-defects.cjs --url <preview>` mengukur U1 sampai U7 dan U9. U12 tidak diukur lagi sejak 26 Desember 2026: tautan `Bikin akun` pindah dari palang ke bawah form, jadi aturan yang menyembunyikan nama situs ikut dihapus. `node tests/pohon.cjs --url <preview>` membuka setiap skill untuk U1 dan U2. Keduanya ikut `bun run cek`.
 
 ### Buang
 

@@ -25,7 +25,7 @@ Mengurus **pengalaman pertama orang login** di `learn.`: masuk, sampai di dashbo
 - Proyek 1 lengkap: 8 skill. Tujuh materi punya tebakan awal, teori, kisi-kisi, quiz, dan "Ingat lagi". Yang kedelapan Bengkel dengan dua level.
 - Rute memakai hash: `#/` menu utama, `#/skill` skill tree (alamat lama `#/peta` tetap jalan), `#/<id materi>` main, `#/catatan` salah tebak dan ekspor progres.
 - Progres di `localStorage`, kunci `rpn.learn.journal.v1`. Yang disimpan **kejadian**, bukan skor: `{ id (uuid), v, at, lesson, scene, kind, ok?, value?, thought?, truth? }`. Jenisnya `guess`, `hint`, `solved`, `passed`, `record`. ID unik dan impor yang membuang duplikat sudah disiapkan supaya mudah dipindah ke server.
-- Status skill dihitung dari kejadian lewat `statusOf`: lulus, waktunya tes ulang setelah 7 hari, lalu nempel.
+- Status skill dihitung dari kejadian lewat `statusOf`: lulus, waktunya tes ulang mulai besok, lalu nempel setelah dua hari berhasil. Aturan lengkapnya di [skill-tree.md](skill-tree.md#tes-ulang).
 
 Menjalankan: `cd apps/learn && bun run build && bunx vite preview --port 4500 --strictPort --host 127.0.0.1`. Port 4500 mungkin masih dipakai server dari sesi lama.
 
@@ -40,7 +40,7 @@ Menjalankan: `cd apps/learn && bun run build && bunx vite preview --port 4500 --
 - **Backend sudah ada di `apps/api`** (24 Desember 2026). Cara menjalankan, port, dan akun contoh ada di [`apps/api/README.md`](../apps/api/README.md). Isinya: daftar, masuk, keluar, username, foto, lupa kata sandi, dan sinkron progres antar perangkat.
 - **[Putus]** App selalu di port **4500**. Port lain cuma untuk tes otomatis.
 - Query sqlx dicek lewat tes integrasi, bukan saat compile, supaya build nggak butuh database.
-- Belum ada: Google (menunggu kredensial), verifikasi email, hapus akun, profil publik, dan pengiriman lewat Resend.
+- Google sudah ada sejak 26 Desember 2026, aturannya di [README API](../apps/api/README.md). Belum ada: verifikasi email, hapus akun, profil publik, dan pengiriman lewat Resend.
 - Daftar dengan email yang sudah ada masih memberi tahu bahwa email itu nggak bisa dipakai. Itu bocoran kecil yang sengaja diterima karena orang bisa main tanpa verifikasi. Batasi percobaannya di server.
 
 ## Fakta laptop ini
@@ -145,7 +145,7 @@ Tampilan didahulukan karena itu yang paling banyak berubah setelah Bryan melihat
 
 ## Pekerjaan lain yang belum selesai
 
-- Tes ulang seminggu masih memakai soal yang sama, kecuali Bengkel, ronde terakhir materi AI, dan meja keluhan. Tanda pertama muncul 30 Desember 2026.
+- Tes ulang masih memakai soal yang sama, kecuali Bengkel, ronde terakhir materi AI, dan meja keluhan. Variasi untuk NOL dikerjakan di K26.
 - Tombol di landing belum masuk ke `learn.`.
 - Landing belum dibangun dengan `SITE_URL=https://randomparanolep.org`. Setelan itu menyalakan canonical, sitemap, gambar preview, dan nama situs.
 - Halaman peserta belum bisa ditaruh online sungguhan.

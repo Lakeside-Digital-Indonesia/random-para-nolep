@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { journal } from "./lib/journal";
+import { journal, localDay, startLesson } from "./lib/journal";
 import { place } from "./lib/place";
 import { isOpen, resumeAt } from "./lib/progress";
 import { examId, exams } from "./lessons/kasus-ujian";
@@ -9,6 +9,7 @@ import { type Lesson, lessons } from "./lessons";
 import { Theory, TheoryBook } from "./lessons/Teori";
 import { Brief } from "./lessons/Brief";
 import { briefings } from "./lessons/briefing";
+import { shotOf, Steps } from "./Steps";
 import { account } from "./lib/account";
 import "./lib/sync";
 import { Ended } from "./Ended";
@@ -16,6 +17,8 @@ import { Gate, isGate } from "./Gate";
 import { Menu } from "./Menu";
 import { Notes } from "./Notes";
 import { Done, Locked } from "./Posters";
+import { ReviewRound } from "./ReviewRound";
+import { Reviews } from "./Reviews";
 import { SkillTree } from "./SkillTree";
 import { SettingsButton } from "./Top";
 
@@ -31,7 +34,7 @@ const useHash = () => {
   return hash.replace(/^#\/?/, "");
 };
 
-const NAMES: Record<string, string> = { skill: "Skill tree", peta: "Skill tree", catatan: "Catatanku", masuk: "Masuk", daftar: "Bikin akun", lupa: "Lupa kata sandi", "atur-ulang": "Kata sandi baru", kenalan: "Nama akun", akun: "Akun", proyek: "Proyek", admin: "Periksa proyek" };
+const NAMES: Record<string, string> = { skill: "Skill tree", peta: "Skill tree", catatan: "Catatanku", ulang: "Tes ulang", masuk: "Masuk", daftar: "Bikin akun", lupa: "Lupa kata sandi", "atur-ulang": "Kata sandi baru", kenalan: "Nama akun", akun: "Akun", proyek: "Proyek", admin: "Periksa proyek" };
 const nameOf = (route: string) => {
   const part = Object.keys(exams).find((one) => examId(one) === route);
   return lessons.find((one) => one.id === route)?.name ?? (part ? `Ujian ${exams[part]!.name}` : NAMES[route.split("/")[0]!] ?? "Belajar");
@@ -52,25 +55,47 @@ const useArrival = (route: string) => {
 };
 
 export function App() {
-  const route = useHash(), playing = route.startsWith(examId("")) || lessons.some((lesson) => lesson.id === route);
+  const route = useHash(), playing = route.startsWith(examId("")) || route.startsWith("ulang/") || lessons.some((lesson) => lesson.id === route);
   useArrival(route);
   return <>{!isGate(route) && <Ended playing={playing} />}<Screen route={route} /></>;
 }
 
 function Screen({ route }: { route: string }) {
   const all = useJournal();
+  // Refresh the menu and map at local midnight, also after the browser has slept.
+  const [, setDay] = useState(() => localDay(new Date()));
+  useEffect(() => {
+    let timer: number;
+    function refreshDay() {
+      window.clearTimeout(timer);
+      const now = new Date();
+      setDay(localDay(now));
+      const next = new Date(now.getFullYear(), now.getMonth(), now.getDate()+1);
+      timer = window.setTimeout(refreshDay, next.getTime() - now.getTime());
+    }
+    refreshDay();
+    document.addEventListener("visibilitychange", refreshDay);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", refreshDay);
+    };
+  }, []);
   const lesson = lessons.find((candidate) => candidate.id === route && candidate.scenes.length);
   if (lesson) return isOpen(lesson, all) ? <Play key={lesson.id} lesson={lesson} /> : <Locked lesson={lesson} />;
   const part = Object.keys(exams).find((one) => examId(one) === route);
   if (part) return <Exam key={part} part={part} />;
   if (isGate(route)) return <Gate route={route} />;
   if (route === "catatan") return <Notes />;
+  if (route === "ulang") return <Reviews />;
+  if (route.startsWith("ulang/")) return <ReviewRound key={route} id={route.slice("ulang/".length)} />;
   // "peta" is the old address.
   return route === "skill" || route === "peta" ? <SkillTree /> : <Menu />;
 }
 
 function Play({ lesson }: { lesson: Lesson }) {
   const [at, setAt] = useState(() => resumeAt(lesson));
+  const [run] = useState(() => startLesson(lesson.id, at));
+  useEffect(run.listen, [run]);
   const Current = lesson.scenes[at], brief = briefings[lesson.id];
   // The guide opens on the way in, but not for a first visit (straight to playing) or halfway through.
   // The first scene starts over once it is read, so no clock runs behind it.
@@ -81,11 +106,13 @@ function Play({ lesson }: { lesson: Lesson }) {
   const book = useRef<HTMLDialogElement>(null);
   const theory = useMemo(() => ({ cards: lesson.theory ?? [], open: setCard }), [lesson]);
   const stage = lesson.stages?.[at];
+  const main = useRef<HTMLElement>(null), [shots] = useState(() => new Map<number, HTMLElement>());
   useEffect(() => {
     if (card === null) return;
+    run.help();
     book.current?.showModal();
     book.current?.querySelector("h1")?.focus();
-  }, [card]);
+  }, [card, run]);
   useEffect(() => {
     if (!asking) return;
     guide.current?.showModal();
@@ -98,18 +125,20 @@ function Play({ lesson }: { lesson: Lesson }) {
       <header className="bar">
         <a href="#/">Keluar</a>
         <span className="serial">{lesson.code}</span>
-        {brief && Current && <button type="button" className="help" onClick={() => setAsking(true)}>Cara main</button>}
+        {brief && Current && <button type="button" className="help" data-how="" onClick={() => setAsking(true)}>Cara main</button>}
         {lesson.theory && Current && at > 0 && stage !== "Teori" && stage !== "Ingat lagi" && <button type="button" className="help" onClick={() => setCard(0)}>Teori</button>}
         {stage && <span className="stage">{stage}</span>}
-        <ol aria-label={`Bagian ${Math.min(at + 1, lesson.scenes.length)} dari ${lesson.scenes.length}`}>{lesson.scenes.map((_, i) => <li key={i} data-state={i < at ? "done" : i === at ? "now" : "next"} />)}</ol>
+        <Steps lesson={lesson} at={at} shots={shots} counts={run.review} onHelp={run.help} onHow={brief && (() => setAsking(true))}
+          replay={(i, done) => { const Earlier = lesson.scenes[i]!; return <Theory.Provider value={theory}><Earlier lesson={lesson.id} onNext={done} /></Theory.Provider>; }} />
         <SettingsButton />
       </header>
-      <main>
+      <main ref={main}>
         <Theory.Provider value={theory}>
         <Current key={`${at}${ready}`} lesson={lesson.id} onNext={() => {
+              shots.set(at, shotOf(main.current!));
               if (at === lesson.scenes.length - 1) {
                 place.clear(lesson.id);
-                journal.add({ lesson: lesson.id, scene: "akhir", kind: "passed" });
+                run.finish();
               } else place.keep(lesson.id, at + 1);
               setAt(at + 1);
             }} />

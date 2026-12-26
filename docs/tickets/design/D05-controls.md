@@ -43,9 +43,9 @@ Sertakan contoh galeri lokal untuk setiap komponen bersama yang ditambah atau be
 ## Bukti dan serah terima
 
 **Lampiran** · Bukti dan tangkapan layar tersimpan di luar repo:
-`/home/harkon666/.gemini/antigravity/brain/c300b15e-e960-460f-85ec-e794e2eb62a9/scratch/evidence/`
+`~/.gemini/antigravity/brain/c300b15e-e960-460f-85ec-e794e2eb62a9/scratch/evidence/`
 (`before/`, `after/`, `controls/gallery-formulir-salah.png`) dan skrip uji di
-`/home/harkon666/.gemini/antigravity/brain/c300b15e-e960-460f-85ec-e794e2eb62a9/scratch/{repro-masuk.cjs,verify-controls.cjs}`.
+`~/.gemini/antigravity/brain/c300b15e-e960-460f-85ec-e794e2eb62a9/scratch/{repro-masuk.cjs,verify-controls.cjs}`.
 
 - **Pemilik, branch dan SHA dasar** · Flash 1 (`D05`), branch `desain/D05`, worktree `.worktrees/D05`, SHA dasar `8b8212bcbfde030f0370589f9ebd3ac138425d09` (`desain-codex`), alokasi port `4700–4709`.
 - **Commit hasil dan lokasi bukti** · Commit lokal di branch `desain/D05` (lihat `git log -1` sesudah commit; tidak di-merge/push).

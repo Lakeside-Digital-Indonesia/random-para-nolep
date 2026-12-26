@@ -45,7 +45,7 @@ Cek status, pemilik, aturan lingkungan dan matriks uji di [roadmap](../../roadma
 **Lampiran** · [docs/design/account-flow.md](../../design/account-flow.md) dan suite [apps/learn/tests/account/](../../../apps/learn/tests/account/README.md).
 
 - Pemilik, branch dan SHA dasar — Agen Q04/F00 (subagent), branch `desain/Q04` (`.worktrees/Q04`), SHA dasar `514d19586cc95be376480a2787fdc969e506f0ba`.
-- Commit hasil dan lokasi bukti — `0d40f8a` di branch `desain/Q04`; laporan lengkap di `docs/design/account-flow.md`; artefak run (`account-report.json` + 7 tangkapan layar) di `/home/harkon666/.gemini/antigravity/brain/b9fd669b-50af-4bc9-b6b1-e490359df3da/scratch/q04-final-run/`.
+- Commit hasil dan lokasi bukti — `0d40f8a` di branch `desain/Q04`; laporan lengkap di `docs/design/account-flow.md`; artefak run (`account-report.json` + 7 tangkapan layar) di `~/.gemini/antigravity/brain/b9fd669b-50af-4bc9-b6b1-e490359df3da/scratch/q04-final-run/`.
 - Perintah, hasil dan pemeriksaan yang dilewati — `run.cjs`: **16 PASS, 1 FAIL (cacat app), 2 SKIP**; `selftest.cjs`: **12/12 PASS** (2 baseline bersih, 6 kerusakan sengaja tertangkap, 4 tolak port 4500/4600). `SKIP`: `physical-device` (konteks browser simulasi, bukan HP fisik) dan `signup-email-verification` (`apps/api` tidak mengirim email verifikasi saat daftar).
 - Keputusan, risiko dan tindak lanjut — Foto lama yang masih terbaca dari cache browser setelah keluar akun sudah diperbaiki saat review lewat `private, no-store` di `apps/api/src/photo.rs`. Hasil ulang: `run.cjs` **17 PASS, 0 FAIL, 2 SKIP**, `selftest.cjs` **14/14**. Rinciannya di [Perbaikan saat review](../../design/account-flow.md#perbaikan-saat-review). Q04 penuh perlu diulang setelah V08.
 

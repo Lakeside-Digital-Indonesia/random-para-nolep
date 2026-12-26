@@ -15,6 +15,16 @@
   --code-number: #9597a4;
   --made: #b9ffff;
 
+  /* A comic answers: a guess still to be tried, a wrong and a right answer, and a hint. The second is the ground under its words. */
+  --tone-guess: #b79bff;
+  --tone-guess-back: #2a1666;
+  --tone-wrong: #ff4f7b;
+  --tone-wrong-back: #5a0f2c;
+  --tone-right: #5dff8f;
+  --tone-right-back: #0b4a2a;
+  --tone-hint: #ffe93d;
+  --tone-hint-back: #4a3d00;
+
   /* The skill tree. A name alone is the edge of the cell. */
   --skill-none: #565a8f;
   --skill-none-fill: #000;

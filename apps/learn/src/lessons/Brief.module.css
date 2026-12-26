@@ -14,6 +14,7 @@
 .brief dd { margin:0; font-weight:600; }
 .brief dl div:last-child dd { color:var(--signal); font:italic 700 1.1rem var(--display); }
 .brief>:global(.go) { justify-self:end; margin-bottom:16px; }
+.brief>:global(.moves) { margin-bottom:16px; }
 @media (max-width:699px) {
   /* The way in stands after the last line, so nothing below the fold is missed. */
   .brief { max-height:none; }

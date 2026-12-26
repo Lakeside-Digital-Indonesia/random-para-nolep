@@ -44,7 +44,7 @@ const EXAMS = ["ujian-isi-halaman", "ujian-tampilan"];
       await settle(page);
       const seen = await page.evaluate(() => {
         const box = (one) => { const { left, right, top, bottom, height } = one.getBoundingClientRect(); return { left, right, top, bottom, height }; };
-        const bar = [...document.querySelectorAll(".bar :is(a,button,.stage),.bar li:first-child")].map((one) => [one.textContent.trim() || (one.matches("li") ? "the marks of the parts" : "the settings"), box(one)]).filter(([, one]) => one.height).sort(([, a], [, b]) => a.left - b.left);
+        const bar = [...document.querySelectorAll(".bar>:is(a,button,.stage,.steps),.bar>ol>li:first-child")].map((one) => [one.matches(".steps,li") ? "the marks of the parts" : one.textContent.trim() || (one.matches("li") ? "the marks of the parts" : "the settings"), box(one)]).filter(([, one]) => one.height).sort(([, a], [, b]) => a.left - b.left);
         const crowded = bar.slice(1).flatMap(([name, one], i) => (one.left < bar[i][1].right - 1 ? [`${name} over ${bar[i][0]}`] : []));
         const toy = document.querySelector(".toy"), dock = document.querySelector(".dock"), way = [...dock.querySelectorAll("button")].at(-1);
         // On the board the dock has no box of its own, so its first visible part stands for it.

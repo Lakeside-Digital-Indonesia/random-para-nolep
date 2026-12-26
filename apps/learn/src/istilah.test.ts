@@ -26,14 +26,15 @@ const read = (file: string) => Bun.file(`${import.meta.dir}/${file}`).text();
 
 test("every word on the list says what it means, and where it gets its name", () => {
   for (const [name, term] of Object.entries(terms)) {
-    expect([name, /^[a-z]+$/.test(name)]).toEqual([name, true]);
+    // As it has to be written between the marks, or it could never be pressed.
+    expect([name, `[${name}]`.replace(MARK, "")]).toEqual([name, ""]);
     expect([name, parts.some((part) => part.id === term.from) || term.from in ALSO]).toEqual([name, true]);
     expect(term.means.length).toBeGreaterThan(20);
     expect([name, term.instead.includes(name)]).toEqual([name, false]);
   }
 });
 test("every comic with sentences is on the list of parts", async () => {
-  const general = ["Frame.tsx", "Props.tsx", "Portrait.tsx", "Cards.tsx", "Cases.tsx", "Recap.tsx", "draw.ts", "ramai/Crowd.tsx"];
+  const general = ["Frame.tsx", "Props.tsx", "Portrait.tsx", "Cards.tsx", "Cases.tsx", "Recap.tsx", "Feedback.tsx", "draw.ts", "ramai/Crowd.tsx", "dasar/misi-hp-kotak.tsx"];
   const files = [...new Glob("**/*.{ts,tsx}").scanSync(`${import.meta.dir}/comic`)].filter((file) => !general.includes(file)).sort();
   expect(files).toEqual(parts.map((part) => part.file).sort());
 });

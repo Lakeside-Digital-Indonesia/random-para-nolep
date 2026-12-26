@@ -1,0 +1,13 @@
+/* The colours of one answer. Comic.module.css paints the page with --tone and --tone-back, and has its own when they are not set. */
+.tones[data-feedback=guess] { --tone:var(--tone-guess); --tone-back:var(--tone-guess-back); }
+.tones[data-feedback=seen] { --tone:var(--text); --tone-back:var(--ink-strong); }
+.tones[data-feedback=wrong] { --tone:var(--tone-wrong); --tone-back:var(--tone-wrong-back); }
+.tones[data-feedback=right] { --tone:var(--tone-right); --tone-back:var(--tone-right-back); }
+.tones[data-feedback=hint] { --tone:var(--tone-hint); --tone-back:var(--tone-hint-back); }
+
+/* Sits in the top edge of the box, with some of the line on both sides, so the words under it keep the whole width. Comic.module.css leaves the room below it. */
+.tag { position:absolute; top:-1px; left:14px; transform:translateY(-50%); display:flex; align-items:center; gap:.4em; padding:0 .5em; background:var(--tone); color:var(--ink-strong); font:700 .9rem/1.45 var(--mono); text-transform:uppercase; white-space:nowrap; animation:stamp .24s steps(4); }
+.tag svg { width:1em; height:1em; flex:none; }
+@keyframes stamp { from { clip-path:inset(0 100% 0 0); } to { clip-path:inset(0); } }
+@media(prefers-reduced-motion:reduce) { .tag { animation:none; } }
+@media(max-height:440px),(max-width:700px) { .tag { left:8px; font-size:.8rem; } }

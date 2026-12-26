@@ -5,10 +5,14 @@
 .guesses li + li { border-top:var(--border-thin); }
 .guesses p { padding:12px 18px 14px; line-height:1.4; overflow-wrap:anywhere; }
 .guesses p:first-child { color:var(--muted); }
-.guesses p:last-child { background:var(--panel); }
+.guesses p + p { background:var(--panel); }
 .guesses b { display:block; font:italic 700 1rem/1.4 var(--display); color:var(--signal); }
-.guesses p:last-child b { color:var(--accent); }
+.guesses p + p b { color:var(--accent); }
 .guesses small { margin-left:10px; padding:1px 7px; background:var(--panel); color:var(--text); font:600 .875rem/1.4 var(--mono); white-space:nowrap; }
+.guesses p:only-of-type { grid-column:1/-1; }
+
+.about { padding:10px 18px; border-bottom:var(--border-thin); }
+.facts { grid-column:1/-1; display:flex; flex-wrap:wrap; gap:2px 10px; padding:8px 18px 12px; }
 
 .file { display:grid; gap:10px; margin-top:26px; }
 .file h2 { font:italic 700 1.4rem/1.15 var(--display); letter-spacing:-.03em; text-transform:uppercase; }
@@ -19,5 +23,6 @@
 
 @media (max-width:699px) {
   .guesses li { grid-template-columns:minmax(0,1fr); }
-  .guesses p { padding-inline:16px; } .guesses p:first-child { padding-bottom:10px; } .guesses p:last-child { padding-top:10px; }
+  .guesses p { padding-inline:16px; } .guesses p:first-child { padding-bottom:10px; } .guesses p + p { padding-top:10px; }
+  .about,.facts { padding-inline:16px; }
 }

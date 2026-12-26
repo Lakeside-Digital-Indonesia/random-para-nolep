@@ -298,6 +298,31 @@ async function playTheory(page, expectedCards, { nextLabel = "Kerjain bareng" } 
   }
 }
 
+/** Every step that is done opens again as it was left, answers nothing, and gives the step underneath back untouched. */
+async function testLookBack(page, at) {
+  const under = page.locator(".play>main").first(), box = page.getByRole("dialog", { name: "Langkahmu" });
+  await under.locator("h1").first().waitFor();
+  const before = await under.innerText(), written = JSON.stringify(await getJournal(page));
+  await page.getByRole("button", { name: /^Langkahmu/ }).click();
+  const rows = box.locator("li"), look = async (i) => {
+    await rows.nth(i).getByRole("button").click();
+    const title = await box.locator("main h1").first().textContent();
+    assert.ok(title.trim(), `Step ${i + 1} opens without its title`);
+    const wide = await box.evaluate((one) => one.scrollWidth - one.clientWidth);
+    assert.ok(wide <= 1, `Step ${i + 1} is ${wide}px too wide when it is looked at again`);
+  };
+  assert.equal(await rows.locator("button").count(), at + 1, "Not every finished step can be opened");
+  await look(at);
+  // A copy keeps the page the learner made, and its buttons are only a picture.
+  await page.waitForFunction(() => [...document.querySelectorAll("dialog main iframe")].every((one) => one.contentDocument?.body?.childElementCount), null, { timeout: 4000 }).catch(() => assert.fail(`The page of step ${at + 1} is empty when it is looked at again`));
+  assert.equal(await box.locator("main button:not([aria-disabled=true])").count(), 0, "A button in a finished step can still be pressed");
+  await box.getByRole("button", { name: "Kembali ke soal" }).click();
+  // Closed is not gone yet: the role is hidden a moment before React takes the copy away.
+  await page.locator("dialog[aria-label=Langkahmu]").waitFor({ state: "detached" });
+  assert.equal(await under.innerText(), before, "Looking back changed the step underneath");
+  assert.equal(JSON.stringify(await getJournal(page)), written, "Looking back was written down");
+}
+
 async function testMidExitAndResume(page, origin, lessonId, expectedIndex, totalScenes) {
   const savedBeforeExit = await getJournal(page);
   await tapLocator(page.locator('header.bar a[href="#/"]'), page, "exit-mid");
@@ -453,6 +478,7 @@ module.exports = {
   testTheoryDialogFromHelp,
   playTheory,
   testMidExitAndResume,
+  testLookBack,
   playRecall,
   verifyCompletionAndReload,
   dragSliderTo,

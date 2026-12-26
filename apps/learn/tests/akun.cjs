@@ -99,10 +99,11 @@ const EVERY = [{ ...SMALL, size: "big" }, { ...PHONE, size: "normal" }, { ...WID
 
 const tests = {
   async "akun: fits, and says how much is passed, also where the picture is gone"(browser) {
+    const made = fs.readFileSync(path.join(__dirname, "../src/lessons/index.ts"), "utf8").match(/^ {2}\{ id: "[\w-]+", code: "/gm).length;
     for (const view of [...EVERY, { width: 360, height: 500 }]) {
       const { page, close } = await open(browser, "akun", { ...view, user: { ...boss, username: "a_twenty_letter_name", email: `${"panjang".repeat(8)}@contoh.test` }, saved: [...passed("penjawab", "isi", "alamat"), ...passed("ujian-tampilan")] });
       const where = `${view.width}x${view.height} ${view.size}`;
-      assert.equal(await page.getByText("3 dari 10 materi lulus").filter({ visible: true }).count(), 1, where);
+      assert.equal(await page.getByText(`3 dari ${made} materi lulus`).filter({ visible: true }).count(), 1, where);
       await sound(page, where);
       await page.getByRole("link", { name: "Periksa kiriman proyek" }).waitFor();
       await close();

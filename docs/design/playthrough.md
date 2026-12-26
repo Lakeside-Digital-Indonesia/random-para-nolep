@@ -28,7 +28,7 @@ Bagian di bawah ini laporan tahap awal, sebelum materi pertama jadi komik dan se
 
 ## Laporan tahap awal
 
-Laporan hasil pengujian otomatis berbasis browser untuk **8 materi web** RPN Learn sesuai `docs/roadmap-design.md` (bagian *Batch berjalan*) dan `docs/tickets/quality/Q03-playthrough.md`, sebelum perapian V08.
+Laporan hasil pengujian otomatis berbasis browser untuk **8 materi web** RPN Learn sesuai `docs/roadmap-design.md` (bagian *Batch berjalan*) dan `docs/tickets/quality/Q03-playthrough.md`, sebelum perapian V08. `style.css` yang disebut di bawah sudah tidak ada: gaya sekarang tinggal di modul di sebelah komponennya, lihat [styles/README.md](../../apps/learn/src/styles/README.md).
 
 ## Lingkungan & Reproduksi
 
@@ -202,7 +202,7 @@ Legenda aksi yang diverifikasi pada tiap materi: **S** = jawaban salah, **H** = 
 ### Cacat #1 — `.lane.low` di `bengkel` menghalangi sentuhan pratinjau halaman setelah `Buka tokonya`
 
 - **Severity:** Tinggi di `320x568` (seluruh pratinjau tidak bisa diketuk); Sedang di `360x740` (bagian bawah pratinjau tertutup).
-- **Lokasi kode:** `apps/learn/src/style.css:661` (`.lane.low`) dan `apps/learn/src/lessons/bengkel.tsx:117`.
+- **Lokasi kode:** `apps/learn/src/style.css:661` (`.lane.low`) dan `apps/learn/src/lessons/bengkel.tsx:117`, waktu laporan ini ditulis. Aturan `.lane.low` dihapus di `aaeaea4`. Jalur kucing sekarang `.lane` di `apps/learn/src/lessons/kucing.module.css`.
 - **Langkah reproduksi:**
   1. Buka `#/bengkel` pada viewport `320x568` (atau `360x740`) dengan prasyarat `isi, struktur, alamat, jarak, layar` lulus.
   2. Ketuk `Paham` jika dialog briefing terbuka.
@@ -216,7 +216,7 @@ Legenda aksi yang diverifikasi pada tiap materi: **S** = jawaban salah, **H** = 
 
 ### Catatan Observasi Lain (Non-blocking)
 
-1. **`jarak` (`CatQueue`) di `320x568` (`apps/learn/src/style.css:115,272`):** Pada tinggi `< 680px` (`320x568`), `.phone` hanya setinggi `212px` dengan `padding-block: 12px` (ruang dalam `188px`, vs `210px` di `360x740`). Nilai tombol yang longgar seperti `padding: 18px` + `gap: 12px` (yang berhasil di `360x740`) mendorong menu keluar ke atas pada `320x568` (`"Tombolnya mendorong menu sampai keluar layar."`), sehingga di `320x568` pelajar harus memilih nilai lebih ringkas (mis. `padding: 12px`, `gap: 10px`).
+1. **`jarak` (`CatQueue`) di `320x568` (dulu `apps/learn/src/style.css:115,272`, sekarang `.phone` di `apps/learn/src/lessons/kucing.module.css`):** Pada tinggi `< 680px` (`320x568`), `.phone` hanya setinggi `212px` dengan `padding-block: 12px` (ruang dalam `188px`, vs `210px` di `360x740`). Nilai tombol yang longgar seperti `padding: 18px` + `gap: 12px` (yang berhasil di `360x740`) mendorong menu keluar ke atas pada `320x568` (`"Tombolnya mendorong menu sampai keluar layar."`), sehingga di `320x568` pelajar harus memilih nilai lebih ringkas (mis. `padding: 12px`, `gap: 10px`).
 2. **Reload setelah Tamat (`apps/learn/src/App.tsx:59-61`):** Setelah menyelesaikan materi (`place.clear` menyetel `at: 0`, `passed` tersimpan di `journal.v1`), jika pengguna menekan reload di URL `#/<materi>`, halaman membuka ulang materi dari bagian 0 dan langsung memunculkan dialog `Cara main` (karena `journal.all().length > 0`), bukan bertahan di layar Tamat. (Progres `passed` tetap tersimpan aman.)
 
 ---
