@@ -15,6 +15,7 @@ Materi komputer dan internet sudah lengkap, dan materi baru menunggu masukan pel
 | [M11](M11-donasi.md) | 9 | Orang yang mau bantu biaya server tahu ke mana | Tayang 29 Desember 2026, 16.55 |
 | [M12](M12-bahasa-inggris.md) | 10 | Halaman depan dan app belajar bisa dibaca dalam bahasa Inggris | Tayang 30 Desember 2026, 01.16 |
 | [M13](M13-bot-discord.md) | 11 | Orang baru di Discord disambut Moci, dan channel terbuka setelah verifikasi | Menyala di VPS sejak 30 Desember 2026, channel belum dikunci |
+| [M14](M14-menulis-sebagai-moci.md) | 12 | Admin bisa mengirim pesan resmi atas nama Moci | Kode selesai, belum dipasang di VPS |
 
 ## Aturan bersama
 

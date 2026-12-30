@@ -9,7 +9,7 @@ const CAT = "verify:cat", ANIMALS = [["verify:dog", "🐶"], [CAT, "🐱"], ["ve
 const WAIT_MS = 30_000;
 
 const row = (buttons: ButtonBuilder[]) => new ActionRowBuilder<ButtonBuilder>().addComponents(buttons);
-export const door = () => row([new ButtonBuilder().setCustomId(OPEN).setLabel("Verifikasi").setStyle(ButtonStyle.Success)]);
+export const door = () => row([new ButtonBuilder().setCustomId(OPEN).setLabel("Verify").setStyle(ButtonStyle.Success)]);
 const choices = () => row(ANIMALS.map(([id, emoji]) => ({ id, emoji, at: Math.random() })).sort((a, b) => a.at - b.at)
   .map(({ id, emoji }) => new ButtonBuilder().setCustomId(id).setEmoji(emoji).setStyle(ButtonStyle.Secondary)));
 
@@ -39,15 +39,15 @@ export function verifier({ role, start, ask, welcome }: Settings) {
         return;
       }
       try {
-        await member.roles.add(role, "Lolos verifikasi");
+        await member.roles.add(role, "Passed verification");
       } catch (error) {
-        console.error("Role gagal diberikan:", error);
+        console.error("Could not give the role:", error);
         await say(words.broken);
         return;
       }
       const to = [channelMention(start), channelMention(ask)] as const;
       // They are in by now, so a greeting that fails must not look like a failed answer.
-      await welcome(greeting(userMention(who), ...to), who).catch((error) => console.error("Sambutan gagal dikirim:", error));
+      await welcome(greeting(userMention(who), ...to), who).catch((error) => console.error("Could not send the greeting:", error));
       await say(words.inside(...to));
     } finally {
       opening.delete(who);
